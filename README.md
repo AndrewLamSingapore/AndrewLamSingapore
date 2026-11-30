@@ -32,7 +32,7 @@ At **Maxwell Excel Service Pte. Ltd.**, I provide part-time operational and comm
 
 *Edited collage based on operating photographs. Container and customer identifiers are concealed; AI-assisted editing may change some visual details.*
 
-[**Explore Maxwell's services**](https://authority-engine-app.vercel.app/maxwell-excel) · [**View the published operations update**](https://www.linkedin.com/feed/update/urn:li:share:7533042578263425024/)
+[**Explore Maxwell's services**](https://authority-engine-app.vercel.app/maxwell-excel) · [**View the Python operations toolkit**](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) · [**View the published operations update**](https://www.linkedin.com/feed/update/urn:li:share:7533042578263425024/)
 
 For a different view, explore [Cold-Chain Risk Intelligence](https://authority-engine-app.vercel.app/evidence?grade=synth), a Power BI, SQL and Python demonstration using **1,800 synthetic records across six warehouse zones**, or the [Supply Chain Control Tower concept](https://authority-engine-app.vercel.app/evidence?grade=concept). Each carries its own evidence label.
 
@@ -45,6 +45,7 @@ Pick a project, try a public experience, or inspect its source.
 | **[VELYQUA · 维澜](https://velyqua-website.vercel.app/)**<br>[Open the app](https://velyqua.vercel.app/) · [Architecture Studio](https://velyqua-workspace.five12345.chatgpt.site/) · [App source](https://github.com/AndrewLamSingapore/velyqua) · [Website source](https://github.com/AndrewLamSingapore/velyqua-website) | **Intelligence for living water.** Record manual water tests, keeper observations and care history. The cinematic product site introduces the workflow; the Architecture Studio explains the system and deployment choices. Animal–environment intelligence remains a research direction. |
 | **[ORQEVIA · 奥启维亚](https://authority-engine-app.vercel.app/orqevia)**<br>[Source](https://github.com/AndrewLamSingapore/orqevia) | **Work you can inspect.** Try a curated decision walkthrough. The underlying AI orchestration workspace explores traceable work, durable memory and recoverable missions; operational execution uses authenticated access. |
 | **[Authority Engine](https://authority-engine-app.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/authority-engine) | **Operations intelligence and applied AI.** Explore my operating evidence, analytical casework, decision frameworks and project portfolio. |
+| **[Maxwell Operations Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit)**<br>[Try the live demo](https://authority-engine-app.vercel.app/maxwell-excel) | **Python for container-handling operations.** Inspect a tested learning prototype for transparent 20ft/40ft workload estimates and input validation. Assumptions and rates are illustrative, not customer quotations. |
 | **[THE PORTAL](https://the-portal-ten.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/the-portal) | **From ideas to cumulative discovery.** Try guided solo discovery, explore collective discussion rooms and inspect hybrid retrieval, hypothesis histories and living-engine runs in the open Observatory. Independent scientific and multi-user validation remain pending. |
 | **[Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/living-worlds) | **Your choices. A world that remembers.** Preview three illustrated RPG openings and explore a prototype built around persistent campaigns and deterministic rules. |
 | **[The Sky Tablet](https://sky-tablet.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/sky-tablet) | **An ancient city. An open sky.** Journey through a Three.js/WebGL storytelling experiment connecting Mesopotamia, cuneiform and astronomy, with historical interpretation clearly labelled. |
@@ -54,12 +55,13 @@ VELYQUA's current software supports aquarium records and manual observations. Ph
 [Browse all repositories](https://github.com/AndrewLamSingapore?tab=repositories)
 
 <details>
-<summary><strong>All eight public repositories</strong></summary>
+<summary><strong>All nine public repositories</strong></summary>
 
 | Repository | Purpose | Public destination |
 | --- | --- | --- |
 | [AndrewLamSingapore](https://github.com/AndrewLamSingapore/AndrewLamSingapore) | Profile and shared contracts | [Andrew Lam · GitHub profile](https://authority-engine-app.vercel.app/) |
 | [authority-engine](https://github.com/AndrewLamSingapore/authority-engine) | Portfolio and evidence hub | [Authority Engine](https://authority-engine-app.vercel.app/) |
+| [maxwell-operations-toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) | Python container workload learning prototype | [Live Maxwell demo](https://authority-engine-app.vercel.app/maxwell-excel) |
 | [velyqua](https://github.com/AndrewLamSingapore/velyqua) | Aquarium software | [VELYQUA · Application](https://velyqua.vercel.app/) |
 | [velyqua-website](https://github.com/AndrewLamSingapore/velyqua-website) | Product introduction | [VELYQUA · Product website](https://velyqua-website.vercel.app/) |
 | [the-portal](https://github.com/AndrewLamSingapore/the-portal) | Discovery and research prototype | [THE PORTAL](https://the-portal-ten.vercel.app/) |
@@ -67,7 +69,7 @@ VELYQUA's current software supports aquarium records and manual observations. Ph
 | [living-worlds](https://github.com/AndrewLamSingapore/living-worlds) | Persistent role-playing prototype | [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) |
 | [sky-tablet](https://github.com/AndrewLamSingapore/sky-tablet) | Interactive cultural storytelling | [The Sky Tablet](https://sky-tablet.vercel.app/) |
 
-[Browse repository profiles on Authority Engine](https://authority-engine-app.vercel.app/#repositories). Six main projects are supported by the separate VELYQUA product-site and GitHub-profile repositories.
+[Browse repository profiles on Authority Engine](https://authority-engine-app.vercel.app/#repositories). Seven main projects are supported by the separate VELYQUA product-site and GitHub-profile repositories.
 
 </details>
 
