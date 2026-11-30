@@ -20,6 +20,20 @@ I use **Python, SQL, Power BI and Excel** to investigate operating questions and
 
 Follow the records into workload, service mix, amendments and workforce-planning questions in the [Container Operations Performance Dashboard](https://authority-engine-app.vercel.app/maxwell-excel). These figures describe the underlying records; business-impact outcomes require separate evidence.
 
+### Maxwell Excel Service · Singapore container operations
+
+At **Maxwell Excel Service Pte. Ltd.**, I provide part-time operational and commercial oversight; a designated manager handles day-to-day operations. The company supports **20ft and 40ft container stuffing and unstuffing** in Singapore, with quotations shaped by cargo, SKU complexity, site access, timing and crew requirements.
+
+<p align="center">
+  <a href="https://authority-engine-app.vercel.app/maxwell-excel">
+    <img src="https://authority-engine-app.vercel.app/maxwell-container-operations-collage.webp" alt="Six-panel collage of carton-loaded containers used to illustrate Maxwell Excel's Singapore stuffing and unstuffing services; identifying numbers concealed." width="620" />
+  </a>
+</p>
+
+*Edited collage based on operating photographs. Container and customer identifiers are concealed; AI-assisted editing may change some visual details.*
+
+[**Explore Maxwell's services**](https://authority-engine-app.vercel.app/maxwell-excel) · [**View the published operations update**](https://www.linkedin.com/feed/update/urn:li:share:7533042578263425024/)
+
 For a different view, explore [Cold-Chain Risk Intelligence](https://authority-engine-app.vercel.app/evidence?grade=synth), a Power BI, SQL and Python demonstration using **1,800 synthetic records across six warehouse zones**, or the [Supply Chain Control Tower concept](https://authority-engine-app.vercel.app/evidence?grade=concept). Each carries its own evidence label.
 
 ## Selected work
