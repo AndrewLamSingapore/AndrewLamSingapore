@@ -46,7 +46,7 @@ Begin with discovery and follow the flagship projects through intelligence, livi
 | **[ORQEVIA · 奥启维亚](https://authority-engine-app.vercel.app/orqevia)**<br>[Source](https://github.com/AndrewLamSingapore/orqevia) | **Work you can inspect.** Try a curated decision walkthrough. The underlying AI orchestration workspace explores traceable work, durable memory and recoverable missions; operational execution uses authenticated access. |
 | **[VELYQUA · 维澜](https://velyqua-website.vercel.app/)**<br>[Open the app](https://velyqua.vercel.app/) · [Architecture decisions](https://github.com/AndrewLamSingapore/velyqua/blob/main/docs/ARCHITECTURE_DECISIONS.md) · [App source](https://github.com/AndrewLamSingapore/velyqua) · [Website source](https://github.com/AndrewLamSingapore/velyqua-website) | **Intelligence for living water.** Record manual water tests, keeper observations and care history. The cinematic product site introduces the workflow; the architecture decisions document the system and deployment choices. Animal–environment intelligence remains a research direction. |
 | **[Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/living-worlds) | **Your choices. A world that remembers.** Preview three illustrated RPG openings and explore a prototype built around persistent campaigns and deterministic rules. |
-| **[The Sky Tablet](https://sky-tablet.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/sky-tablet) | **An ancient city. An open sky.** Journey through a Three.js/WebGL storytelling experiment connecting Mesopotamia, cuneiform and astronomy, with historical interpretation clearly labelled. |
+| **[The Sky Tablet](https://sky-tablet.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/sky-tablet) | **An ancient city. An open sky.** Journey through pre-rendered cinematic viewpoints connecting Mesopotamia, cuneiform and astronomy, with historical interpretation clearly labelled. |
 
 ### Portfolio hub and supporting work
 
@@ -128,3 +128,9 @@ Current ORQEVIA source: [ORQEVIA-CURRENT-STATE.md](https://github.com/AndrewLamS
 Public profile review: 26 November 2026. Owning sources reviewed: [VELYQUA 017393c](https://github.com/AndrewLamSingapore/velyqua/commit/017393cd79f98ab9b9b5194643991b033389acf2), [VELYQUA website 446b074](https://github.com/AndrewLamSingapore/velyqua-website/commit/446b07420ba53ef9a65b6e132f1c4ea14e0005f7), [THE PORTAL b463131](https://github.com/AndrewLamSingapore/the-portal/commit/b463131ba587a55e78b54923f9c4904224893af3) and [ORQEVIA ced0853](https://github.com/AndrewLamSingapore/orqevia/commit/ced0853b9bd903ea6b2b82bde8a7aca7de73abcb). Source review, live deployment, physical validation and commercial acceptance have separate evidence requirements.
 
 </details>
+
+## Cinematic experience standard
+
+[Shared Authority cinematic design standard](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/CINEMATIC-STANDARD.md) · [Cinematic showcase source](https://github.com/AndrewLamSingapore/authority-engine/blob/main/src/pages/CinematicShowcase.jsx).
+
+The [cinematic collection](https://authority-engine-app.vercel.app/cinematic) brings the five flagship projects together in their canonical order, with locally served artwork and official brand symbols. Each project retains its own visual identity, source repository and evidence boundary. Historical posts and prior release records remain preserved.
