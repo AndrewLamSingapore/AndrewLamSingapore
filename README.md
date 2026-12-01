@@ -53,7 +53,8 @@ Begin with discovery and follow the flagship projects through intelligence, livi
 | Project | What you can explore |
 | --- | --- |
 | **[Authority Engine](https://authority-engine-app.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/authority-engine) | **Operations intelligence and applied AI.** Explore my operating evidence, analytical casework, decision frameworks and project portfolio. |
-| **[Maxwell Operations Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit)**<br>[Try the live demo](https://authority-engine-app.vercel.app/maxwell-excel) | **Python for container-handling operations.** Inspect a tested learning prototype for transparent 20ft/40ft workload estimates and input validation. Assumptions and rates are illustrative, not customer quotations. |
+| **[Maxwell Operations Toolkit](https://maxwell-operations-toolkit.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) · [Try the browser demonstration](https://authority-engine-app.vercel.app/maxwell-excel) | **Python for container-handling operations.** Inspect a tested learning prototype for transparent 20ft/40ft workload estimates and input validation. Assumptions and rates are illustrative, not customer quotations. |
+| **[Lam's Flask Portfolio](https://lamportfolio.pythonanywhere.com/)**<br>[Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) | **Flask and SQLite learning project.** View a live coursework portfolio with an interactive public guestbook; please do not share private information in messages. |
 
 VELYQUA's current software supports aquarium records and manual observations. Physical sensor performance, AI-assisted monitoring and intervention outcomes remain development and validation goals. Its educational walkthrough keeps synthetic examples separate from aquarium records.
 
@@ -76,9 +77,9 @@ VELYQUA's current software supports aquarium records and manual observations. Ph
 | --- | --- | --- |
 | [authority-engine](https://github.com/AndrewLamSingapore/authority-engine) | Portfolio and evidence hub | [Authority Engine](https://authority-engine-app.vercel.app/) |
 | [velyqua-website](https://github.com/AndrewLamSingapore/velyqua-website) | Product introduction | [VELYQUA · Product website](https://velyqua-website.vercel.app/) |
-| [AndrewLamSingapore](https://github.com/AndrewLamSingapore/AndrewLamSingapore) | Profile and shared contracts | [Andrew Lam · GitHub profile](https://authority-engine-app.vercel.app/) |
-| [maxwell-operations-toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) | Python container workload learning prototype | [Live Maxwell demo](https://authority-engine-app.vercel.app/maxwell-excel) |
-| [lam-flask-portfolio](https://github.com/AndrewLamSingapore/lam-flask-portfolio) | Flask and SQLite portfolio demonstration | No deployed public destination |
+| [AndrewLamSingapore](https://github.com/AndrewLamSingapore/AndrewLamSingapore) | Profile and shared contracts | [Andrew Lam · GitHub profile](https://github.com/AndrewLamSingapore) |
+| [maxwell-operations-toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) | Python container workload learning prototype | [Published project page](https://maxwell-operations-toolkit.vercel.app/) |
+| [lam-flask-portfolio](https://github.com/AndrewLamSingapore/lam-flask-portfolio) | Flask and SQLite portfolio demonstration | [Live Flask portfolio](https://lamportfolio.pythonanywhere.com/) |
 
 [Browse repository profiles on Authority Engine](https://authority-engine-app.vercel.app/#repositories). Five flagship projects are supported by five profile, portfolio, product-site and operations repositories.
 
