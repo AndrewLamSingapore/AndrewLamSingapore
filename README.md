@@ -36,6 +36,24 @@ At **Maxwell Excel Service Pte. Ltd.**, I provide part-time operational and comm
 
 For a different view, explore [Cold-Chain Risk Intelligence](https://authority-engine-app.vercel.app/evidence?grade=synth), a Power BI, SQL and Python demonstration using **1,800 synthetic records across six warehouse zones**, or the [Supply Chain Control Tower concept](https://authority-engine-app.vercel.app/evidence?grade=concept). Each carries its own evidence label.
 
+## Portfolio release update — 2 December 2026
+
+Seven pending product candidates passed their recorded automated quality checks. The prior production deployment records are ready; the new candidates await deployment clearance and independent operational acceptance.
+
+| Project | Latest candidate | Publication status |
+| --- | --- | --- |
+| THE PORTAL | [Signed identity, transactional evidence and competing hypotheses](https://github.com/AndrewLamSingapore/the-portal/pull/152) | Merged to main; production update pending |
+| Living Worlds | [Persistent character memory and bounded adaptive intelligence](https://github.com/AndrewLamSingapore/living-worlds/pull/93) | CI passed; release pending |
+| VELYQUA | [Offline telemetry and calibration preflight](https://github.com/AndrewLamSingapore/velyqua/pull/141) | CI passed; physical validation pending |
+| VELYQUA Website | [CI and security hardening](https://github.com/AndrewLamSingapore/velyqua-website/pull/27) | CI and E2E passed; release pending |
+| Maxwell Operations Toolkit | [Least-privilege CI and immutable action pins](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/pull/7) | Python tests passed; release pending |
+| Sky Tablet | [Editorial and catalogue foundation](https://github.com/AndrewLamSingapore/sky-tablet/pull/39) | CI passed; release pending; no live checkout |
+| Authority Engine | [Integrated portfolio and accessibility](https://github.com/AndrewLamSingapore/authority-engine/pull/157) | Quality and contrast checks passed; release pending |
+
+ORQEVIA remains a separate authenticated workspace; Lam's Flask Portfolio remains a coursework demonstration. Neither is included in the seven-candidate release count. Public websites, validated source candidates, independent runtime acceptance and physical or commercial outcomes are distinct evidence categories.
+
+[Explore Authority Engine](https://authority-engine-app.vercel.app/) · [Connect on LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
+
 ## Selected work
 
 [Explore the Authority cinematic collection](https://authority-engine-app.vercel.app/cinematic) · [Shared cinematic design standard](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/CINEMATIC-STANDARD.md).
