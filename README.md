@@ -8,7 +8,7 @@
 
 **From operating records to clearer decisions.**
 
-I'm an operations and supply-chain professional in Singapore, bringing **20+ years in logistics and operations** to practical analytics and applied AI. My experience spans cold-chain warehousing, grocery distribution, container operations and international freight forwarding.
+I'm an ordinary guy living between Singapore and China, curious about how things work and always learning. Singapore remains my professional base. I bring **20+ years in logistics and operations** to practical analytics and applied AI. My experience spans cold-chain warehousing, grocery distribution, container operations and international freight forwarding.
 
 I use **Python, SQL, Power BI and Excel** to investigate operating questions and build tools people can inspect. My next chapter connects operations intelligence, cloud engineering and evidence-aware products: ORQEVIA, THE PORTAL, VELYQUA, Living Worlds and Sky Tablet — Project Genesis.
 
@@ -36,29 +36,17 @@ At **Maxwell Excel Service Pte. Ltd.**, I provide part-time operational and comm
 
 For a different view, explore [Cold-Chain Risk Intelligence](https://authority-engine-app.vercel.app/evidence?grade=synth), a Power BI, SQL and Python demonstration using **1,800 synthetic records across six warehouse zones**, or the [Supply Chain Control Tower concept](https://authority-engine-app.vercel.app/evidence?grade=concept). Each carries its own evidence label.
 
-## Portfolio release update — 2 December 2026
+## My work and study journey
 
-Seven pending product candidates passed their recorded automated quality checks. The prior production deployment records are ready; the new candidates await deployment clearance and independent operational acceptance.
+More than 20 years in logistics and supply chain shaped my practical interests. I completed Applied AI and Data Analytics through RISE by BCG U in October 2026, including Capstone Top 2, Python Expert and Machine Learning Expert credentials. I apply Python, SQL, Power BI and Excel to operational questions. My ongoing Cloud Support & DevOps studies through Generation Singapore in partnership with Temasek Polytechnic connect Linux, Python, Microsoft Azure and automation to Flask/SQLite coursework and Genesis research engineering. Docker execution and Bicep compilation passed Genesis candidate CI; Azure deployment, independent learner assessment, live orchestration and scientific or commercial acceptance are separate. I build with AI assistance and welcome scrutiny of source, assumptions and limitations.
 
-| Project | Latest candidate | Publication status |
-| --- | --- | --- |
-| THE PORTAL | [Signed identity, transactional evidence and competing hypotheses](https://github.com/AndrewLamSingapore/the-portal/pull/152) | Merged to main; production update pending |
-| Living Worlds | [Persistent character memory and bounded adaptive intelligence](https://github.com/AndrewLamSingapore/living-worlds/pull/93) | CI passed; release pending |
-| VELYQUA | [Offline telemetry and calibration preflight](https://github.com/AndrewLamSingapore/velyqua/pull/141) | CI passed; physical validation pending |
-| VELYQUA Website | [CI and security hardening](https://github.com/AndrewLamSingapore/velyqua-website/pull/27) | CI and E2E passed; release pending |
-| Maxwell Operations Toolkit | [Least-privilege CI and immutable action pins](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/pull/7) | Python tests passed; release pending |
-| Sky Tablet | [Editorial and catalogue foundation](https://github.com/AndrewLamSingapore/sky-tablet/pull/39) | CI passed; release pending; no live checkout |
-| Authority Engine | [Integrated portfolio and accessibility](https://github.com/AndrewLamSingapore/authority-engine/pull/157) | Quality and contrast checks passed; release pending |
-
-ORQEVIA remains a separate authenticated workspace; Lam's Flask Portfolio remains a coursework demonstration. Neither is included in the seven-candidate release count. Public websites, validated source candidates, independent runtime acceptance and physical or commercial outcomes are distinct evidence categories.
-
-[Explore Authority Engine](https://authority-engine-app.vercel.app/) · [Connect on LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
+The consolidated [Genesis V1–V7 candidate](https://github.com/AndrewLamSingapore/sky-tablet/pull/45) includes research, education, graphs, astronomy and engineering; [Authority Engine's refreshed journey](https://github.com/AndrewLamSingapore/authority-engine/pull/159) is also a source candidate. Hosting restrictions mean these latest website changes are not established as live.
 
 ## Selected work
 
 [Explore the Authority cinematic collection](https://authority-engine-app.vercel.app/cinematic) · [Shared cinematic design standard](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/CINEMATIC-STANDARD.md).
 
-The next cinematic release follows seven chapters: operations → ORQEVIA → THE PORTAL → VELYQUA → Living Worlds → Sky Tablet Project Genesis → cloud engineering. [Cinematic refresh candidate](https://github.com/AndrewLamSingapore/authority-engine/pull/158). Narrative connections do not establish shared runtime integration.
+The refreshed cinematic narrative follows operations → applied AI study → applied analytics → ongoing cloud study → VELYQUA → ORQEVIA → THE PORTAL → Living Worlds → Genesis. This is an explanatory journey, not project creation dates or shared runtime integration.
 
 | Project | What you can explore |
 | --- | --- |
@@ -105,6 +93,25 @@ VELYQUA's current software supports aquarium records and manual observations. Ph
 
 </details>
 
+
+## How it works — public engine and evidence
+
+This profile is a directory, not an execution engine: owning repositories → public source references and evidence boundaries → visitor exploration through GitHub and Authority Engine. Inspect each repository's data flow, implementation, tests and limitations. No central shared product runtime or private data is exposed. The following explanatory order is not a project creation timeline.
+
+| Repository | Refreshed public description | Inspect the source candidate |
+| --- | --- | --- |
+| [maxwell-operations-toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) | Explainable Python container workload estimates; illustrative assumptions, not quotations. | [Engine and evidence](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/blob/transparency/public-engine-guide/README.md#how-it-works--public-engine-and-evidence) |
+| [lam-flask-portfolio](https://github.com/AndrewLamSingapore/lam-flask-portfolio) | Flask and SQLite coursework, validation and deployment learning. | [Engine and evidence](https://github.com/AndrewLamSingapore/lam-flask-portfolio/blob/transparency/public-engine-guide/README.md#how-it-works--public-engine-and-evidence) |
+| [velyqua](https://github.com/AndrewLamSingapore/velyqua) | Manual-first aquarium records, care rules and estimates; sensing research. | [Engine and evidence](https://github.com/AndrewLamSingapore/velyqua/blob/portfolio/cinematic-alignment-20261202/README.md#how-it-works--public-engine-and-evidence) |
+| [velyqua-website](https://github.com/AndrewLamSingapore/velyqua-website) | Cinematic product introduction, illustrative examples and direct app access. | [Engine and evidence](https://github.com/AndrewLamSingapore/velyqua-website/blob/transparency/public-engine-guide/README.md#how-it-works--public-engine-and-evidence) |
+| [orqevia](https://github.com/AndrewLamSingapore/orqevia) | Governed AI orchestration, bounded tasks, memory and evidence; authenticated runtime. | [Engine and evidence](https://github.com/AndrewLamSingapore/orqevia/blob/transparency/public-engine-guide/README.md#how-it-works--public-engine-and-evidence) |
+| [the-portal](https://github.com/AndrewLamSingapore/the-portal) | Guided discovery, retrieval, evidence, competing hypotheses and Observatory. | [Engine and evidence](https://github.com/AndrewLamSingapore/the-portal/blob/transparency/public-engine-guide/README.md#how-it-works--public-engine-and-evidence) |
+| [living-worlds](https://github.com/AndrewLamSingapore/living-worlds) | Narrative RPG prototype, campaign memory design, deterministic rules and tabletop practice. | [Engine and evidence](https://github.com/AndrewLamSingapore/living-worlds/blob/portfolio/cinematic-alignment-20261202/README.md#how-it-works--public-engine-and-evidence) |
+| [sky-tablet](https://github.com/AndrewLamSingapore/sky-tablet) | Genesis scientific research, graphs, astronomy, cloud engineering and free education; release pending. | [Engine and evidence](https://github.com/AndrewLamSingapore/sky-tablet/blob/genesis/publications-education-v7/README.md#how-it-works--public-engine-and-evidence) |
+| [authority-engine](https://github.com/AndrewLamSingapore/authority-engine) | Professional portfolio, evidence, explainable frameworks and cinematic journey. | [Engine and evidence](https://github.com/AndrewLamSingapore/authority-engine/blob/growth/opportunity-intelligence/README.md#how-it-works--public-engine-and-evidence) |
+| [AndrewLamSingapore](https://github.com/AndrewLamSingapore/AndrewLamSingapore) | Professional journey, credentials and inspectable public source directory. | [Engine and evidence](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/transparency/public-engine-guide/README.md#how-it-works--public-engine-and-evidence) |
+
+Source, test results, deployed runtime and independent outcomes remain distinct. These descriptions are editorial positioning; GitHub About settings may still differ.
 
 ## What I bring
 
