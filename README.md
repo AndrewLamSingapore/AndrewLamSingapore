@@ -40,7 +40,7 @@ For a different view, explore [Cold-Chain Risk Intelligence](https://authority-e
 
 [Explore the Authority cinematic collection](https://authority-engine-app.vercel.app/cinematic) · [Shared cinematic design standard](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/CINEMATIC-STANDARD.md).
 
-Begin with discovery and follow the flagship projects through intelligence, living systems, persistent worlds and cultural exploration.
+Begin with discovery and follow the flagship projects through intelligence, living systems, persistent worlds and curated commerce (in development).
 
 | Project | What you can explore |
 | --- | --- |
@@ -48,7 +48,7 @@ Begin with discovery and follow the flagship projects through intelligence, livi
 | **[ORQEVIA · 奥启维亚](https://authority-engine-app.vercel.app/orqevia)**<br>[Source](https://github.com/AndrewLamSingapore/orqevia) | **Work you can inspect.** Try a curated decision walkthrough. The underlying AI orchestration workspace explores traceable work, durable memory and recoverable missions; operational execution uses authenticated access. |
 | **[VELYQUA · 维澜](https://velyqua-website.vercel.app/)**<br>[Open the app](https://velyqua.vercel.app/) · [Architecture decisions](https://github.com/AndrewLamSingapore/velyqua/blob/main/docs/ARCHITECTURE_DECISIONS.md) · [App source](https://github.com/AndrewLamSingapore/velyqua) · [Website source](https://github.com/AndrewLamSingapore/velyqua-website) | **Intelligence for living water.** Record manual water tests, keeper observations and care history. The cinematic product site introduces the workflow; the architecture decisions document the system and deployment choices. Animal–environment intelligence remains a research direction. |
 | **[Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/living-worlds) | **Your choices. A world that remembers.** Preview three illustrated RPG openings and explore a prototype built around persistent campaigns and deterministic rules. |
-| **[The Sky Tablet](https://sky-tablet.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/sky-tablet) | **An ancient city. An open sky.** Journey through a touch-friendly, pre-rendered cinematic experience connecting Mesopotamia, cuneiform and astronomy, with historical interpretation clearly labelled. No WebGL required. |
+| **[Sky Tablet](https://sky-tablet.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/sky-tablet) | **The art of choosing well.** A developing curated commerce venture focused on thoughtful design, product discovery and responsible sourcing. No qualified catalogue or live checkout is claimed. [Original cinematic heritage](https://github.com/AndrewLamSingapore/sky-tablet/tree/archive/cinematic-20261202) is preserved. |
 
 ### Portfolio hub and supporting work
 
@@ -71,7 +71,7 @@ VELYQUA's current software supports aquarium records and manual observations. Ph
 | [orqevia](https://github.com/AndrewLamSingapore/orqevia) | AI orchestration workspace | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) |
 | [velyqua](https://github.com/AndrewLamSingapore/velyqua) | Aquarium software | [VELYQUA · Application](https://velyqua.vercel.app/) |
 | [living-worlds](https://github.com/AndrewLamSingapore/living-worlds) | Persistent role-playing prototype | [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) |
-| [sky-tablet](https://github.com/AndrewLamSingapore/sky-tablet) | Interactive cultural storytelling | [The Sky Tablet](https://sky-tablet.vercel.app/) |
+| [sky-tablet](https://github.com/AndrewLamSingapore/sky-tablet) | Curated commerce in development | [Sky Tablet](https://sky-tablet.vercel.app/) |
 
 ### Supporting repositories
 
