@@ -10,9 +10,9 @@
 
 I'm an operations and supply-chain professional in Singapore, bringing **20+ years in logistics and operations** to practical analytics and applied AI. My experience spans cold-chain warehousing, grocery distribution, container operations and international freight forwarding.
 
-I use **Python, SQL, Power BI and Excel** to investigate operating questions and build tools people can inspect. My next chapter connects operations intelligence, cloud engineering and the development of **VELYQUA** and **ORQEVIA**.
+I use **Python, SQL, Power BI and Excel** to investigate operating questions and build tools people can inspect. My next chapter connects operations intelligence, cloud engineering and evidence-aware products: ORQEVIA, THE PORTAL, VELYQUA, Living Worlds and Sky Tablet — Project Genesis.
 
-[**Explore my portfolio**](https://authority-engine-app.vercel.app/) · [**Inspect the evidence**](https://authority-engine-app.vercel.app/evidence?grade=real) · [**Discuss an opportunity**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
+[**Explore my portfolio**](https://authority-engine-app.vercel.app/) · [**Follow the cinematic journey**](https://authority-engine-app.vercel.app/cinematic) · [**Inspect the evidence**](https://authority-engine-app.vercel.app/evidence?grade=real) · [**Discuss an opportunity**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
 ## Evidence you can inspect
 
@@ -58,7 +58,7 @@ ORQEVIA remains a separate authenticated workspace; Lam's Flask Portfolio remain
 
 [Explore the Authority cinematic collection](https://authority-engine-app.vercel.app/cinematic) · [Shared cinematic design standard](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/CINEMATIC-STANDARD.md).
 
-Begin with discovery and follow the flagship projects through intelligence, living systems, persistent worlds and curated commerce (in development).
+The next cinematic release follows seven chapters: operations → ORQEVIA → THE PORTAL → VELYQUA → Living Worlds → Sky Tablet Project Genesis → cloud engineering. [Cinematic refresh candidate](https://github.com/AndrewLamSingapore/authority-engine/pull/158). Narrative connections do not establish shared runtime integration.
 
 | Project | What you can explore |
 | --- | --- |
@@ -66,7 +66,7 @@ Begin with discovery and follow the flagship projects through intelligence, livi
 | **[ORQEVIA · 奥启维亚](https://authority-engine-app.vercel.app/orqevia)**<br>[Source](https://github.com/AndrewLamSingapore/orqevia) | **Work you can inspect.** Try a curated decision walkthrough. The underlying AI orchestration workspace explores traceable work, durable memory and recoverable missions; operational execution uses authenticated access. |
 | **[VELYQUA · 维澜](https://velyqua-website.vercel.app/)**<br>[Open the app](https://velyqua.vercel.app/) · [Architecture decisions](https://github.com/AndrewLamSingapore/velyqua/blob/main/docs/ARCHITECTURE_DECISIONS.md) · [App source](https://github.com/AndrewLamSingapore/velyqua) · [Website source](https://github.com/AndrewLamSingapore/velyqua-website) | **Intelligence for living water.** Record manual water tests, keeper observations and care history. The cinematic product site introduces the workflow; the architecture decisions document the system and deployment choices. Animal–environment intelligence remains a research direction. |
 | **[Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/living-worlds) | **Your choices. A world that remembers.** Preview three illustrated RPG openings and explore a prototype built around persistent campaigns and deterministic rules. |
-| **[Sky Tablet](https://sky-tablet.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/sky-tablet) | **The art of choosing well.** A developing curated commerce venture focused on thoughtful design, product discovery and responsible sourcing. No qualified catalogue or live checkout is claimed. [Original cinematic heritage](https://github.com/AndrewLamSingapore/sky-tablet/tree/archive/cinematic-20261202) is preserved. |
+| **[Sky Tablet](https://sky-tablet.vercel.app/)**<br>[Source](https://github.com/AndrewLamSingapore/sky-tablet) | **The archaeology of civilisation. The architecture of reality.** [Project Genesis candidate](https://github.com/AndrewLamSingapore/sky-tablet/pull/40) unites scientific inquiry, cinematic education and mission-aligned collections in qualification. [Original cinematic heritage](https://github.com/AndrewLamSingapore/sky-tablet/tree/archive/cinematic-20261202) is preserved and reintegrated in the candidate. No scientific discovery, qualified catalogue or checkout is claimed. |
 
 ### Portfolio hub and supporting work
 
@@ -89,7 +89,7 @@ VELYQUA's current software supports aquarium records and manual observations. Ph
 | [orqevia](https://github.com/AndrewLamSingapore/orqevia) | AI orchestration workspace | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) |
 | [velyqua](https://github.com/AndrewLamSingapore/velyqua) | Aquarium software | [VELYQUA · Application](https://velyqua.vercel.app/) |
 | [living-worlds](https://github.com/AndrewLamSingapore/living-worlds) | Persistent role-playing prototype | [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) |
-| [sky-tablet](https://github.com/AndrewLamSingapore/sky-tablet) | Curated commerce in development | [Sky Tablet](https://sky-tablet.vercel.app/) |
+| [sky-tablet](https://github.com/AndrewLamSingapore/sky-tablet) | Cultural education; Genesis candidate | [Sky Tablet](https://sky-tablet.vercel.app/) |
 
 ### Supporting repositories
 
@@ -115,6 +115,8 @@ VELYQUA's current software supports aquarium records and manual observations. Ph
 
 I completed **Applied AI and Data Analytics through RISE by BCG U in October 2026**, with **BCG RISE Capstone Top 2**, **Python Expert** and **Machine Learning Expert** credentials. I am studying **Cloud Support & DevOps** through the SkillsFuture Career Transition Programme delivered by **Generation Singapore in partnership with Temasek Polytechnic**, covering Linux, Python, Microsoft Azure and automation.
 
+The [Genesis Cloud Engineering Lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/62795ec5bf5a451def7adf8721f3756ecbf3abc5/docs/CLOUD-ENGINEERING-LAB.md) connects ongoing study with practical local engineering exercises and source code. No Azure certification or production migration is claimed. ORQEVIA replaces retired JARVIS PRIME.
+
 Industrial AI and operations intelligence are my developing direction. IoT, data engineering and MLOps are areas I aim to build through validated projects.
 
 <details>
@@ -136,7 +138,9 @@ I'm open to **Singapore-based operations intelligence, AI-enabled operations, an
 
 I'm also developing VELYQUA toward a focused, measurable pilot. I welcome conversations with aquarium and aquaculture operators about a specific monitoring problem, reliable data and the evidence needed to assess a useful outcome.
 
-Bring the operating problem, the decision you need to make and the change you want to measure.
+I welcome research and educational collaboration around [Sky Tablet](https://authority-engine-app.vercel.app/contact?source=sky-tablet&intent=research). Bring the operating problem, the decision you need to make and the change you want to measure.
+
+AI-assisted research, coding and creative workflows support my projects. Inspect source and evidence; use of AI tools does not establish an endorsement or partnership.
 
 [**Discuss a role**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**Explore a collaboration**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [**Connect on LinkedIn**](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
