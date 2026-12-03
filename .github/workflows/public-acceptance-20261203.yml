@@ -103,6 +103,31 @@ jobs:
                   await p.locator("#chapter-study").get_by_role("link",name="View credentials").click()
                   await p.locator("#credentials").wait_for()
                   return urlsplit(p.url).fragment=="credentials"
+              async def cinematic_playback(p):
+                  from playwright.async_api import expect
+                  player=p.locator("#cine-film")
+                  await expect(player).to_be_visible()
+                  await expect(player.get_by_role("button",name="Play cinematic",exact=True)).to_be_visible()
+                  for theme in ["light","dark"]:
+                      await p.evaluate("(theme) => {document.documentElement.dataset.theme=theme}",theme)
+                      colors=await p.locator(".cine-showcase h1,.cine-showcase h2,.cine-showcase h3").evaluate_all("(els) => els.map(e=>getComputedStyle(e).color)")
+                      if not colors or any(c!="rgb(247, 242, 232)" for c in colors):
+                          raise AssertionError(f"{theme}: unexpected cinematic heading colors {colors}")
+                  await player.get_by_role("button",name="Play cinematic",exact=True).click()
+                  await expect(player.get_by_role("button",name="Pause cinematic",exact=True)).to_be_visible()
+                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 2 of 6",timeout=9500)
+                  await player.get_by_role("button",name="Pause cinematic",exact=True).click()
+                  await player.get_by_role("button",name="Next scene",exact=True).click()
+                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 3 of 6")
+                  await player.get_by_role("button",name="Previous scene",exact=True).click()
+                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 2 of 6")
+                  await player.get_by_role("button",name="6. Project Genesis",exact=True).click()
+                  await player.get_by_role("button",name="Replay cinematic",exact=True).click()
+                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 1 of 6")
+                  await player.get_by_role("button",name="Pause cinematic",exact=True).click()
+                  await player.get_by_text("Read the scene transcript",exact=True).click()
+                  await expect(player.locator("details")).to_have_attribute("open","")
+                  return await player.locator("img").evaluate("(img) => img.complete && img.naturalWidth>0")
               async def framework(p):
                   await p.locator("#answer-0").fill("Disposable QA draft")
                   return await p.locator("#answer-0").input_value()=="Disposable QA draft"
@@ -177,6 +202,7 @@ jobs:
               if site=="Authority Engine":
                   await interact("public disclosure open/close","/about",disclosure)
                   await interact("cinematic credential deep link","/cinematic",chapter)
+                  await interact("cinematic playback and contrast in both themes","/cinematic",cinematic_playback)
                   await interact("framework editable local draft","/frameworks?model=inversion",framework)
                   await interact("locked demo does not solicit personal data","/locked-demo",no_unlock)
               elif site=="Sky Tablet":
