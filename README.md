@@ -10,6 +10,23 @@
 
 [Portfolio](https://authority-engine-app.vercel.app/) · [Film](https://authority-engine-app.vercel.app/cinematic) · [Evidence](https://authority-engine-app.vercel.app/evidence) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
+## Engineering direction — verifiable agentic intelligence
+
+**AI that reasons. Agents that act. Evidence that can be independently verified.**
+
+[ORQEVIA](https://github.com/AndrewLamSingapore/orqevia) replaces retired JARVIS PRIME. [Trust Fabric proposal and evidence register](https://github.com/AndrewLamSingapore/orqevia/pull/503) connects the ten-repository portfolio through portable evidence, cryptographic verification and governed execution, with [Authority Engine](https://authority-engine-app.vercel.app/) as the public evidence surface. [Inspect existing Ethereum verification source](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js).
+
+| Inspect the engineering | Evidence status |
+| --- | --- |
+| [Portable action envelopes and evidence ledger](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/evidence_product.py) | Source-inspectable |
+| [Ed25519 certification verification](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/agent_cert_ed25519.py) | Source-inspectable; live key use unverified |
+| [Ethereum Sepolia verification](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js) | Read-only source-inspectable |
+| [Trust Fabric integration and release gates](https://github.com/AndrewLamSingapore/orqevia/pull/503) | Proposed |
+
+This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
+
+[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The new website sections are tracked in [Authority Engine PR #179](https://github.com/AndrewLamSingapore/authority-engine/pull/179); the section links require its deployment.
+
 ## Evidence
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue**
