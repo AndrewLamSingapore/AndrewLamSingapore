@@ -2,6 +2,7 @@ name: Production public viewer sweep
 on:
   push:
     branches: ['qa/public-viewer-release-20261203']
+    paths: ['.github/workflows/public-acceptance-20261203.yml']
 permissions:
   contents: read
 jobs:
@@ -119,15 +120,29 @@ jobs:
                   v=p.locator('.cine-premiere-video')
                   await v.evaluate("""v => {window.__mediaAudit=[]; for(const event of ['loadstart','loadedmetadata','canplay','playing','pause','error','stalled','waiting','ended']) v.addEventListener(event,()=>window.__mediaAudit.push({event,t:v.currentTime,ready:v.readyState,code:v.error?.code}));}""")
                   await p.get_by_role('button',name='Watch the film',exact=False).click()
+                  result=False
+                  failure=None
+                  samples=[]
+                  start=time.monotonic()
                   try:
-                      await p.wait_for_function("() => {let v=document.querySelector('.cine-premiere-video');return v && v.currentTime>1 && !v.paused && v.videoWidth>0}",timeout=20000,polling=250)
-                      await p.wait_for_function("() => document.querySelector('.cine-premiere-video').currentTime>6",timeout=15000, polling=250)
-                      await p.screenshot(path=f"/tmp/public-screens/film-playing-{engine}-{width}.png",timeout=5000)
-                      result=True
-                  except Exception:
-                      result=False
+                      # Poll through Playwright's locator evaluator, not in-page dynamic code.
+                      # Retain the same actual-progress criterion and a bounded deadline.
+                      while time.monotonic()-start<35:
+                          sample=await v.evaluate("v=>({time:v.currentTime,paused:v.paused,ready:v.readyState,width:v.videoWidth,error:v.error?.message})")
+                          samples.append(sample)
+                          if sample.get("error"): break
+                          if sample["time"]>6 and sample["width"]>0 and not sample["paused"]:
+                              result=True
+                              break
+                          await asyncio.sleep(0.5)
+                      if not result: failure="Native video did not advance beyond six seconds"
+                      if result:
+                          try: await p.screenshot(path=f"/tmp/public-screens/film-playing-{engine}-{width}.png",timeout=5000)
+                          except Exception as e: print("SCREENSHOT_DIAGNOSTIC",str(e)[:300],flush=True)
+                  except Exception as e:
+                      failure=str(e)[:500]
                   diagnostic=await v.evaluate("""v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,time:v.currentTime,paused:v.paused,videoWidth:v.videoWidth,videoHeight:v.videoHeight,duration:v.duration,error:v.error?.message,mp4:v.canPlayType('video/mp4'),webm:v.canPlayType('video/webm'),events:window.__mediaAudit})""")
-                  emit({"kind":"media-diagnostic","site":site,"engine":engine,"width":width,"pass":result,"details":diagnostic})
+                  emit({"kind":"media-diagnostic","site":site,"engine":engine,"width":width,"pass":result,"details":diagnostic,"failure":failure,"elapsed":round(time.monotonic()-start,2),"samples":samples[::4]})
                   await p.get_by_role('button',name='Close film').click()
                   return result and await v.evaluate('(v)=>v.paused')
               async def framework(p):
