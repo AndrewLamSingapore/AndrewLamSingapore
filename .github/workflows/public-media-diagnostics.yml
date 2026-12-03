@@ -1,0 +1,60 @@
+name: Public native media transport diagnostics
+on:
+  push:
+    branches: ['qa/public-viewer-release-20261203']
+    paths: ['.github/workflows/public-media-diagnostics.yml']
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Inspect public media and deployed Flask stylesheet
+        run: |
+          python - <<'PY'
+          import asyncio, hashlib, json
+          from urllib.parse import urlsplit
+          from playwright.async_api import async_playwright
+          ORIGIN='https://authority-engine-app.vercel.app'
+          FLASK='https://lamportfolio.pythonanywhere.com'
+          async def main():
+            async with async_playwright() as p:
+              request=await p.request.new_context()
+              for path in ['/cinematic-assets/authority-film-v2.mp4','/cinematic-assets/authority-film-v2.webm']:
+                r=await request.get(ORIGIN+path,timeout=20000)
+                data=await r.body()
+                print('MEDIA_BYTES',json.dumps({'path':path,'status':r.status,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'type':r.headers.get('content-type')}),flush=True)
+              for suffix in ['', '?qa=contrast-20261203']:
+                r=await request.get(FLASK+'/static/css/styles.css'+suffix,timeout=15000)
+                c=await r.text()
+                print('FLASK_CSS',json.dumps({'status':r.status,'query':suffix,'sha256':hashlib.sha256(c.encode()).hexdigest(),'button_fix':'.fake-button { color:#142723; }' in c,'label_fix':'.toolkit .dark-eyebrow { color:#294b32; }' in c}),flush=True)
+              await request.dispose()
+              for engine in ['chromium','webkit']:
+                b=await getattr(p,engine).launch()
+                for mode in ['direct','page']:
+                  context=await b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block')
+                  # Leave same-origin static media entirely outside Playwright interception.
+                  async def deny(route): await route.abort()
+                  await context.route(lambda u: urlsplit(u).netloc!=urlsplit(ORIGIN).netloc or '/api/' in urlsplit(u).path,deny)
+                  page=await context.new_page()
+                  try:
+                    if mode=='direct':
+                      await page.goto(ORIGIN+'/cinematic-assets/authority-film-v2.'+('mp4' if engine=='webkit' else 'webm'),wait_until='domcontentloaded')
+                      v=page.locator('video').first
+                      await v.evaluate('(v)=>{v.muted=true;v.play().catch(()=>{});}')
+                    else:
+                      await page.goto(ORIGIN+'/cinematic',wait_until='domcontentloaded')
+                      await page.get_by_role('button',name='Watch the film',exact=False).click()
+                      v=page.locator('.cine-premiere-video')
+                    try: await page.wait_for_function('()=>document.querySelector("video").currentTime>6',timeout=20000)
+                    except Exception: pass
+                    print('NATIVE_MEDIA',json.dumps({'engine':engine,'mode':mode,'result':await v.evaluate('v=>({time:v.currentTime,ready:v.readyState,paused:v.paused,error:v.error?.message,src:v.currentSrc,duration:v.duration})')}),flush=True)
+                  except Exception as e: print('NATIVE_MEDIA',json.dumps({'engine':engine,'mode':mode,'error':str(e)[:400]}),flush=True)
+                  await context.close()
+                await b.close()
+          asyncio.run(main())
+          PY
