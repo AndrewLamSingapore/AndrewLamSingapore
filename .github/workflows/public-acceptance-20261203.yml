@@ -24,8 +24,8 @@ jobs:
               "Sky Tablet": ("https://sky-tablet.vercel.app", ["/","/research/index.html","/research/evidence.html","/research/graph.html","/research/observatory.html","/research/api.html","/research/atlas.html","/research/atlas-graph.html","/research/publication.html","/research/academy.html","/research/documentary.html","/research/collections.html"]),
               "VELYQUA App": ("https://velyqua.vercel.app", ["/"]),
               "VELYQUA Website": ("https://velyqua-website.vercel.app", ["/"]),
-              "THE PORTAL": ("https://the-portal-ten.vercel.app", ["/"]),
-              "Living Worlds": ("https://living-worlds-andrew-lam-singapore.vercel.app", ["/"]),
+              "THE PORTAL": ("https://the-portal-ten.vercel.app", ["/","/discover-together","/observatory","/cloud-support","/ai-biology","/evidence-lab","/living","/inhabitants"]),
+              "Living Worlds": ("https://living-worlds-andrew-lam-singapore.vercel.app", ["/","/tabletop/","/tabletop/practice"]),
               "Maxwell Toolkit": ("https://maxwell-operations-toolkit.vercel.app", ["/"]),
               "Flask coursework": ("https://lamportfolio.pythonanywhere.com", ["/","/scratchpad","/login"]),
           }
@@ -57,6 +57,7 @@ jobs:
                   errors.clear(); denied=0; start=time.monotonic()
                   row={"site":site,"width":width,"path":path,"kind":"page"}
                   try:
+                      await page.goto("about:blank")
                       response=await page.goto(origin+path,wait_until="domcontentloaded",timeout=18000)
                       await page.wait_for_timeout(1000)
                       # Allow hydration without using networkidle (analytics may remain pending).
@@ -76,6 +77,8 @@ jobs:
                       row.update(state);row["http"]=response.status if response else None
                       row["finalPath"]=urlsplit(page.url).path;row["errors"]=list(errors)
                       row["blockedRequests"]=denied
+                      if state["documentWidth"]>width+1 or state["viewport"]>width+1:
+                          row["wideElements"]=await page.evaluate("""w => [...document.querySelectorAll(\'body *\')].map(e=>({tag:e.tagName,role:e.getAttribute(\'role\'),cls:typeof e.className===\'string\'?e.className.slice(0,100):\'\',width:Math.round(e.getBoundingClientRect().width),right:Math.round(e.getBoundingClientRect().right),minWidth:getComputedStyle(e).minWidth})).filter(e=>e.width>w+1 || e.right>w+1).sort((a,b)=>b.right-a.right).slice(0,8)""",width)
                       row["pass"]=bool(response and response.ok and state["title"] and state["textLength"]>20 and state["root"] and state["viewport"]<=width+1 and state["documentWidth"]<=width+1 and state["hashTarget"] and state["brokenImages"]==0 and not errors)
                   except Exception as e:
                       row.update({"pass":False,"error":str(e)[:350]})
@@ -118,6 +121,40 @@ jobs:
                   at_min=await ctl.input_value()
                   await ctl.press("End")
                   return at_min!=await ctl.input_value()
+              async def velyqua_tabs(p):
+                  tabs=p.get_by_role("tab")
+                  if await tabs.count()<2:return False
+                  count=await tabs.count()
+                  for i in range(count):
+                      await tabs.nth(i).click()
+                      if await tabs.nth(i).get_attribute("aria-selected")!="true":return False
+                  return True
+              async def velyqua_update(p):
+                  await p.get_by_role("button",name="Add observation",exact=True).click()
+                  await p.get_by_label("Water test value",exact=True).wait_for()
+                  await p.get_by_label("Water test value",exact=True).fill("5")
+                  await p.get_by_label("Close quick update",exact=True).click()
+                  return not await p.get_by_label("Water test value",exact=True).is_visible()
+              async def site_slider(p):
+                  ctl=p.get_by_role("slider",name="Water temperature")
+                  before=await ctl.input_value()
+                  await ctl.focus()
+                  await ctl.press("Home")
+                  return before!=await ctl.input_value()
+              async def portal_prompt(p):
+                  chip=p.locator(".prompt-chip").first
+                  expected=await chip.get_attribute("data-prompt")
+                  await chip.click()
+                  return await p.locator("#discoveryQuery").input_value()==expected
+              async def portal_anchor(p):
+                  await p.locator('a[href="#explore"]').first.click()
+                  return await p.locator("#explore").count()==1
+              async def practice(p):
+                  start=p.get_by_role("button",name=re.compile("Start (adventure|practice)",re.I))
+                  await start.click()
+                  return await p.get_by_role("button",name="Move to selected region").count()==1 and await p.locator("#practice-action-guidance").count()==1
+              async def maxwell_scope(p):
+                  return "illustrative" in (await p.locator("body").inner_text()).lower() and await p.locator('a[href]').count()>0
               if site=="Authority Engine":
                   await interact("public disclosure open/close","/about",disclosure)
                   await interact("cinematic credential deep link","/cinematic",chapter)
@@ -125,6 +162,18 @@ jobs:
                   await interact("locked demo does not solicit personal data","/locked-demo",no_unlock)
               elif site=="Sky Tablet":
                   await interact("Observatory range keyboard interaction","/research/observatory.html",local_range)
+              elif site=="VELYQUA App":
+                  await interact("public guest tab navigation","/",velyqua_tabs)
+                  await interact("open/edit/cancel disposable observation","/",velyqua_update)
+              elif site=="VELYQUA Website":
+                  await interact("water-temperature slider keyboard","/",site_slider)
+              elif site=="THE PORTAL":
+                  await interact("discovery prompt selection, no submission","/",portal_prompt)
+                  await interact("explore archive anchor","/",portal_anchor)
+              elif site=="Living Worlds":
+                  await interact("start disposable tabletop practice","/tabletop/practice",practice)
+              elif site=="Maxwell Toolkit":
+                  await interact("public scope and source links","/",maxwell_scope)
               elif site=="Flask coursework":
                   await interact("signed-out form unavailable","/scratchpad",flask_read)
                   await interact("login fields without submitting","/login",flask_login)
