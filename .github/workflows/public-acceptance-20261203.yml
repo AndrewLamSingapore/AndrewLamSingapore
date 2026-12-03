@@ -37,7 +37,7 @@ jobs:
           def emit(row):
               RESULTS.append(row)
               print("QA_RESULT "+json.dumps(row, ensure_ascii=True), flush=True)
-          async def audit(browser, site, origin, paths, width, engine='chromium')
+          async def audit(browser, site, origin, paths, width, engine='chromium'):
               context=await browser.new_context(viewport={"width":width,"height":900 if width==1440 else 844},device_scale_factor=1,is_mobile=width<=390,has_touch=width<=768,service_workers="block",reduced_motion="reduce")
               # No write requests, third-party requests, model calls, or private data.
               denied=0
@@ -266,6 +266,7 @@ jobs:
               if summary["failed"]:raise SystemExit(1)
           asyncio.run(main())
           PY
+          python -m py_compile /tmp/public_qa.py
           python /tmp/public_qa.py
       - name: Upload structured results
         if: always()
