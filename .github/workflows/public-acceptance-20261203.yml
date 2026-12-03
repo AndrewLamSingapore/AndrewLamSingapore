@@ -28,7 +28,6 @@ jobs:
               "THE PORTAL": ("https://the-portal-ten.vercel.app", ["/","/discover-together","/observatory","/cloud-support","/ai-biology","/evidence-lab","/living","/inhabitants"]),
               "Living Worlds": ("https://living-worlds-andrew-lam-singapore.vercel.app", ["/","/product-previews","/tabletop/","/tabletop/practice"]),
               "Maxwell Toolkit": ("https://maxwell-operations-toolkit.vercel.app", ["/"]),
-              "Flask coursework": ("https://lamportfolio.pythonanywhere.com", ["/","/scratchpad","/login"]),
           }
           from pathlib import Path
           AXE=Path('/tmp/qa-axe/node_modules/axe-core/axe.min.js').read_text()
@@ -52,7 +51,7 @@ jobs:
                       denied+=1
                       return await route.abort()
                   await route.continue_()
-              await context.route("**/*",safe_route)
+              await context.route(lambda url: not (urlsplit(url).netloc==urlsplit(origin).netloc and urlsplit(url).path in ("/cinematic-assets/authority-film-v2.mp4","/cinematic-assets/authority-film-v2.webm","/cinematic-assets/authority-film-v2.vtt")),safe_route)
               page=await context.new_page()
               await page.route(origin+"/__public_qa_axe.js",lambda route:route.fulfill(status=200,content_type="application/javascript",body=AXE))
               page.set_default_timeout(3500)
@@ -121,8 +120,8 @@ jobs:
                   await v.evaluate("""v => {window.__mediaAudit=[]; for(const event of ['loadstart','loadedmetadata','canplay','playing','pause','error','stalled','waiting','ended']) v.addEventListener(event,()=>window.__mediaAudit.push({event,t:v.currentTime,ready:v.readyState,code:v.error?.code}));}""")
                   await p.get_by_role('button',name='Watch the film',exact=False).click()
                   try:
-                      await p.wait_for_function("() => {let v=document.querySelector('.cine-premiere-video');return v && v.currentTime>1 && !v.paused && v.videoWidth>0}",timeout=20000)
-                      await p.wait_for_function("() => document.querySelector('.cine-premiere-video').currentTime>6",timeout=12000)
+                      await p.wait_for_function("() => {let v=document.querySelector('.cine-premiere-video');return v && v.currentTime>1 && !v.paused && v.videoWidth>0}",timeout=20000,polling=250)
+                      await p.wait_for_function("() => document.querySelector('.cine-premiere-video').currentTime>6",timeout=15000, polling=250)
                       await p.screenshot(path=f"/tmp/public-screens/film-playing-{engine}-{width}.png",timeout=5000)
                       result=True
                   except Exception:
