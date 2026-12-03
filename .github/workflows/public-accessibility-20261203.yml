@@ -1,0 +1,91 @@
+name: Public accessibility and viewport review
+on:
+  push:
+    branches: ['qa/accessibility-20261203']
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned browser and accessibility tools
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          npm install --prefix /tmp/qa-axe --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+      - name: Scan selected public pages without live writes
+        run: |
+          cat > /tmp/a11y.py <<'PY'
+          import asyncio, json, re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from playwright.async_api import async_playwright
+          SITES={
+            "Authority Engine":("https://authority-engine-app.vercel.app",["/","/about","/cinematic","/frameworks","/evidence","/maxwell-excel","/maxwell-capability.html"]),
+            "Sky Tablet":("https://sky-tablet.vercel.app",["/","/research/index.html","/research/observatory.html"]),
+            "VELYQUA App":("https://velyqua.vercel.app",["/"]),
+            "VELYQUA Website":("https://velyqua-website.vercel.app",["/"]),
+            "THE PORTAL":("https://the-portal-ten.vercel.app",["/","/observatory"]),
+            "Living Worlds":("https://living-worlds-andrew-lam-singapore.vercel.app",["/","/tabletop/practice"]),
+            "Maxwell Toolkit":("https://maxwell-operations-toolkit.vercel.app",["/"]),
+            "Flask coursework":("https://lamportfolio.pythonanywhere.com",["/","/scratchpad","/login"])
+          }
+          SOURCE=Path("/tmp/qa-axe/node_modules/axe-core/axe.min.js").read_text()
+          RESULTS=[]
+          def emit(row):
+              RESULTS.append(row)
+              print("A11Y_RESULT "+json.dumps(row,ensure_ascii=True),flush=True)
+          async def scan(browser,site,origin,paths,width):
+              context=await browser.new_context(viewport={"width":width,"height":900},is_mobile=width==390,has_touch=width==390,service_workers="block",reduced_motion="reduce")
+              async def safe(route):
+                  req=route.request;u=urlsplit(req.url)
+                  if req.method not in ("GET","HEAD","OPTIONS") or (u.scheme in ("http","https") and u.netloc!=urlsplit(origin).netloc) or re.search(r"/api/.*(?:chat|generate|complete|invoke|execute|stream|run|agent|discover|predict)(?:/|$|\?)",u.path,re.I):
+                      await route.abort()
+                  else: await route.continue_()
+              await context.route("**/*",safe)
+              page=await context.new_page()
+              fixture=origin+"/__public_qa_axe_fixture__.js"
+              await page.route(fixture,lambda route:route.fulfill(status=200,content_type="application/javascript",body=SOURCE))
+              for path in paths:
+                  row={"site":site,"path":path,"width":width}
+                  try:
+                      res=await page.goto(origin+path,wait_until="domcontentloaded",timeout=18000)
+                      await page.wait_for_timeout(1200)
+                      if not res or not res.ok:raise RuntimeError("Non-success page response")
+                      await page.add_script_tag(url=fixture)
+                      data=await page.evaluate("""async () => {
+                          const result=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
+                          return {violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,targets:v.nodes.slice(0,3).map(n=>n.target)})),incomplete:result.incomplete.length,passedRules:result.passes.length,
+                          width:document.documentElement.scrollWidth,viewport:innerWidth,acceptanceReport:!!document.getElementById('public-acceptance')};
+                      }""")
+                      row.update(data);row["http"]=res.status
+                      row["scanned"]=True
+                  except Exception as e:row.update({"scanned":False,"error":str(e)[:350]})
+                  emit(row)
+              await context.close()
+          async def main():
+              async with async_playwright() as p:
+                  browser=await p.chromium.launch()
+                  sem=asyncio.Semaphore(4)
+                  async def one(site,origin,paths,width):
+                      async with sem:
+                          try:await scan(browser,site,origin,paths,width)
+                          except Exception as e:emit({"site":site,"width":width,"scanned":False,"error":str(e)[:350]})
+                  await asyncio.gather(*(one(site,origin,paths,width) for site,(origin,paths) in SITES.items() for width in [390,1440]))
+                  await browser.close()
+              summary={"checks":len(RESULTS),"scanned":sum(bool(r.get("scanned")) for r in RESULTS),"pagesWithViolations":sum(bool(r.get("violations")) for r in RESULTS),"pagesWithSeriousOrCritical":sum(any(v.get("impact") in ("serious","critical") for v in r.get("violations",[])) for r in RESULTS)}
+              print("A11Y_SUMMARY "+json.dumps(summary),flush=True)
+              Path("/tmp/a11y-results.json").write_text(json.dumps(RESULTS,indent=2))
+              if summary["scanned"]!=summary["checks"] or summary["pagesWithViolations"]:raise SystemExit(1)
+          asyncio.run(main())
+          PY
+          python /tmp/a11y.py
+      - name: Preserve diagnostic results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-a11y-results
+          path: /tmp/a11y-results.json
+          if-no-files-found: warn
+          retention-days: 7
