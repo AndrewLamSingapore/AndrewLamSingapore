@@ -1,0 +1,165 @@
+name: Public desktop and mobile acceptance
+on:
+  push:
+    branches: ['qa/public-acceptance-20261203']
+permissions:
+  contents: read
+jobs:
+  public-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Install browser test tooling
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Read-only public browser checks
+        run: |
+          cat > /tmp/public_qa.py <<'PY'
+          import asyncio, json, os, re, time
+          from urllib.parse import urlsplit, urljoin
+          from playwright.async_api import async_playwright
+          SITES = {
+              "Authority Engine": ("https://authority-engine-app.vercel.app", ["/","/about","/about#trust","/about#repositories","/cinematic","/evidence","/evidence?grade=synth","/frameworks?model=inversion","/contact","/orqevia","/orqevia/agents","/portal","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel","/maxwell-excel#maxwell-clients-partners","/maxwell-capability.html","/insights","/demo","/locked-demo"]),
+              "Sky Tablet": ("https://sky-tablet.vercel.app", ["/","/research/index.html","/research/evidence.html","/research/graph.html","/research/observatory.html","/research/api.html","/research/atlas.html","/research/atlas-graph.html","/research/publication.html","/research/academy.html","/research/documentary.html","/research/collections.html"]),
+              "VELYQUA App": ("https://velyqua.vercel.app", ["/"]),
+              "VELYQUA Website": ("https://velyqua-website.vercel.app", ["/"]),
+              "THE PORTAL": ("https://the-portal-ten.vercel.app", ["/"]),
+              "Living Worlds": ("https://living-worlds-andrew-lam-singapore.vercel.app", ["/"]),
+              "Maxwell Toolkit": ("https://maxwell-operations-toolkit.vercel.app", ["/"]),
+              "Flask coursework": ("https://lamportfolio.pythonanywhere.com", ["/","/scratchpad","/login"]),
+          }
+          RESULTS=[]
+          def emit(row):
+              RESULTS.append(row)
+              print("QA_RESULT "+json.dumps(row, ensure_ascii=True), flush=True)
+          async def audit(browser, site, origin, paths, width):
+              context=await browser.new_context(viewport={"width":width,"height":900 if width==1440 else 844},device_scale_factor=1,is_mobile=width==390,has_touch=width==390,service_workers="block",reduced_motion="reduce")
+              # No write requests, third-party requests, model calls, or private data.
+              denied=0
+              async def safe_route(route):
+                  nonlocal denied
+                  req=route.request
+                  u=urlsplit(req.url)
+                  if req.method not in ("GET","HEAD","OPTIONS") or (u.scheme in ("http","https") and u.netloc!=urlsplit(origin).netloc):
+                      denied+=1
+                      return await route.abort()
+                  if re.search(r"/api/.*(?:chat|generate|complete|invoke|execute|stream|run|agent|discover|predict)(?:/|$|\?)",u.path,re.I):
+                      denied+=1
+                      return await route.abort()
+                  await route.continue_()
+              await context.route("**/*",safe_route)
+              page=await context.new_page()
+              page.set_default_timeout(3500)
+              errors=[]
+              page.on("pageerror",lambda error:errors.append(str(error)[:240]))
+              for path in paths:
+                  errors.clear(); denied=0; start=time.monotonic()
+                  row={"site":site,"width":width,"path":path,"kind":"page"}
+                  try:
+                      response=await page.goto(origin+path,wait_until="domcontentloaded",timeout=18000)
+                      await page.wait_for_timeout(1000)
+                      # Allow hydration without using networkidle (analytics may remain pending).
+                      state=await page.evaluate("""() => ({
+                          title: document.title,
+                          textLength: (document.body.innerText || '').trim().length,
+                          h1: document.querySelectorAll('h1').length,
+                          viewport: innerWidth,
+                          documentWidth: document.documentElement.scrollWidth,
+                          brokenImages: [...document.images].filter(x=>x.complete && x.naturalWidth===0 && x.getBoundingClientRect().width>0).length,
+                          links: [...document.querySelectorAll('a[href]')].filter(x=>x.getBoundingClientRect().width>0).length,
+                          buttons: [...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>0).length,
+                          controls: [...document.querySelectorAll('input,select,textarea')].filter(x=>x.getBoundingClientRect().width>0).length,
+                          root: !!document.querySelector('main,#root,#__next,body'),
+                          hashTarget: !location.hash || !!document.getElementById(decodeURIComponent(location.hash.slice(1)))
+                      })""")
+                      row.update(state);row["http"]=response.status if response else None
+                      row["finalPath"]=urlsplit(page.url).path;row["errors"]=list(errors)
+                      row["blockedRequests"]=denied
+                      row["pass"]=bool(response and response.ok and state["title"] and state["textLength"]>20 and state["root"] and state["viewport"]<=width+1 and state["documentWidth"]<=width+1 and state["hashTarget"] and state["brokenImages"]==0 and not errors)
+                  except Exception as e:
+                      row.update({"pass":False,"error":str(e)[:350]})
+                  row["ms"]=round((time.monotonic()-start)*1000)
+                  emit(row)
+              async def interact(name, path, fn):
+                  errors.clear()
+                  try:
+                      await page.goto(origin+path,wait_until="domcontentloaded",timeout=18000)
+                      await page.wait_for_timeout(900)
+                      result=await fn(page)
+                      emit({"kind":"interaction","site":site,"width":width,"name":name,"pass":bool(result) and not errors,"errors":list(errors)})
+                  except Exception as e:
+                      emit({"kind":"interaction","site":site,"width":width,"name":name,"pass":False,"error":str(e)[:350]})
+              async def disclosure(p):
+                  d=p.locator("details").filter(has_text=re.compile("engine|workflow|source|implementation",re.I)).first
+                  await d.locator("summary").click()
+                  opened=await d.get_attribute("open") is not None
+                  await d.locator("summary").click()
+                  return opened and await d.get_attribute("open") is None
+              async def chapter(p):
+                  await p.locator("#chapter-study").get_by_role("link",name="View credentials").click()
+                  await p.locator("#credentials").wait_for()
+                  return urlsplit(p.url).fragment=="credentials"
+              async def framework(p):
+                  await p.locator("#answer-0").fill("Disposable QA draft")
+                  return await p.locator("#answer-0").input_value()=="Disposable QA draft"
+              async def no_unlock(p):
+                  return await p.locator("main input").count()==0
+              async def flask_read(p):
+                  return "Log in to post" in await p.locator("body").inner_text() and await p.locator('form[action="/comments"]').count()==0
+              async def flask_login(p):
+                  await p.locator('input[name="username"]').fill("qa-not-submitted")
+                  return await p.locator('input[type="password"]').count()==1
+              async def local_range(p):
+                  ctl=p.locator('input[type="range"]').first
+                  old=await ctl.input_value()
+                  await ctl.focus()
+                  await ctl.press("Home")
+                  at_min=await ctl.input_value()
+                  await ctl.press("End")
+                  return at_min!=await ctl.input_value()
+              if site=="Authority Engine":
+                  await interact("public disclosure open/close","/about",disclosure)
+                  await interact("cinematic credential deep link","/cinematic",chapter)
+                  await interact("framework editable local draft","/frameworks?model=inversion",framework)
+                  await interact("locked demo does not solicit personal data","/locked-demo",no_unlock)
+              elif site=="Sky Tablet":
+                  await interact("Observatory range keyboard interaction","/research/observatory.html",local_range)
+              elif site=="Flask coursework":
+                  await interact("signed-out form unavailable","/scratchpad",flask_read)
+                  await interact("login fields without submitting","/login",flask_login)
+              await context.close()
+          async def main():
+              async with async_playwright() as p:
+                  browser=await p.chromium.launch()
+                  sem=asyncio.Semaphore(4)
+                  async def one(site,origin,paths,width):
+                      async with sem:
+                          try: await audit(browser,site,origin,paths,width)
+                          except Exception as e: emit({"site":site,"width":width,"kind":"suite","pass":False,"error":str(e)[:350]})
+                  await asyncio.gather(*(one(site,origin,paths,width) for site,(origin,paths) in SITES.items() for width in [1440,390]))
+                  await browser.close()
+                  request=await p.request.new_context()
+                  for path in ["/api/research","/api/research?resource=observatory&epoch=-2500","/research/data/index.json"]:
+                      try:
+                          res=await request.get(SITES["Sky Tablet"][0]+path,timeout=10000)
+                          payload=await res.json()
+                          expected=(path=="/api/research" and payload.get("read_only") is True) or ("epoch=" in path and abs(payload.get("pole_j2000",[0])[0]+0.3586652560237326659)<1e-12) or ("index.json" in path and "resources" in payload)
+                          emit({"kind":"api","site":"Sky Tablet","path":path,"http":res.status,"pass":res.ok and expected,"error":payload.get("error")})
+                      except Exception as e: emit({"kind":"api","site":"Sky Tablet","path":path,"pass":False,"error":str(e)[:350]})
+                  await request.dispose()
+              summary={"total":len(RESULTS),"passed":sum(bool(r.get("pass")) for r in RESULTS),"failed":sum(not r.get("pass") for r in RESULTS)}
+              print("QA_SUMMARY "+json.dumps(summary),flush=True)
+              with open("/tmp/public-qa-results.json","w") as f:json.dump(RESULTS,f,indent=2)
+              if summary["failed"]:raise SystemExit(1)
+          asyncio.run(main())
+          PY
+          python /tmp/public_qa.py
+      - name: Upload structured results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-qa-results
+          path: /tmp/public-qa-results.json
+          if-no-files-found: warn
+          retention-days: 7
