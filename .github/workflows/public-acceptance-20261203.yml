@@ -34,7 +34,7 @@ jobs:
               RESULTS.append(row)
               print("QA_RESULT "+json.dumps(row, ensure_ascii=True), flush=True)
           async def audit(browser, site, origin, paths, width):
-              context=await browser.new_context(viewport={"width":width,"height":900 if width==1440 else 844},device_scale_factor=1,is_mobile=width==390,has_touch=width==390,service_workers="block",reduced_motion="reduce")
+              context=await browser.new_context(viewport={"width":width,"height":900 if width==1440 else 844},device_scale_factor=1,is_mobile=width<=390,has_touch=width<=768,service_workers="block",reduced_motion="reduce")
               # No write requests, third-party requests, model calls, or private data.
               denied=0
               async def safe_route(route):
@@ -122,12 +122,17 @@ jobs:
                   await ctl.press("End")
                   return at_min!=await ctl.input_value()
               async def velyqua_tabs(p):
-                  tabs=p.get_by_role("tab")
-                  if await tabs.count()<2:return False
-                  count=await tabs.count()
-                  for i in range(count):
-                      await tabs.nth(i).click()
-                      if await tabs.nth(i).get_attribute("aria-selected")!="true":return False
+                  from playwright.async_api import expect
+                  labels=["Home","Sensors","History","Alerts","System"]
+                  headings=["Understand your water. Remember every change.","Physical readings, with their age and quality.","A record you can trust.","Attention when it matters.","Health without the engineering noise."]
+                  for label,heading in zip(labels,headings):
+                      tab=p.get_by_role("tab",name=label,exact=True)
+                      await tab.click()
+                      await expect(tab).to_have_attribute("aria-selected","true")
+                      await expect(p.get_by_text(heading,exact=True)).to_be_visible()
+                      dimensions=await p.evaluate("() => [innerWidth,document.documentElement.scrollWidth]")
+                      if max(dimensions)>width+1:
+                          raise AssertionError(f"{label}: overflow {dimensions} at {width}px")
                   return True
               async def velyqua_update(p):
                   await p.get_by_role("button",name="Add observation",exact=True).click()
@@ -142,10 +147,24 @@ jobs:
                   await ctl.press("Home")
                   return before!=await ctl.input_value()
               async def portal_prompt(p):
-                  chip=p.locator(".prompt-chip").first
-                  expected=await chip.get_attribute("data-prompt")
-                  await chip.click()
-                  return await p.locator("#discoveryQuery").input_value()==expected
+                  # A prompt chip starts discovery, rather than filling the input.
+                  # Intercept the request in this page; nothing reaches production.
+                  from playwright.async_api import expect
+                  captured=[]
+                  async def fixture(route):
+                      req=route.request
+                      captured.append({"method":req.method,"body":req.post_data_json})
+                      await route.fulfill(status=400,json={"error":"QA fixture: discovery request intercepted"})
+                  await p.route("**/api/discover",fixture)
+                  try:
+                      chip=p.locator(".prompt-chip").first
+                      expected=await chip.get_attribute("data-prompt")
+                      await chip.click()
+                      await expect(p.locator("#discoveryStatus")).to_have_text("QA fixture: discovery request intercepted")
+                      await expect(p.locator("#discoverySubmit")).to_be_enabled()
+                      return captured==[{"method":"POST","body":{"query":expected}}]
+                  finally:
+                      await p.unroute("**/api/discover",fixture)
               async def portal_anchor(p):
                   await p.locator('a[href="#explore"]').first.click()
                   return await p.locator("#explore").count()==1
@@ -168,7 +187,7 @@ jobs:
               elif site=="VELYQUA Website":
                   await interact("water-temperature slider keyboard","/",site_slider)
               elif site=="THE PORTAL":
-                  await interact("discovery prompt selection, no submission","/",portal_prompt)
+                  await interact("discovery prompt request and feedback (intercepted, no live submission)","/",portal_prompt)
                   await interact("explore archive anchor","/",portal_anchor)
               elif site=="Living Worlds":
                   await interact("start disposable tabletop practice","/tabletop/practice",practice)
@@ -186,7 +205,7 @@ jobs:
                       async with sem:
                           try: await audit(browser,site,origin,paths,width)
                           except Exception as e: emit({"site":site,"width":width,"kind":"suite","pass":False,"error":str(e)[:350]})
-                  await asyncio.gather(*(one(site,origin,paths,width) for site,(origin,paths) in SITES.items() for width in [1440,390]))
+                  await asyncio.gather(*(one(site,origin,paths,width) for site,(origin,paths) in SITES.items() for width in ([1440,390,320,768] if site=="VELYQUA App" else [1440,390])))
                   await browser.close()
                   request=await p.request.new_context()
                   for path in ["/api/research","/api/research?resource=observatory&epoch=-2500","/research/data/index.json"]:
