@@ -10,6 +10,14 @@
 
 [Portfolio](https://authority-engine-app.vercel.app/) · [Film](https://authority-engine-app.vercel.app/cinematic) · [Evidence](https://authority-engine-app.vercel.app/evidence) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
+## Engineering direction — verifiable agentic intelligence
+
+**AI that reasons. Agents that act. Evidence that can be independently verified.**
+
+[ORQEVIA](https://github.com/AndrewLamSingapore/orqevia) replaces retired JARVIS PRIME. [Trust Fabric proposal and evidence register](https://github.com/AndrewLamSingapore/orqevia/pull/503) connects the ten-repository portfolio through portable evidence, cryptographic verification and governed execution, with [Authority Engine](https://authority-engine-app.vercel.app/) as the public evidence surface. [Inspect existing Ethereum verification source](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js).
+
+This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
+
 ## Evidence
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue**
