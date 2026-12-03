@@ -1,18 +1,19 @@
-name: Public desktop and mobile acceptance
+name: Production public viewer sweep
 on:
   push:
-    branches: ['qa/public-acceptance-20261203']
+    branches: ['qa/public-viewer-release-20261203']
 permissions:
   contents: read
 jobs:
   public-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - name: Install browser test tooling
         run: |
           python -m pip install playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
+          npm install --prefix /tmp/qa-axe --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Read-only public browser checks
         run: |
           cat > /tmp/public_qa.py <<'PY'
@@ -20,20 +21,23 @@ jobs:
           from urllib.parse import urlsplit, urljoin
           from playwright.async_api import async_playwright
           SITES = {
-              "Authority Engine": ("https://authority-engine-app.vercel.app", ["/","/about","/about#trust","/about#repositories","/cinematic","/evidence","/evidence?grade=synth","/frameworks?model=inversion","/contact","/orqevia","/orqevia/agents","/portal","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel","/maxwell-excel#maxwell-clients-partners","/maxwell-capability.html","/insights","/demo","/locked-demo"]),
+              "Authority Engine": ("https://authority-engine-app.vercel.app", ["/","/about","/about#trust","/about#repositories","/cinematic","/evidence","/evidence?grade=synth","/frameworks?model=inversion","/contact","/orqevia","/orqevia/agents","/portal","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel","/maxwell-excel#maxwell-clients-partners","/maxwell-capability.html","/professional-brief.html","/insights","/demo","/locked-demo"]),
               "Sky Tablet": ("https://sky-tablet.vercel.app", ["/","/research/index.html","/research/evidence.html","/research/graph.html","/research/observatory.html","/research/api.html","/research/atlas.html","/research/atlas-graph.html","/research/publication.html","/research/academy.html","/research/documentary.html","/research/collections.html"]),
               "VELYQUA App": ("https://velyqua.vercel.app", ["/"]),
               "VELYQUA Website": ("https://velyqua-website.vercel.app", ["/"]),
               "THE PORTAL": ("https://the-portal-ten.vercel.app", ["/","/discover-together","/observatory","/cloud-support","/ai-biology","/evidence-lab","/living","/inhabitants"]),
-              "Living Worlds": ("https://living-worlds-andrew-lam-singapore.vercel.app", ["/","/tabletop/","/tabletop/practice"]),
+              "Living Worlds": ("https://living-worlds-andrew-lam-singapore.vercel.app", ["/","/product-previews","/tabletop/","/tabletop/practice"]),
               "Maxwell Toolkit": ("https://maxwell-operations-toolkit.vercel.app", ["/"]),
               "Flask coursework": ("https://lamportfolio.pythonanywhere.com", ["/","/scratchpad","/login"]),
           }
+          from pathlib import Path
+          AXE=Path('/tmp/qa-axe/node_modules/axe-core/axe.min.js').read_text()
+          Path('/tmp/public-screens').mkdir(exist_ok=True)
           RESULTS=[]
           def emit(row):
               RESULTS.append(row)
               print("QA_RESULT "+json.dumps(row, ensure_ascii=True), flush=True)
-          async def audit(browser, site, origin, paths, width):
+          async def audit(browser, site, origin, paths, width, engine='chromium')
               context=await browser.new_context(viewport={"width":width,"height":900 if width==1440 else 844},device_scale_factor=1,is_mobile=width<=390,has_touch=width<=768,service_workers="block",reduced_motion="reduce")
               # No write requests, third-party requests, model calls, or private data.
               denied=0
@@ -50,12 +54,13 @@ jobs:
                   await route.continue_()
               await context.route("**/*",safe_route)
               page=await context.new_page()
+              await page.route(origin+"/__public_qa_axe.js",lambda route:route.fulfill(status=200,content_type="application/javascript",body=AXE))
               page.set_default_timeout(3500)
               errors=[]
               page.on("pageerror",lambda error:errors.append(str(error)[:240]))
               for path in paths:
                   errors.clear(); denied=0; start=time.monotonic()
-                  row={"site":site,"width":width,"path":path,"kind":"page"}
+                  row={"site":site,"width":width,"path":path,"kind":"page","engine":engine}
                   try:
                       await page.goto("about:blank")
                       response=await page.goto(origin+path,wait_until="domcontentloaded",timeout=18000)
@@ -84,15 +89,23 @@ jobs:
                       row.update({"pass":False,"error":str(e)[:350]})
                   row["ms"]=round((time.monotonic()-start)*1000)
                   emit(row)
+                  if path in ["/","/cinematic","/scratchpad","/professional-brief.html","/product-previews"]:
+                      try:
+                          shot=site.replace(" ","-")+"-"+engine+"-"+str(width)+"-"+(path.strip("/").replace("/","-") or "home")+".png"
+                          await page.screenshot(path="/tmp/public-screens/"+shot,timeout=5000)
+                          await page.add_script_tag(url=origin+"/__public_qa_axe.js")
+                          v=await page.evaluate("""async () => (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.slice(0,5).map(n=>n.target)}))""")
+                          emit({"site":site,"width":width,"path":path,"engine":engine,"kind":"accessibility","pass":not v,"violations":v})
+                      except Exception as e: emit({"site":site,"width":width,"path":path,"engine":engine,"kind":"accessibility","pass":False,"error":str(e)[:300]})
               async def interact(name, path, fn):
                   errors.clear()
                   try:
                       await page.goto(origin+path,wait_until="domcontentloaded",timeout=18000)
                       await page.wait_for_timeout(900)
                       result=await fn(page)
-                      emit({"kind":"interaction","site":site,"width":width,"name":name,"pass":bool(result) and not errors,"errors":list(errors)})
+                      emit({"kind":"interaction","site":site,"width":width,"engine":engine,"name":name,"pass":bool(result) and not errors,"errors":list(errors)})
                   except Exception as e:
-                      emit({"kind":"interaction","site":site,"width":width,"name":name,"pass":False,"error":str(e)[:350]})
+                      emit({"kind":"interaction","site":site,"width":width,"engine":engine,"name":name,"pass":False,"error":str(e)[:350]})
               async def disclosure(p):
                   d=p.locator("details").filter(has_text=re.compile("engine|workflow|source|implementation",re.I)).first
                   await d.locator("summary").click()
@@ -104,30 +117,20 @@ jobs:
                   await p.locator("#credentials").wait_for()
                   return urlsplit(p.url).fragment=="credentials"
               async def cinematic_playback(p):
-                  from playwright.async_api import expect
-                  player=p.locator("#cine-film")
-                  await expect(player).to_be_visible()
-                  await expect(player.get_by_role("button",name="Play cinematic",exact=True)).to_be_visible()
-                  for theme in ["light","dark"]:
-                      await p.evaluate("(theme) => {document.documentElement.dataset.theme=theme}",theme)
-                      colors=await p.locator(".cine-showcase h1,.cine-showcase h2,.cine-showcase h3").evaluate_all("(els) => els.map(e=>getComputedStyle(e).color)")
-                      if not colors or any(c!="rgb(247, 242, 232)" for c in colors):
-                          raise AssertionError(f"{theme}: unexpected cinematic heading colors {colors}")
-                  await player.get_by_role("button",name="Play cinematic",exact=True).click()
-                  await expect(player.get_by_role("button",name="Pause cinematic",exact=True)).to_be_visible()
-                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 2 of 6",timeout=9500)
-                  await player.get_by_role("button",name="Pause cinematic",exact=True).click()
-                  await player.get_by_role("button",name="Next scene",exact=True).click()
-                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 3 of 6")
-                  await player.get_by_role("button",name="Previous scene",exact=True).click()
-                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 2 of 6")
-                  await player.get_by_role("button",name="6. Project Genesis",exact=True).click()
-                  await player.get_by_role("button",name="Replay cinematic",exact=True).click()
-                  await expect(player.locator(".cine-film-caption span")).to_have_text("Scene 1 of 6")
-                  await player.get_by_role("button",name="Pause cinematic",exact=True).click()
-                  await player.get_by_text("Read the scene transcript",exact=True).click()
-                  await expect(player.locator("details")).to_have_attribute("open","")
-                  return await player.locator("img").evaluate("(img) => img.complete && img.naturalWidth>0")
+                  v=p.locator('.cine-premiere-video')
+                  await v.evaluate("""v => {window.__mediaAudit=[]; for(const event of ['loadstart','loadedmetadata','canplay','playing','pause','error','stalled','waiting','ended']) v.addEventListener(event,()=>window.__mediaAudit.push({event,t:v.currentTime,ready:v.readyState,code:v.error?.code}));}""")
+                  await p.get_by_role('button',name='Watch the film',exact=False).click()
+                  try:
+                      await p.wait_for_function("() => {let v=document.querySelector('.cine-premiere-video');return v && v.currentTime>1 && !v.paused && v.videoWidth>0}",timeout=20000)
+                      await p.wait_for_function("() => document.querySelector('.cine-premiere-video').currentTime>6",timeout=12000)
+                      await p.screenshot(path=f"/tmp/public-screens/film-playing-{engine}-{width}.png",timeout=5000)
+                      result=True
+                  except Exception:
+                      result=False
+                  diagnostic=await v.evaluate("""v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,time:v.currentTime,paused:v.paused,videoWidth:v.videoWidth,videoHeight:v.videoHeight,duration:v.duration,error:v.error?.message,mp4:v.canPlayType('video/mp4'),webm:v.canPlayType('video/webm'),events:window.__mediaAudit})""")
+                  emit({"kind":"media-diagnostic","site":site,"engine":engine,"width":width,"pass":result,"details":diagnostic})
+                  await p.get_by_role('button',name='Close film').click()
+                  return result and await v.evaluate('(v)=>v.paused')
               async def framework(p):
                   await p.locator("#answer-0").fill("Disposable QA draft")
                   return await p.locator("#answer-0").input_value()=="Disposable QA draft"
@@ -202,7 +205,7 @@ jobs:
               if site=="Authority Engine":
                   await interact("public disclosure open/close","/about",disclosure)
                   await interact("cinematic credential deep link","/cinematic",chapter)
-                  await interact("cinematic playback and contrast in both themes","/cinematic",cinematic_playback)
+                  await interact("cinematic actual video playback beyond first scene","/cinematic",cinematic_playback)
                   await interact("framework editable local draft","/frameworks?model=inversion",framework)
                   await interact("locked demo does not solicit personal data","/locked-demo",no_unlock)
               elif site=="Sky Tablet":
@@ -233,6 +236,14 @@ jobs:
                           except Exception as e: emit({"site":site,"width":width,"kind":"suite","pass":False,"error":str(e)[:350]})
                   await asyncio.gather(*(one(site,origin,paths,width) for site,(origin,paths) in SITES.items() for width in ([1440,390,320,768] if site=="VELYQUA App" else [1440,390])))
                   await browser.close()
+                  webkit=await p.webkit.launch()
+                  sem=asyncio.Semaphore(4)
+                  async def mobile(site,origin,paths):
+                      async with sem:
+                          try: await audit(webkit,site,origin,paths,390,"webkit")
+                          except Exception as e: emit({"site":site,"engine":"webkit","kind":"suite","pass":False,"error":str(e)[:350]})
+                  await asyncio.gather(*(mobile(site,origin,["/","/cinematic","/professional-brief.html"] if site=="Authority Engine" else ["/","/scratchpad","/login"] if site=="Flask coursework" else ["/"]) for site,(origin,paths) in SITES.items()))
+                  await webkit.close()
                   request=await p.request.new_context()
                   for path in ["/api/research","/api/research?resource=observatory&epoch=-2500","/research/data/index.json"]:
                       try:
@@ -241,6 +252,13 @@ jobs:
                           expected=(path=="/api/research" and payload.get("read_only") is True) or ("epoch=" in path and abs(payload.get("pole_j2000",[0])[0]+0.3586652560237326659)<1e-12) or ("index.json" in path and "resources" in payload)
                           emit({"kind":"api","site":"Sky Tablet","path":path,"http":res.status,"pass":res.ok and expected,"error":payload.get("error")})
                       except Exception as e: emit({"kind":"api","site":"Sky Tablet","path":path,"pass":False,"error":str(e)[:350]})
+                  for asset in ["authority-film-v2.mp4","authority-film-v2.webm","authority-film-v2.vtt"]:
+                      url=SITES["Authority Engine"][0]+"/cinematic-assets/"+asset
+                      try:
+                          res=await request.get(url,headers={"Range":"bytes=0-4095"},timeout=15000)
+                          h=res.headers; body=await res.body(); expected={"mp4":"video/mp4","webm":"video/webm","vtt":"text/vtt"}[asset.split(".")[-1]]
+                          emit({"kind":"media-http","site":"Authority Engine","path":asset,"http":res.status,"contentType":h.get("content-type"),"contentRange":h.get("content-range"),"acceptRanges":h.get("accept-ranges"),"bytes":len(body),"pass":res.ok and expected in h.get("content-type","") and (asset.endswith("vtt") or res.status==206)})
+                      except Exception as e: emit({"kind":"media-http","site":"Authority Engine","path":asset,"pass":False,"error":str(e)[:300]})
                   await request.dispose()
               summary={"total":len(RESULTS),"passed":sum(bool(r.get("pass")) for r in RESULTS),"failed":sum(not r.get("pass") for r in RESULTS)}
               print("QA_SUMMARY "+json.dumps(summary),flush=True)
@@ -254,6 +272,8 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: public-qa-results
-          path: /tmp/public-qa-results.json
+          path: |
+            /tmp/public-qa-results.json
+            /tmp/public-screens/
           if-no-files-found: warn
           retention-days: 7
