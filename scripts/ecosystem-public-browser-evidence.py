@@ -42,6 +42,55 @@ DESTINATIONS = {
 OUT = Path("ecosystem-public-evidence")
 
 
+async def local_journey(page, name):
+    """Only known synthetic browser controls; never submit live data or authenticate."""
+    if name == "maxwell-workload":
+        result = page.locator("#workload-result")
+        await result.wait_for(state="visible")
+        assert "Estimated worker-hours:" in await result.inner_text()
+        before = await result.inner_text()
+        await page.locator('input[name="crew"]').fill("8")
+        assert await result.inner_text() != before
+        await page.locator('input[name="skus"]').fill("801")
+        assert "SKU count cannot exceed carton count" in await result.inner_text()
+        await page.locator('input[name="skus"]').fill("20")
+        assert "Estimated worker-hours:" in await result.inner_text()
+        return "workload valid change, invalid input, recovery"
+    if name == "portal-observatory":
+        demo = page.locator("#comparisonDemo")
+        output = demo.get_by_role("status")
+        await output.wait_for(state="visible")
+        assert "2/2 qualified tests" in await output.inner_text()
+        await demo.locator("select").select_option("missing")
+        assert "1/2 qualified tests" in await output.inner_text()
+        await demo.locator("select").select_option("fall")
+        assert "HYP-B: 2 matches, 0 mismatches" in await demo.inner_text()
+        return "synthetic hypothesis missing observation and recovery"
+    if name == "sky-tablet":
+        radius = page.locator("#radius")
+        await radius.wait_for(state="visible")
+        before = await radius.inner_text()
+        await page.locator("#scale").fill("40000")
+        assert await radius.inner_text() != before
+        await page.locator("#scale").fill("0")
+        assert "Enter valid positive values" in await page.locator("#error").inner_text()
+        await page.locator("#scale").fill("43200")
+        assert await radius.inner_text() == before
+        return "geometry valid change, invalid input, recovery"
+    if name == "living-worlds-practice":
+        await page.get_by_role("button", name="Start practice", exact=True).click(timeout=10000)
+        await page.get_by_role("button", name="Practice underway", exact=True).wait_for()
+        end_turn = page.get_by_role("button", name="End turn / Nightfall", exact=True)
+        restart = page.get_by_role("button", name="Restart after ending", exact=True)
+        for _ in range(3):
+            await end_turn.click(timeout=10000)
+        assert await restart.is_enabled()
+        await restart.click(timeout=10000)
+        assert await end_turn.is_enabled()
+        return "disposable tabletop start, defeat, restart"
+    return None
+
+
 async def capture(browser, engine, version, name, url, width, height):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
@@ -88,12 +137,18 @@ async def capture(browser, engine, version, name, url, width, height):
             visible_main_count: [...document.querySelectorAll('main,[role=main]')].filter(visible).length
           };
         }""")
+        timing = await page.evaluate("""() => {
+          const n = performance.getEntriesByType('navigation')[0];
+          return n ? {dom_content_loaded_ms: Math.round(n.domContentLoadedEventEnd),
+                      load_event_ms: n.loadEventEnd ? Math.round(n.loadEventEnd) : null,
+                      response_start_ms: Math.round(n.responseStart)} : null;
+        }""")
         filename = f"{name}-{engine}-{width}.png"
         await page.screenshot(path=OUT / filename, animations="disabled", timeout=15000)
         result.update(
             status=response.status if response else None, final_url=page.url,
             title=title, visible_text_characters=len(text.strip()), overflow_px=overflow,
-            javascript_errors=list(errors), structure=structure, blocked_requests=len(blocked),
+            javascript_errors=list(errors), structure=structure, timing=timing, blocked_requests=len(blocked),
             blocked_hosts=sorted({item["host"] for item in blocked}), screenshot=filename,
             screenshot_sha256=hashlib.sha256((OUT / filename).read_bytes()).hexdigest(),
         )
@@ -106,6 +161,14 @@ async def capture(browser, engine, version, name, url, width, height):
                 revision = (await health.json()).get("revision")
                 if isinstance(revision, str) and len(revision) == 40 and all(c in "0123456789abcdef" for c in revision):
                     result["reported_revision"] = revision
+        journey = await local_journey(page, name)
+        if journey is not None:
+            result["local_journey"] = journey
+            result["journey_passed"] = not errors
+            result["passed"] = result["passed"] and result["journey_passed"]
+        result["javascript_errors"] = list(errors)
+        result["blocked_requests"] = len(blocked)
+        result["blocked_hosts"] = sorted({item["host"] for item in blocked})
     except Exception as exc:
         result["passed"] = False
         result["error"] = str(exc)[:400]
@@ -129,7 +192,7 @@ async def main():
             finally:
                 await browser.close()
     report = {
-        "scope": "Anonymous public entry-point render only (product and GitHub pages), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. No authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
+        "scope": "Anonymous public entry-point render only (product and GitHub pages), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
     }
     (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
