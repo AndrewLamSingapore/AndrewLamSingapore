@@ -6,18 +6,13 @@ project="$2"
 cd "$root/source"
 sha256sum -c "$root/lock.sha256"
 test ! -e node_modules
-if [ "$project" = authority-engine ]; then
-  # Compile against the exact installed Node headers, without fetching a prebuild.
-  export npm_config_build_from_source=true
-  export npm_config_nodedir="$(cat "$root/node-prefix.txt")"
-  test -f "$npm_config_nodedir/include/node/node.h"
-fi
 npm ci --offline --no-audit --no-fund --cache "$root/cache"
 sha256sum -c "$root/lock.sha256"
 case "$project" in
   authority-engine)
-    node --input-type=commonjs -e 'const {createCanvas}=require("canvas"); const c=createCanvas(8,8); c.getContext("2d").fillRect(0,0,8,8); if(c.toBuffer("image/png").length<20) process.exit(1);'
-    node --test experiments/deterministic-policy/kernel.test.mjs tests/independence-lab.test.mjs
+    node scripts/verify-og.mjs
+    node --test experiments/deterministic-policy/kernel.test.mjs tests/independence-lab.test.mjs tests/og-portability.test.mjs
+    npm run build
     ;;
   the-portal)
     node --test tests/local-discovery.test.js tests/local-artifact.test.js tests/retired-generation.test.js
