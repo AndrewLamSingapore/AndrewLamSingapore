@@ -26,17 +26,17 @@ jobs:
       matrix:
         include:
           - repo: authority-engine
-            revision: a778c0aa4a47805db461134287fdc8c99d13b1a2
+            revision: d90efdd657618d1d028f4d0f43e3f3c4a1d8d6e8
           - repo: maxwell-operations-toolkit
-            revision: 4c0389e192a55d5eb5f0aeb9eafa9d91a9b0c038
+            revision: c64d2741ad1d5ca1136c773376b8548d52635443
           - repo: orqevia
             revision: a6fae496cfee2eb2d65dd4b002abaf43f93c0979
           - repo: the-portal
-            revision: c9040e076978e083a3168aa216a1b2673435dec6
+            revision: b15be8629ec38255e39b54fd88d28c35e6ff6cf2
           - repo: velyqua
             revision: 13902868ba0b28c1d6a40f800dd3ebaa9c5139f4
           - repo: living-worlds
-            revision: d19ebc62e10062fb69580be4499f3232171aec55
+            revision: 988b9e87177b0e5d73df400768c5bbc2308daef4
           - repo: sky-tablet
             revision: e0eefd04cba1ee4cc03788c29ad877dc9cdc604c
           - repo: velyqua-website
