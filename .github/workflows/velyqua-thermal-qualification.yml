@@ -1,0 +1,38 @@
+name: VELYQUA thermal boundary qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/velyqua-thermal-qualification.yml'
+      - 'release-candidates/velyqua/thermal-boundaries/**'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: evidence
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: b676a77e46fb28f6af559175d2edd741ef6d9a08
+          persist-credentials: false
+          path: target
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Apply archived candidates to disposable checkout
+        run: |
+          set -euo pipefail
+          cp evidence/release-candidates/velyqua/2026-12-04/package*.json target/
+          cp evidence/release-candidates/velyqua/thermal-boundaries/thermalTwin*.ts target/src/domain/
+      - name: Verify all application contracts and thermal safeguards
+        working-directory: target
+        run: |
+          npm ci --ignore-scripts
+          npm run verify
+          npm audit --package-lock-only --ignore-scripts --audit-level=low
