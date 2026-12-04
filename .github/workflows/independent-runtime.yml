@@ -40,7 +40,7 @@ jobs:
           - repo: sky-tablet
             revision: 40f7067d130b42060d4a4c64b8c0ae640294d017
           - repo: velyqua-website
-            revision: cfb01dfab510307999922edbaea178d9eba0e87c
+            revision: 2edfc5acd4e44aaaa4b23990da5aca4b60330f8d
           - repo: lam-flask-portfolio
             revision: 0bf464a4215e639e3856046f91854ba1b3497c63
     steps:
