@@ -1,0 +1,149 @@
+name: Scoped dependency compatibility qualification
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/scoped-dependency-qualification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: velyqua
+            ref: b676a77e46fb28f6af559175d2edd741ef6d9a08
+            parent: '@expo/fingerprint'
+            package: minimatch
+            version: '11.0.8'
+          - repo: velyqua-website
+            ref: debeebb601b4d906d2488b14ca8e4550266648fd
+            parent: next
+            package: postcss
+            version: '8.5.34'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Resolve scoped alternatives without forced framework downgrade
+        env:
+          EXPECTED: ${{ matrix.ref }}
+          PARENT: ${{ matrix.parent }}
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          evidence="$RUNNER_TEMP/evidence"
+          mkdir -p "$evidence"
+          scratch="$(mktemp -d)"
+          cp package.json package-lock.json "$scratch/"
+          cd "$scratch"
+          npm --version
+          npm view "$PACKAGE@$VERSION" version engines dist.integrity --json --registry=https://registry.npmjs.org/ > "$evidence/registry.json"
+          npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --json > "$evidence/before.json" || true
+          npm audit fix --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ > "$evidence/compatible-fix.log" 2>&1 || true
+          node - <<'JS'
+          const fs=require('node:fs');
+          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+          const {PARENT,PACKAGE,VERSION}=process.env;
+          p.overrides??={};
+          const previous=p.overrides[PARENT]??{};
+          if(typeof previous!=='object'||Array.isArray(previous))throw Error('Existing override conflict');
+          if(previous[PACKAGE]&&previous[PACKAGE]!==VERSION)throw Error('Existing nested override conflict');
+          p.overrides[PARENT]={...previous,[PACKAGE]:VERSION};
+          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          JS
+          npm install --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/
+          npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --json > "$evidence/after.json" || true
+          node - <<'JS'
+          const fs=require('node:fs');
+          for(const file of ['before','after']){
+            const d=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/evidence/'+file+'.json'));
+            if(!d.metadata?.vulnerabilities||d.error)throw Error('Audit response unavailable');
+            console.log(file,JSON.stringify(d.metadata.vulnerabilities));
+          }
+          JS
+          cp package.json package-lock.json "$evidence/"
+          cp package.json package-lock.json "$GITHUB_WORKSPACE/"
+          cd "$GITHUB_WORKSPACE"
+          git diff -- package.json package-lock.json > "$evidence/remediation.patch"
+          git diff --stat
+      - name: Verify installations and product behaviour
+        env:
+          TARGET: ${{ matrix.repo }}
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          if [ "$TARGET" = velyqua ]; then
+            npm run verify
+            npm run build
+            npm run export:ios
+          else
+            npm run build
+            npx playwright install --with-deps chromium
+            npx playwright test
+          fi
+      - name: Require zero remaining known npm advisories
+        run: npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=low
+      - name: Preserve candidate and diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scoped-${{ matrix.repo }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error
+          retention-days: 14
+  flask-resolution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/lam-flask-portfolio
+          ref: 7b6c4abb82cb4a287ca6caea04215125106c631b
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Resolve isolated container and test dependency sets
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report "$RUNNER_TEMP/evidence/container.json" -r requirements-container.txt
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report "$RUNNER_TEMP/evidence/dev.json" -r requirements-dev.txt
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'evidence'
+          for kind in ('container','dev'):
+              report=json.loads((root/(kind+'.json')).read_text())
+              pairs=sorted((x['metadata']['name'],x['metadata']['version']) for x in report['install'])
+              assert pairs
+              (root/(kind+'-candidate.txt')).write_text(''.join(f'{n}=={v}\n' for n,v in pairs))
+              q={'queries':[{'package':{'name':n,'ecosystem':'PyPI'},'version':v} for n,v in pairs]}
+              req=urllib.request.Request('https://api.osv.dev/v1/querybatch',data=json.dumps(q).encode(),headers={'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=45) as response:
+                  results=json.load(response)['results']
+              assert len(results)==len(pairs)
+              findings=[(n,v,a['id']) for (n,v),entry in zip(pairs,results,strict=True) for a in entry.get('vulns',[])]
+              print('FLASK_RESOLUTION',kind,len(pairs),'advisory matches',len(findings),findings)
+              (root/(kind+'-advisories.json')).write_text(json.dumps(findings))
+          PY
+      - name: Preserve resolution evidence; not deployed package inventory
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: flask-resolution
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 14
