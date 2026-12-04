@@ -42,4 +42,4 @@ GitHub: https://github.com/AndrewLamSingapore
 3. ORQEVIA presentation: https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/main/presentations/ORQEVIA_Verifiable_Agentic_Intelligence.pptx
 4. Public browser audit: https://authority-engine-app.vercel.app/public-browser-evidence.html
 
-This is approved positioning copy for profile alignment. It does not assert that LinkedIn has been edited. The existing public website and the pending Trust Fabric candidate are distinct release states.
+This is approved positioning copy for profile alignment. It does not assert that LinkedIn has been edited. The five-domain [Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) has a READY production deployment. The common receipt protocol and live operational integration remain separate release states. The copy is a positioning guide, not evidence of a LinkedIn edit.

@@ -2,7 +2,7 @@
 
 **Human-directed. AI-powered. Evidence-driven.**
 
-The professional positioning and proposed technical ecosystem are complementary views. Neither represents a deployed common runtime.
+The professional positioning and proposed technical ecosystem are complementary views. Neither represents a deployed common runtime. The [current Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) consolidates five independently tested synthetic receipts; inspect the [dated register](VERIFICATION-REGISTER.md).
 
 ## 1. Public positioning
 

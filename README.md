@@ -40,7 +40,7 @@ The diagrams describe public positioning and proposed interoperability, not an a
 
 ## Five-domain verification evidence
 
-**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Latest observed production audit: 68/68](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47301866038). The [consolidated public centre release](https://github.com/AndrewLamSingapore/authority-engine/pull/186) has separate release gates. No production execution authority is claimed.
+**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Latest observed production audit: 68/68](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47301866038). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (production release observed READY at revision `a893649`; dated browser verification is separate). No production execution authority is claimed.
 
 ## Flagship work — intelligence, innovation and operations
 
@@ -87,7 +87,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 The initial 32/36 production observation encountered four test-harness CSP failures. The corrected workflow [#181](https://github.com/AndrewLamSingapore/authority-engine/pull/181) merged and its successor production run passed 40/40. Historical failures remain inspectable in the [initial audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47235071955). [Authority Engine daily workflow](https://github.com/AndrewLamSingapore/authority-engine/actions/workflows/live-public-browser-evidence.yml) · [Ecosystem daily workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) · [Reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md). Schedules: 10:17 and 11:17 SGT respectively, subject to runner availability. Actions artifacts expire after 14 days; the compact historical archive preserves original reports, screenshot digests and scaled contact sheets, not all original PNG bytes.
 
-[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Browser verifier candidate #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Source, tests, deployment observations and real-world outcomes remain distinct. No production signing or blockchain authority is claimed.
+[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Original fixed-vector browser release #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Source, tests, deployment observations and real-world outcomes remain distinct. No production signing or blockchain authority is claimed.
 
 </details>
 
@@ -105,9 +105,9 @@ The initial 32/36 production observation encountered four test-harness CSP failu
 | [Portable action envelopes and evidence ledger](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/evidence_product.py) | Source-inspectable |
 | [Ed25519 certification verification](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/agent_cert_ed25519.py) | Source-inspectable; live key use unverified |
 | [Ethereum Sepolia verification](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js) | Read-only source-inspectable |
-| [Trust Fabric integration and release gates](https://github.com/AndrewLamSingapore/orqevia/pull/503) | Proposed |
+| [Operational Trust Fabric roadmap (historical proposal)](https://github.com/AndrewLamSingapore/orqevia/pull/503) | Operational integration proposed |
 
-This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
+Five synthetic domain receipts are independently tested and published. Live shared runtime, production trust roots, blockchain anchoring and autonomous financial settlement are not established.
 
 [Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). Five bounded cross-product synthetic demonstrations are merged and independently tested. Live operational Trust Fabric integration remains proposed. Inspect the dated [verification register](docs/ecosystem/VERIFICATION-REGISTER.md) for individual publication status.
 
