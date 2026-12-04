@@ -135,7 +135,9 @@ def load_policy(path: Path) -> EstimatorPolicy:
         if len(raw) > MAX_POLICY_BYTES:
             raise QuoteValidationError("Policy file exceeds prototype size limit.")
         data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object, parse_float=Decimal)
-    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError, DecimalException) as exc:
+    except QuoteValidationError:
+        raise
+    except (OSError, UnicodeError, ValueError, RecursionError, DecimalException) as exc:
         raise QuoteValidationError(f"Cannot read policy file: {path} ({exc}).") from exc
     if not isinstance(data, dict):
         raise QuoteValidationError("Policy file must contain a JSON object.")
