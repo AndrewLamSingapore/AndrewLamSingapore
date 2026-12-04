@@ -24,16 +24,16 @@ jobs:
         include:
           - repo: authority-engine
             node: '22'
-            revision: a778c0aa4a47805db461134287fdc8c99d13b1a2
+            revision: d90efdd657618d1d028f4d0f43e3f3c4a1d8d6e8
           - repo: the-portal
             node: '22'
-            revision: c9040e076978e083a3168aa216a1b2673435dec6
+            revision: b15be8629ec38255e39b54fd88d28c35e6ff6cf2
           - repo: velyqua
             node: '22'
             revision: 13902868ba0b28c1d6a40f800dd3ebaa9c5139f4
           - repo: living-worlds
             node: '24'
-            revision: d19ebc62e10062fb69580be4499f3232171aec55
+            revision: 988b9e87177b0e5d73df400768c5bbc2308daef4
           - repo: sky-tablet
             node: '24'
             revision: e0eefd04cba1ee4cc03788c29ad877dc9cdc604c
