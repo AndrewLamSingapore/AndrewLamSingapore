@@ -61,3 +61,51 @@ jobs:
         if: always()
         run: |
           printf '### Offline installation\nRevision: `%s`\nResult: %s\n\nLinux runner, Python 3.12; source and binary dependency acquisition happens before isolation. The clean environment is created and installed using only the checksummed local wheelhouse; all Flask tests run with loopback only. This is not a cross-platform lockfile, signed supply-chain attestation, owner hardware test or actual coursework deployment.\n' "$REVISION" "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+
+
+  maxwell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REVISION: 15f6162cadc81e858639aab265482cfc013a9b4b
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - name: Acquire exact source and build-tool wheels
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/maxwell-offline"
+          mkdir -p "$root/source" "$root/wheels"
+          git -C "$root/source" init
+          GIT_TERMINAL_PROMPT=0 git -C "$root/source" -c credential.helper= fetch --no-tags --depth=1 https://github.com/AndrewLamSingapore/maxwell-operations-toolkit.git "$REVISION"
+          git -C "$root/source" checkout --detach FETCH_HEAD
+          test "$(git -C "$root/source" rev-parse HEAD)" = "$REVISION"
+          python -m pip download --only-binary=:all: --dest "$root/wheels" 'setuptools>=68' wheel
+          (cd "$root/wheels" && sha256sum -- *.whl > SHA256SUMS)
+      - name: Install local package and verify source and installed entry point offline
+        run: |
+          set -euo pipefail
+          isolated_home="$(mktemp -d)"
+          sudo unshare --net -- bash -ceu '
+            ip link set lo up
+            test "$(ip -o link show | wc -l)" -eq 1
+            test -z "$(ip -4 route show)"
+            test -z "$(ip -6 route show default)"
+            if ip -4 route get 1.1.1.1 >/dev/null 2>&1; then exit 1; fi
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3" CI=true LANG=C.UTF-8 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 bash -ceu '"'"'
+              cd "$1/wheels"
+              sha256sum -c SHA256SUMS
+              python -m venv "$1/venv"
+              "$1/venv/bin/python" -m pip install --no-index --find-links "$1/wheels" setuptools wheel
+              cd "$1/source"
+              "$1/venv/bin/python" -m pip install --no-index --no-build-isolation --no-deps .
+              "$1/venv/bin/python" -m pip check
+              "$1/venv/bin/python" -m unittest discover -s tests -v
+              cd "$1"
+              "$1/venv/bin/maxwell-quote" --operation stuff --size 20ft --cartons 200 --skus 5 --crew 3 --json
+            '"'"' _ "$4"
+          ' _ "$(id -un)" "$PATH" "$isolated_home" "$RUNNER_TEMP/maxwell-offline"
