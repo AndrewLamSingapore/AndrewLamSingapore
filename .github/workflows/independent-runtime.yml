@@ -28,9 +28,9 @@ jobs:
           - repo: authority-engine
             revision: 436b0cbe99adfed84c0a48c3cfb5dbc9af281481
           - repo: maxwell-operations-toolkit
-            revision: 15f6162cadc81e858639aab265482cfc013a9b4b
+            revision: 4c0389e192a55d5eb5f0aeb9eafa9d91a9b0c038
           - repo: orqevia
-            revision: b0c85839f3dec59a6c760f79463412953e13c452
+            revision: 3810c5fa4b22500d2709a0031f328cee5f72bdf2
           - repo: the-portal
             revision: a96dda779ae33ffb57716f0e655a6a5b8bf5310b
           - repo: velyqua
