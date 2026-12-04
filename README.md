@@ -34,7 +34,7 @@ Recorded figures, not verified savings or profit. Synthetic demonstrations and c
 
 [![Public positioning — Andrew Lam, Authority Engine and the three flagships](docs/ecosystem/public-positioning.svg)](docs/ecosystem/README.md)
 
-[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
+[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Live architecture page](https://authority-engine-app.vercel.app/ecosystem-architecture.html) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
 
 The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
 
@@ -72,18 +72,18 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 | Dated observation (4 December 2026) | Result |
 | --- | --- |
-| [Authority Engine live production](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47236642947) | 40/40, including 4/4 cinematic playback checks; deployed revision `9d3a26f` |
+| [Authority Engine live production](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47293584407) | 52/52, including 4/4 architecture renders and 4/4 synthetic tamper checks; deployed revision `e517212` |
 | [Eight public ecosystem homepages](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47247933791) | 32/32 mobile/desktop Chromium and WebKit |
-| [Trust Fabric release candidate](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47247347156) | 80/80 local-build browser checks; not production publication |
+| [Architecture release candidate](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47290978846) | 88/88 local-build browser checks, including 8/8 architecture page checks; distinct from production |
 
 [Download original 10-slide PowerPoint](presentations/ORQEVIA_Verifiable_Agentic_Intelligence.pptx) · [Presentation provenance](presentations/README.md).
 
 <details>
 <summary>Audit history, limitations and reproducibility</summary>
 
-The initial 32/36 production observation encountered four test-harness CSP failures. The corrected workflow [#181](https://github.com/AndrewLamSingapore/authority-engine/pull/181) merged and its successor production run passed 40/40. Historical failures remain inspectable in the [initial audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47235071955). [Authority Engine daily workflow](https://github.com/AndrewLamSingapore/authority-engine/actions/workflows/live-public-browser-evidence.yml) · [Ecosystem daily workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) · [Reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md). Schedules: 10:17 and 11:17 SGT respectively, subject to runner availability. Actions artifacts expire after 14 days; the compact historical archive preserves original reports, screenshot digests and scaled contact sheets, not all original PNG bytes.
+The earlier 40/40 production audit remains available in the [historical run](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47236642947). The initial 32/36 production observation encountered four test-harness CSP failures. The corrected workflow [#181](https://github.com/AndrewLamSingapore/authority-engine/pull/181) merged and its successor production run passed 40/40. Historical failures remain inspectable in the [initial audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47235071955). [Authority Engine daily workflow](https://github.com/AndrewLamSingapore/authority-engine/actions/workflows/live-public-browser-evidence.yml) · [Ecosystem daily workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) · [Reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md). Schedules: 10:17 and 11:17 SGT respectively, subject to runner availability. Actions artifacts expire after 14 days; the compact historical archive preserves original reports, screenshot digests and scaled contact sheets, not all original PNG bytes.
 
-[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Browser verifier candidate #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Source, tests, deployment observations and real-world outcomes remain distinct. No production signing or blockchain authority is claimed.
+[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Merged browser verifier and architecture release #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Source, tests, deployment observations and real-world outcomes remain distinct. No production signing or blockchain authority is claimed.
 
 </details>
 
@@ -105,7 +105,7 @@ The initial 32/36 production observation encountered four test-harness CSP failu
 
 This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
 
-[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The cross-product Trust Fabric remains a proposed integration. The independent Python synthetic vector is merged; the matching browser laboratory has passed candidate validation and is awaiting hosting.
+[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The cross-product Trust Fabric remains a proposed integration. The independent Python synthetic vector is merged; the fixed-vector browser laboratory is deployed and passed dated production tamper checks. Cross-product interoperability remains a separate milestone.
 
 </details>
 
