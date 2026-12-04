@@ -38,6 +38,10 @@ Recorded figures, not verified savings or profit. Synthetic demonstrations and c
 
 The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
 
+## Five-domain verification evidence
+
+**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Latest observed production audit: 68/68](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47301866038). The [consolidated public centre release](https://github.com/AndrewLamSingapore/authority-engine/pull/186) has separate release gates. No production execution authority is claimed.
+
 ## Flagship work — intelligence, innovation and operations
 
 Three practical demonstrations of my direction. Each has its own evidence and maturity boundary.
@@ -105,7 +109,7 @@ The initial 32/36 production observation encountered four test-harness CSP failu
 
 This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
 
-[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The cross-product Trust Fabric remains a proposed integration. The independent Python synthetic vector is merged; the matching browser laboratory has passed candidate validation and is awaiting hosting.
+[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). Five bounded cross-product synthetic demonstrations are merged and independently tested. Live operational Trust Fabric integration remains proposed. Inspect the dated [verification register](docs/ecosystem/VERIFICATION-REGISTER.md) for individual publication status.
 
 </details>
 
