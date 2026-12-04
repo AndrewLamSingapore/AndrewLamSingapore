@@ -64,7 +64,7 @@ Nine owning product repositories and this profile are covered by the dated regis
 
 ## Public proof — inspect and verify
 
-**[76/76 observed production browser checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47309559176)** — 19 routes, two browser engines and two viewport sizes at revision `fce8cba`, 4 December 2026, 17:47–17:49 SGT. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
+**[108/108 public rendering observations · 16/16 selected synthetic interactions](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** — 27 destinations, Chromium and WebKit, two emulated viewports, 5 December 2026, 07:48–07:52 SGT. Automated product accessibility: **60/64** (four Flask homepage contrast failures); the overall workflow failed its accessibility gate. Full visual and manual accessibility acceptance remain open. [Latest acceptance evidence](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md).
 
 [Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Current deployment revision](https://authority-engine-app.vercel.app/api/health) · [Dated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md)
 
@@ -83,11 +83,6 @@ Nine owning product repositories and this profile are covered by the dated regis
 | [Coordinated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md) | Archived candidates and rollback gates; production updates subject to hosting quota and release verification. |
 
 Production signing and live trust-root provisioning are parked. Source, tests, deployment, independent third-party review and measurable outcomes are distinct. [Inspect limitations and retirement decisions](docs/ecosystem/RATIONALISATION-20261204.md).
-
-
-## Five-domain verification evidence
-
-**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Earlier observed production audit: 76/76](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47303270213). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (historical revision `a893649`, 76/76 dated production browser checks). No production execution authority is claimed.
 
 
 </details>
