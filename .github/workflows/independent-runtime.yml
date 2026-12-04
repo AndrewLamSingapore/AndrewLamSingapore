@@ -26,19 +26,19 @@ jobs:
       matrix:
         include:
           - repo: authority-engine
-            revision: 436b0cbe99adfed84c0a48c3cfb5dbc9af281481
+            revision: a778c0aa4a47805db461134287fdc8c99d13b1a2
           - repo: maxwell-operations-toolkit
             revision: 4c0389e192a55d5eb5f0aeb9eafa9d91a9b0c038
           - repo: orqevia
-            revision: 3810c5fa4b22500d2709a0031f328cee5f72bdf2
+            revision: a6fae496cfee2eb2d65dd4b002abaf43f93c0979
           - repo: the-portal
-            revision: a96dda779ae33ffb57716f0e655a6a5b8bf5310b
+            revision: c9040e076978e083a3168aa216a1b2673435dec6
           - repo: velyqua
-            revision: 08037d33f45a347d219ea23e3626a7e6ff9412a6
+            revision: 13902868ba0b28c1d6a40f800dd3ebaa9c5139f4
           - repo: living-worlds
             revision: d19ebc62e10062fb69580be4499f3232171aec55
           - repo: sky-tablet
-            revision: 40f7067d130b42060d4a4c64b8c0ae640294d017
+            revision: e0eefd04cba1ee4cc03788c29ad877dc9cdc604c
           - repo: velyqua-website
             revision: 2edfc5acd4e44aaaa4b23990da5aca4b60330f8d
           - repo: lam-flask-portfolio
