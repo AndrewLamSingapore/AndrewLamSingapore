@@ -11,11 +11,11 @@ sha256sum -c "$root/lock.sha256"
 case "$project" in
   authority-engine)
     node scripts/verify-og.mjs
-    node --test experiments/deterministic-policy/kernel.test.mjs tests/independence-lab.test.mjs tests/og-portability.test.mjs
+    node --test experiments/deterministic-policy/kernel.test.mjs tests/independence-lab.test.mjs tests/og-portability.test.mjs tests/authority-policy.test.mjs
     npm run build
     ;;
   the-portal)
-    node --test tests/local-discovery.test.js tests/local-artifact.test.js tests/retired-generation.test.js
+    node --test tests/local-discovery.test.js tests/local-artifact.test.js tests/retired-generation.test.js tests/competing-hypotheses.test.js
     ;;
   velyqua)
     ./node_modules/.bin/vitest run src/domain/decisionEngine.test.ts src/product/syntheticAquarium.test.ts
@@ -26,6 +26,7 @@ case "$project" in
   sky-tablet)
     node --test tests/geometry-lab.test.mjs
     python3 -m unittest discover -s labs/cloud -p 'test_pyramid_lab.py' -v
+    python3 -m unittest discover -s labs/observatory -p 'test_cosmic_address.py' -v
     ;;
   velyqua-website)
     npm run build
