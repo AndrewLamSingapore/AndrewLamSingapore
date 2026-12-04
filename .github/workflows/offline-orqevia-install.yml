@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      REVISION: 12c5273ca3f86fcf7063942a90777f2f565ccad2
+      REVISION: 3810c5fa4b22500d2709a0031f328cee5f72bdf2
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
