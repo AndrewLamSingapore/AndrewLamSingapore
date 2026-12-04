@@ -54,7 +54,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 | [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
 | GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
-[All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
+[Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
 
 ## Independent execution — inspect, run, challenge
 
