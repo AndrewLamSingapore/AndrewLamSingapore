@@ -40,6 +40,8 @@ DESTINATIONS = {
     "github-flask": "https://github.com/AndrewLamSingapore/lam-flask-portfolio",
 }
 OUT = Path("ecosystem-public-evidence")
+AXE_PATH = Path("/tmp/qa-axe/node_modules/axe-core/axe.min.js")
+AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 
 async def local_journey(page, name):
@@ -91,7 +93,7 @@ async def local_journey(page, name):
     return None
 
 
-async def capture(browser, engine, version, name, url, width, height):
+async def capture(browser, engine, version, name, url, width, height, axe_source):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
         device_scale_factor=1, color_scheme="light",
@@ -101,11 +103,15 @@ async def capture(browser, engine, version, name, url, width, height):
     # GitHub landing pages need their own public static assets for rendering.
     static_hosts = {"github.githubassets.com", "avatars.githubusercontent.com", "raw.githubusercontent.com"} if host == "github.com" else set()
     allowed_hosts = {host} | static_hosts
+    axe_url = f"https://{host}/__ecosystem_axe_fixture.js"
     blocked = []
 
     async def read_only(route):
         request = route.request
         u = urlsplit(request.url)
+        if request.url == axe_url and request.method == "GET":
+            await route.fulfill(status=200, content_type="application/javascript", body=axe_source)
+            return
         if u.scheme != "https" or u.netloc not in allowed_hosts or request.method not in ("GET", "HEAD", "OPTIONS"):
             blocked.append({"host": u.netloc, "method": request.method})
             await route.abort()
@@ -161,6 +167,28 @@ async def capture(browser, engine, version, name, url, width, height):
                 revision = (await health.json()).get("revision")
                 if isinstance(revision, str) and len(revision) == 40 and all(c in "0123456789abcdef" for c in revision):
                     result["reported_revision"] = revision
+        # Preserve the render result even if the separate accessibility probe fails.
+        # GitHub owns its surrounding UI; record findings there without claiming we can fix them.
+        result["accessibility_scope"] = "github-hosted" if host == "github.com" else "product"
+        result["render_passed"] = result["passed"]
+        try:
+            await page.add_script_tag(url=axe_url)
+            findings = await page.evaluate("""async tags => {
+              const r = await axe.run(document, {runOnly: {type: 'tag', values: tags}});
+              return {
+                violations: r.violations.map(v => ({
+                  id: v.id, impact: v.impact, count: v.nodes.length,
+                  targets: v.nodes.slice(0,10).map(n => n.target)
+                })),
+                incomplete: r.incomplete.map(v => ({id: v.id, count: v.nodes.length})),
+                passed_rules: r.passes.length
+              };
+            }""", AXE_TAGS)
+            result["accessibility"] = findings
+            result["accessibility_passed"] = not findings["violations"]
+        except Exception as exc:
+            result["accessibility_passed"] = False
+            result["accessibility_error"] = str(exc)[:300]
         journey = await local_journey(page, name)
         if journey is not None:
             result["local_journey"] = journey
@@ -180,13 +208,14 @@ async def capture(browser, engine, version, name, url, width, height):
 async def main():
     OUT.mkdir(exist_ok=True)
     results = []
+    axe_source = AXE_PATH.read_text(encoding="utf-8")
     async with async_playwright() as p:
         for engine in ("chromium", "webkit"):
             browser = await getattr(p, engine).launch()
             try:
                 for name, url in DESTINATIONS.items():
                     for width, height in ((390, 844), (1440, 900)):
-                        result = await capture(browser, engine, browser.version, name, url, width, height)
+                        result = await capture(browser, engine, browser.version, name, url, width, height, axe_source)
                         results.append(result)
                         print("ECOSYSTEM_BROWSER", json.dumps(result, ensure_ascii=True), flush=True)
             finally:
@@ -194,10 +223,13 @@ async def main():
     report = {
         "scope": "Anonymous public entry-point render only (product and GitHub pages), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
+        "product_accessibility_passed": sum(r.get("accessibility_passed", False) for r in results if not r["project"].startswith("github-")),
+        "product_accessibility_total": sum(not r["project"].startswith("github-") for r in results),
     }
     (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("ECOSYSTEM_SUMMARY", report["passed"], "/", report["total"], flush=True)
-    if report["passed"] != report["total"]:
+    print("PRODUCT_ACCESSIBILITY_SUMMARY", report["product_accessibility_passed"], "/", report["product_accessibility_total"], flush=True)
+    if report["passed"] != report["total"] or report["product_accessibility_passed"] != report["product_accessibility_total"]:
         raise SystemExit(1)
 
 
