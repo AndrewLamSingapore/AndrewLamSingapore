@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam — operations intelligence, analytics and applied AI. Singapore." width="100%" /></a>
+  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam — Experience. Intelligence. Evidence. Operations intelligence and applied AI." width="100%" /></a>
 </p>
 
 # Andrew Lam
@@ -30,7 +30,20 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 Recorded figures, not verified savings or profit. Synthetic demonstrations and concepts are separately labelled.
 
-## Selected projects
+## Flagship work — intelligence, innovation and operations
+
+Three practical demonstrations of my direction. Each has its own evidence and maturity boundary.
+
+| Flagship | Why it matters | Inspect |
+| --- | --- | --- |
+| **ORQEVIA · Intelligence** | Governed AI, traceable decisions and independently checkable synthetic receipts. Private execution is not publicly accessible. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product experience](https://velyqua-website.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
+| **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+
+[**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
+
+## Supporting innovation portfolio
+
 
 | Project | Purpose | Source |
 | --- | --- | --- |
@@ -89,6 +102,8 @@ This is a proposed integration direction grounded in existing source components,
 </details>
 
 ## Connect
+
+[Professional positioning and featured portfolio guide](docs/PROFESSIONAL-POSITIONING.md).
 
 [Discuss a role](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [Collaborate](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [VELYQUA pilot](https://authority-engine-app.vercel.app/contact?source=velyqua) · [Maxwell services](https://authority-engine-app.vercel.app/maxwell-excel)
 
