@@ -1,0 +1,119 @@
+name: Independent runtime smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/independent-runtime.yml'
+      - 'scripts/independent-runtime-smoke.sh'
+      - 'docs/ecosystem/INDEPENDENT-EXPERIENCES-20261205.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-exercise:
+    name: Isolated / ${{ matrix.repo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: authority-engine
+            revision: 8e2a9d4e70a909d142123b9345696ae6f8ea9227
+          - repo: maxwell-operations-toolkit
+            revision: 15f6162cadc81e858639aab265482cfc013a9b4b
+          - repo: orqevia
+            revision: cadd0440c468b1c424d7d9a2cbb6ba7b471736fb
+          - repo: the-portal
+            revision: f1ae49a40362906d0d6a60a0d0e9663b223a906f
+          - repo: velyqua
+            revision: 08037d33f45a347d219ea23e3626a7e6ff9412a6
+          - repo: living-worlds
+            revision: be8dc4a45a1e7cc4eb31ab51e4275fd12e1832dd
+          - repo: sky-tablet
+            revision: 40f7067d130b42060d4a4c64b8c0ae640294d017
+          - repo: velyqua-website
+            revision: cfb01dfab510307999922edbaea178d9eba0e87c
+          - repo: lam-flask-portfolio
+            revision: 0bf464a4215e639e3856046f91854ba1b3497c63
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Fetch exact public source without credentials
+        env:
+          PROJECT: ${{ matrix.repo }}
+          REVISION: ${{ matrix.revision }}
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_GLOBAL: /dev/null
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/independent-source"
+          git -C "$RUNNER_TEMP/independent-source" -c credential.helper= fetch --no-tags --depth 1 "https://github.com/AndrewLamSingapore/$PROJECT.git" "$REVISION"
+          git -C "$RUNNER_TEMP/independent-source" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/independent-source" rev-parse HEAD)" = "$REVISION"
+          printf 'Project: %s\nSource revision: %s\n' "$PROJECT" "$REVISION"
+          node --version
+          python --version
+      - name: Install test dependencies (network allowed in this stage only)
+        working-directory: ${{ runner.temp }}/independent-source
+        env:
+          PROJECT: ${{ matrix.repo }}
+          NEXT_TELEMETRY_DISABLED: '1'
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/independent-browsers
+        run: |
+          set -euo pipefail
+          case "$PROJECT" in
+            velyqua) npm ci ;;
+            velyqua-website)
+              npm ci
+              ./node_modules/.bin/playwright install --with-deps chromium
+              ;;
+            lam-flask-portfolio)
+              python -m venv .independence-venv
+              .independence-venv/bin/python -m pip install -r requirements-dev.txt
+              ;;
+          esac
+      - name: Run scoped exercise with loopback-only network and empty environment
+        working-directory: ${{ runner.temp }}/independent-source
+        env:
+          PROJECT: ${{ matrix.repo }}
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/independent-browsers
+        run: |
+          set -euo pipefail
+          isolated_home="$(mktemp -d)"
+          # Root configures only the new network namespace. Project code runs as the ordinary runner user.
+          # No fallback to an online test is permitted if namespace creation fails.
+          sudo unshare --net -- bash -ceu '
+            ip link set lo up
+            test "$(ip -o link show | wc -l)" -eq 1
+            test -z "$(ip -4 route show)"
+            test -z "$(ip -6 route show default)"
+            if ip -4 route get 1.1.1.1 >/dev/null 2>&1; then
+              echo "Unexpected external route" >&2
+              exit 1
+            fi
+            ip -o link show
+            echo "Verified: loopback only; no external IPv4 route or IPv6 default route"
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3" CI=true LANG=C.UTF-8 NEXT_TELEMETRY_DISABLED=1 PLAYWRIGHT_BROWSERS_PATH="$4" bash "$5" "$6"
+          ' _ "$(id -un)" "$PATH" "$isolated_home" "$PLAYWRIGHT_BROWSERS_PATH" "$GITHUB_WORKSPACE/scripts/independent-runtime-smoke.sh" "$PROJECT"
+      - name: Record scope and source revision
+        if: always()
+        env:
+          PROJECT: ${{ matrix.repo }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          printf '### %s\nRevision: `%s`\nResult: %s\n\nScope: selected local exercise only, not whole-product or live deployment certification. Dependency installation uses the network before isolation.\n' "$PROJECT" "$REVISION" "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
