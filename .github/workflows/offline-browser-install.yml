@@ -66,6 +66,15 @@ jobs:
           sha256sum package-lock.json > "$root/lock.sha256"
           npm ci --ignore-scripts --no-audit --no-fund --cache "$root/cache"
           npm cache verify --cache "$root/cache"
+          if [ "$PROJECT" = authority-engine ]; then
+            # Native canvas requires the local compiler, system libraries and exact Node headers.
+            sudo apt-get update
+            sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev
+            node_prefix="$(dirname "$(dirname "$(command -v node)")")"
+            test -f "$node_prefix/include/node/node.h"
+            test -f "$node_prefix/include/node/node_version.h"
+            printf '%s\n' "$node_prefix" > "$root/node-prefix.txt"
+          fi
           # Delete only the disposable runner's dependency tree. Offline
           # installation must start fresh, not reuse the online node_modules.
           rm -rf -- "$root/source/node_modules"
