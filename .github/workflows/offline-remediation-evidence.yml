@@ -1,0 +1,130 @@
+name: Offline remediation and performance evidence
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/offline-remediation-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: velyqua
+            ref: b676a77e46fb28f6af559175d2edd741ef6d9a08
+            test: verify
+          - repo: velyqua-website
+            ref: debeebb601b4d906d2488b14ca8e4550266648fd
+            test: build
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Generate non-forced lockfile remediation in isolation
+        env:
+          EXPECTED: ${{ matrix.ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          mkdir -p "$RUNNER_TEMP/evidence"
+          scratch="$(mktemp -d)"
+          cp package.json package-lock.json "$scratch/"
+          cd "$scratch"
+          npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --json > "$RUNNER_TEMP/evidence/before.json" || true
+          npm audit fix --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ > "$RUNNER_TEMP/evidence/fix.log" 2>&1 || true
+          npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --json > "$RUNNER_TEMP/evidence/after.json" || true
+          node - <<'JS'
+          const fs=require('node:fs');
+          for(const file of ['before','after']){
+            const d=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/evidence/'+file+'.json'));
+            if(!d.metadata?.vulnerabilities||d.error)throw Error('Audit response unavailable');
+            console.log(file,JSON.stringify(d.metadata.vulnerabilities));
+          }
+          JS
+          cp package.json package-lock.json "$RUNNER_TEMP/evidence/"
+          cp package.json package-lock.json "$GITHUB_WORKSPACE/"
+          cd "$GITHUB_WORKSPACE"
+          git diff -- package.json package-lock.json > "$RUNNER_TEMP/evidence/remediation.patch"
+          git diff --stat
+          git diff --exit-code -- package.json
+      - name: Validate lock consistency and candidate product tests
+        env:
+          TEST_SCRIPT: ${{ matrix.test }}
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --ignore-scripts
+          npm run "$TEST_SCRIPT"
+      - name: Preserve candidates and residual advisory reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: remediation-${{ matrix.repo }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error
+          retention-days: 14
+  maxwell-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/maxwell-operations-toolkit
+          ref: 50a07f7d538092b3af882f88ac42c870de801756
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Synthetic estimator correctness and reproducible timing
+        run: |
+          python -m unittest discover -s tests
+          python - <<'PY'
+          import itertools, json, platform, statistics, time, tracemalloc
+          from decimal import Decimal
+          from fractions import Fraction
+          from pathlib import Path
+          from maxwell_toolkit.estimator import QuoteRequest, estimate_quote, load_policy
+
+          policy=load_policy(Path("config/demo_policy.json"))
+          cases=[QuoteRequest(o,s,c,k,n,h) for o,s,c,k,n,h in itertools.product(
+              ("stuff","unstuff"),("20ft","40ft"),(50,200,500,800),(1,5,20),(1,3,5),(False,True))]
+          def ceil(v):
+              return -(-v.numerator // v.denominator)
+          def money(v):
+              return Fraction((v*100+Fraction(1,2)).numerator//(v*100+Fraction(1,2)).denominator,100)
+          def oracle(r):
+              p=policy
+              hours=Fraction(p.base_worker_hours)+Fraction(r.cartons)/Fraction(p.cartons_per_worker_hour)*(1+(r.skus-1)*Fraction(p.per_additional_sku_factor))*(Fraction(p.special_handling_multiplier) if r.special_handling else 1)
+              inc=Fraction(p.billing_increment_hours)
+              billed=ceil(hours/r.crew_size/inc)*inc*r.crew_size
+              labour=money(billed*Fraction(p.hourly_rate_sgd))
+              fee=money(Fraction(p.mobilisation_fee_sgd))
+              return labour+fee+money((labour+fee)*Fraction(p.markup_percent)/100)
+          for case in cases:
+              result=estimate_quote(case,policy)
+              assert Fraction(result.estimated_total_sgd)==oracle(case), case
+          for case in cases:
+              estimate_quote(case,policy)
+          durations=[]
+          for _ in range(7):
+              start=time.perf_counter_ns()
+              for _ in range(10):
+                  for case in cases:
+                      estimate_quote(case,policy)
+              durations.append((time.perf_counter_ns()-start)/(10*len(cases))/1000)
+          tracemalloc.start()
+          for case in cases:
+              estimate_quote(case,policy)
+          _,peak=tracemalloc.get_traced_memory()
+          tracemalloc.stop()
+          print("MAXWELL_BASELINE",json.dumps({"scope":"synthetic demo policy; not field accuracy or savings","python":platform.python_version(),"machine":platform.machine(),"oracle_cases_passed":len(cases),"timed_calls":7*10*len(cases),"batch_mean_us":durations,"median_batch_mean_us":statistics.median(durations),"peak_traced_python_bytes":peak}))
+          PY
