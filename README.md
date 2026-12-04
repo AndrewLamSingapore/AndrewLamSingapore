@@ -34,13 +34,13 @@ Recorded figures, not verified savings or profit. Synthetic demonstrations and c
 
 [![Public positioning — Andrew Lam, Authority Engine and the three flagships](docs/ecosystem/public-positioning.svg)](docs/ecosystem/README.md)
 
-[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
+[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Live architecture](https://authority-engine-app.vercel.app/ecosystem-architecture.html) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
 
 The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
 
 ## Five-domain verification evidence
 
-**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Latest observed production audit: 68/68](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47301866038). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (production release observed READY at revision `a893649`; dated browser verification is separate). No production execution authority is claimed.
+**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Latest observed production audit: 76/76](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47303270213). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (revision `a893649`, 76/76 dated production browser checks). No production execution authority is claimed.
 
 ## Flagship work — intelligence, innovation and operations
 
@@ -90,6 +90,8 @@ The initial 32/36 production observation encountered four test-harness CSP failu
 [Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Original fixed-vector browser release #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Source, tests, deployment observations and real-world outcomes remain distinct. No production signing or blockchain authority is claimed.
 
 </details>
+
+[Ten-repository rationalisation register](docs/ecosystem/RATIONALISATION-20261204.md). Production signing is parked; historical evidence and active safeguards are retained.
 
 ## Engineering direction — verifiable agentic intelligence
 
