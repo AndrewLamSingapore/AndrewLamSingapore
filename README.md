@@ -14,6 +14,19 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
 
+## Public proof — inspect and verify
+
+**[Open the Ecosystem Intelligence & Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html)** · [Public browser audit](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [All source repositories](https://github.com/AndrewLamSingapore?tab=repositories)
+
+| Dated engineering evidence — 4 December 2026 | Result and scope |
+| --- | --- |
+| [Five synthetic receipt demonstrations](docs/ecosystem/VERIFICATION-REGISTER.md) | 70/70 original cross-language verification tests; not commercial outcomes |
+| [Observed production browser audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47305009074) | 76/76 at revision `36dc833`; not continuous availability |
+| [Ten-repository evidence baseline](docs/ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md) | 23/23 recorded main-branch workflows, linked by exact source revision |
+| [Common synthetic Trust Fabric protocol](https://github.com/AndrewLamSingapore/orqevia/pull/511) | Merged reference; no production signing or live authority |
+
+Production signing and live trust-root provisioning are parked. Source, tests, deployment, independent third-party review and measurable outcomes are distinct. [Inspect limitations and retirement decisions](docs/ecosystem/RATIONALISATION-20261204.md).
+
 ## Credentials & direction
 
 - Applied AI and Data Analytics, RISE by BCG U (October 2026); Capstone Top 2, Python Expert, Machine Learning Expert.
