@@ -1,0 +1,30 @@
+name: Qualified release candidate evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/qualified-release-evidence.yml'
+      - 'release-candidates/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Verify durable candidate bytes and repeat advisory checks
+        run: |
+          set -euo pipefail
+          app=release-candidates/velyqua/2026-12-04
+          printf '%s\n' "e12054ed606a27ad167092cd0ffd2cfba0597c44668e40b9acb04420ada8c4cb  $app/package.json" "49871cf515d03b4fa59dbbb764bdbde6d34627286051f092e5dc072bfb93e530  $app/package-lock.json" | sha256sum -c -
+          site=release-candidates/velyqua-website/2026-12-04
+          printf '%s\n' "90b3eb2ff0b4fe04ab273c1b2624f158a36a42abf1d3c26cebceefd0531958d3  $site/package.json" "e02030cc9948a46654219f130224e309ed82bb581fa2532abb130365e4df4012  $site/package-lock.json" "408b9a45077a71ff0bfee9a767880afcf4bdaf983b9e5190c0b11fcee11765d2  $site/full-candidate.patch" | sha256sum -c -
+          for root in "$app" "$site"; do
+            scratch="$(mktemp -d)"
+            cp "$root/package.json" "$root/package-lock.json" "$scratch/"
+            (cd "$scratch" && npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=low)
+          done
