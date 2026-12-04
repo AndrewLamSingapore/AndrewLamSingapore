@@ -24,6 +24,10 @@ Owner direction, 5 December 2026. This is a working architecture and acceptance 
 
 Before asserting proprietary rights, record the exact commit, contributor/author role, date, problem, proposed mechanism, prior art, third-party components and licenses, AI-assisted development provenance, evaluation data rights, test results and disclosure history. Do not remove attribution, license notices or historical ledgers. Review any potentially patentable mechanism privately with a qualified IP professional before further public disclosure; the existing public history may affect eligibility.
 
+## Owner licensing direction — 5 December 2026
+
+The owner directs continued free access and use for engineering and evaluation, and does not consider the preliminary rights inventory an obstacle to this work. Preserve the existing MIT license in ORQEVIA and Authority Engine's existing rights-reserved notice. This direction does not silently relicense other repositories, establish an unrestricted third-party redistribution grant, or supersede upstream terms. No license file or copyright notice has been changed.
+
 ## Portable release acceptance
 
 1. Export exact source revisions and dependency lockfiles into owner-controlled storage; retain checksums, license texts and source provenance.
@@ -35,7 +39,7 @@ Before asserting proprietary rights, record the exact commit, contributor/author
 
 ## Source vault utility
 
-`scripts/source-vault.py` creates full-ancestry Git bundles from an explicit JSON mapping of the ten repository names to reviewed full commit IDs, then verifies checksums and restores each into a fresh bare repository. Run `python scripts/source-vault.py create /path/to/new-vault --revisions reviewed.json` after reviewing available storage and the selected revisions. Later, disconnected, run `python scripts/source-vault.py verify /path/to/vault`. Python 3.11+ and Git are required. Git LFS objects, submodule repositories, dependencies, external assets and database contents are not included. This is source portability only. The manifest needs an independently trusted copy or signature to establish authenticity. The synthetic regression test is `python scripts/test-source-vault.py`. No actual owner-machine source archive is created by this commit.
+`scripts/source-vault.py` creates full-ancestry Git bundles from an explicit JSON mapping of the ten repository names to reviewed full commit IDs, then verifies checksums and restores each into a fresh bare repository. Run `python scripts/source-vault.py create /path/to/new-vault --revisions reviewed.json` after reviewing available storage and the selected revisions. Later, disconnected, run `python scripts/source-vault.py verify /path/to/vault`. Python 3.11+ and Git are required. Git LFS objects, submodule repositories, dependencies, external assets and database contents are not included. For persistent recovery, use `python scripts/source-vault.py restore /path/to/vault --revisions /path/to/independently-retained-revisions.json --output /path/to/new-restored-sources`. The destination must be new. A completion receipt is written only after all ten bare repositories restore and pass Git integrity checks at the expected revisions; an interrupted destination is incomplete and must not be treated as verified. The independently retained expected revisions help detect a replaced manifest; this is not a signature or proof of archive authenticity. This is source portability only. The manifest needs an independently trusted copy or signature to establish authenticity. The synthetic regression test is `python scripts/test-source-vault.py`. No actual owner-machine source archive is created by this commit.
 
 ## Python performance protocol
 
