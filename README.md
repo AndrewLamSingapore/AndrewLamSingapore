@@ -34,6 +34,12 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 [**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
 
+## Independent execution — inspect, run, challenge
+
+[**Independent experience directory and reproducible commands**](docs/ecosystem/INDEPENDENT-EXPERIENCES-20261205.md) · [Engineering acceptance register](https://github.com/AndrewLamSingapore/authority-engine/issues/195)
+
+Nine owning product repositories and this profile are covered by the dated register. It distinguishes existing public experiences from proposed source changes, completed tests and pending deployment acceptance. Bounded local exercises do not require a commercial AI assistant; full product independence must be demonstrated separately. Optional model modes and honest AI-assisted development attribution remain visible.
+
 ## Public proof — inspect and verify
 
 **[76/76 observed production browser checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47309559176)** — 19 routes, two browser engines and two viewport sizes at revision `fce8cba`, 4 December 2026, 17:47–17:49 SGT. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
