@@ -1,0 +1,78 @@
+name: VELYQUA website supported framework alternative
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/velyqua-website-framework-alternative.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua-website
+          ref: debeebb601b4d906d2488b14ca8e4550266648fd
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Prepare explicit supported framework candidate (no forced audit fix)
+        env:
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          test "$(git rev-parse HEAD)" = debeebb601b4d906d2488b14ca8e4550266648fd
+          npm view next@16.5.0 version engines peerDependencies dependencies.postcss dist.integrity --json --registry=https://registry.npmjs.org/ > "$RUNNER_TEMP/evidence/registry.json"
+          npm install next@16.5.0 --save-exact --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/
+          node - <<'JS'
+          const fs=require('node:fs');
+          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+          // Next 16 removed next lint; this project has no configured ESLint gate.
+          // Preserve the script as a functional strict TypeScript check, explicitly labelled.
+          if(p.scripts.lint==='next lint')p.scripts.lint='tsc --noEmit';
+          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          JS
+          npm install --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/
+          npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --json > "$RUNNER_TEMP/evidence/audit.json" || true
+          cp package.json package-lock.json "$RUNNER_TEMP/evidence/"
+          git diff -- package.json package-lock.json > "$RUNNER_TEMP/evidence/remediation.patch"
+          npm ci --ignore-scripts
+      - name: Type checking and normal production build
+        env:
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm run lint
+          npm run build
+      - name: Existing browser regression suite
+        env:
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Verify existing static export pathway
+        env:
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_EXPORT: '1'
+        run: npm run build
+      - name: Require clean dependency advisory report
+        run: npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=low
+      - name: Preserve candidate and tracked source changes
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          git diff > "$RUNNER_TEMP/evidence/full-candidate.patch"
+      - name: Preserve evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: next16-website-candidate
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 14
