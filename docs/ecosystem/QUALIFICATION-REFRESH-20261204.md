@@ -33,10 +33,13 @@ Genesis [qualification run](https://github.com/AndrewLamSingapore/AndrewLamSinga
 
 ## Held-release custody and acceptance
 
-[Qualified archive](../../release-candidates/) retains manifest/lockfile and website patch bytes; [PR 69](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/69) archived and rechecked them; [PR 70](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/70) thermal safeguards; [PR 71](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/71) actual contract content digest verification; [PR 72](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/72) Maxwell; [PR 73](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/73) scoped CI; [PR 74](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/74) Portal.
+[Qualified archive](https://github.com/AndrewLamSingapore/AndrewLamSingapore/tree/761a67ed37d31a765a7de1c0870d1c0f4ae00dc9/release-candidates/) retains manifest/lockfile and website patch bytes; [PR 69](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/69) archived and rechecked them; [PR 70](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/70) thermal safeguards; [PR 71](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/71) actual contract content digest verification; [PR 72](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/72) Maxwell; [PR 73](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/73) scoped CI; [PR 74](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/74) Portal.
 
 Before release: verify exact owning source and drift, apply candidates in the owning repository and repeat product gates; independently verify preview, rollback and live end-to-end acceptance. No production key changes. Historical reports, signed vectors, active compatibility shims and recovery mechanisms remain protected. The original npm findings are not claimed resolved in current production.
 
 ## Public positioning draft update (not published to external channels)
 
 Human-directed, evidence-driven engineering across operational decision support, aquarium observation, accountable intelligence, discovery and interactive research. Demonstrated source-level reproducibility, bounded synthetic verification, isolated recovery and measurable computational improvements; external scientific validation, physical sensing, commercial impact and live operational acceptance remain separate. No LinkedIn, executive deck, cinematic or deployed Authority Engine edit is asserted by this record.
+
+
+Historical custody note: the Authority Engine, Maxwell, THE PORTAL and Living Worlds candidate copies were verified byte-identical to their merged owning source and retired from the active profile tree. The links above are pinned to the historical archive. VELYQUA release custody remains active; this is not a runtime release claim.
