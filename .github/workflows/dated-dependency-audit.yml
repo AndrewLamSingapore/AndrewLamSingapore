@@ -1,0 +1,128 @@
+name: Historical ecosystem dependency audit (original source pins)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - repo: authority-engine
+            ref: fce8cba979aab423199ac53aba2bddf78de35405
+            kind: npm
+          - repo: velyqua
+            ref: b676a77e46fb28f6af559175d2edd741ef6d9a08
+            kind: npm
+          - repo: velyqua-website
+            ref: 7eb8e7c857f4d5440526fe46ebd78ff1fc902c5b
+            kind: npm
+          - repo: the-portal
+            ref: 192be83268dc72d6f686e3570e3d400fc2df0ec8
+            kind: npm
+          - repo: living-worlds
+            ref: aaf25c87c81ae0b135aa0afdf089f037e53bef7b
+            kind: npm
+          - repo: sky-tablet
+            ref: 0282dd1166621aef59b505a3a533113fdebd0758
+            kind: npm
+          - repo: orqevia
+            ref: 37c79a74affbc6d4e3e96546fe129e880bbecfd5
+            kind: uv
+          - repo: lam-flask-portfolio
+            ref: 7b6c4abb82cb4a287ca6caea04215125106c631b
+            kind: requirements
+          - repo: maxwell-operations-toolkit
+            ref: 50a07f7d538092b3af882f88ac42c870de801756
+            kind: empty-python
+          - repo: AndrewLamSingapore
+            ref: 15ddf186eb89a70d9ffdb4b51b11b80ef18baccf
+            kind: profile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: Verify exact source and inspect without running repository code
+        env:
+          EXPECTED: ${{ matrix.ref }}
+          AUDIT_KIND: ${{ matrix.kind }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          echo "Revision: $EXPECTED"
+          if [ "$AUDIT_KIND" = npm ]; then
+            dir="$(mktemp -d)"
+            cp package.json package-lock.json "$dir/"
+            cd "$dir"
+            npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=low
+          else
+            python3 - <<'PY'
+          import json
+          import os
+          import re
+          import tomllib
+          import urllib.request
+          from pathlib import Path
+
+          kind = os.environ["AUDIT_KIND"]
+          pairs = set()
+          if kind == "uv":
+              lock = tomllib.loads(Path("uv.lock").read_text())
+              for item in lock["package"]:
+                  if "registry" in item.get("source", {}):
+                      if item["source"]["registry"].rstrip("/") != "https://pypi.org/simple":
+                          raise SystemExit("Unsupported registry; audit incomplete")
+                      pairs.add((item["name"], item["version"]))
+                  elif not ("virtual" in item.get("source", {}) and item["name"] == "orqevia-runtime-toolchain"):
+                      raise SystemExit("Unsupported package source; audit incomplete")
+              if not pairs:
+                  raise SystemExit("No registry packages extracted; audit incomplete")
+          elif kind == "requirements":
+              for path in Path(".").glob("requirements*.txt"):
+                  for line in path.read_text().splitlines():
+                      line = line.strip()
+                      if not line or line.startswith(("#", "-r ")):
+                          continue
+                      match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9_.+-]+)", line)
+                      if match:
+                          pairs.add(match.groups())
+                      else:
+                          print("UNRESOLVED REQUIREMENT:", line)
+              print("PARTIAL: ranges and transitive deployment dependencies are not locked")
+          elif kind == "empty-python":
+              project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+              assert project["dependencies"] == []
+              print("No declared root runtime dependencies; build dependencies outside this check")
+          elif kind == "profile":
+              print("No root npm lockfile in prior inventory; contract tooling and nested dependencies outside this check")
+              assert not Path("package-lock.json").exists()
+          else:
+              raise SystemExit("Unsupported audit kind")
+          pairs = sorted(pairs)
+          findings = []
+          for i in range(0, len(pairs), 50):
+              batch = pairs[i:i+50]
+              payload = {"queries": [{"package": {"name": n, "ecosystem": "PyPI"}, "version": v} for n, v in batch]}
+              req = urllib.request.Request("https://api.osv.dev/v1/querybatch", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  result = json.load(response)["results"]
+              if len(result) != len(batch):
+                  raise SystemExit("Incomplete advisory response")
+              for (name, version), entry in zip(batch, result, strict=True):
+                  for advisory in entry.get("vulns", []):
+                      findings.append((name, version, advisory["id"]))
+          print("Exact PyPI package/version pairs queried:", len(pairs))
+          for finding in findings:
+              print("ADVISORY:", *finding)
+          print("Known advisory matches:", len(findings))
+          if findings:
+              raise SystemExit("Advisory matches require review")
+          PY
+          fi
