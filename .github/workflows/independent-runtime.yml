@@ -26,7 +26,7 @@ jobs:
       matrix:
         include:
           - repo: authority-engine
-            revision: 8e2a9d4e70a909d142123b9345696ae6f8ea9227
+            revision: 436b0cbe99adfed84c0a48c3cfb5dbc9af281481
           - repo: maxwell-operations-toolkit
             revision: 15f6162cadc81e858639aab265482cfc013a9b4b
           - repo: orqevia
