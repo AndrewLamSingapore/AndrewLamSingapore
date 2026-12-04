@@ -78,7 +78,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Governed AI; illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
 | [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
 | [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
-| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education | [Source](https://github.com/AndrewLamSingapore/sky-tablet) |
+| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; bounded synthetic cosmic address research candidate (not deployed) | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
 | [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
 | [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 | [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
