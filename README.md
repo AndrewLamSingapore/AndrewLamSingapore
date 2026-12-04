@@ -25,7 +25,15 @@
 
 This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
 
-[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The new website sections are tracked in [Authority Engine PR #179](https://github.com/AndrewLamSingapore/authority-engine/pull/179); the section links require its deployment.
+[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The engineering direction sections were released through [Authority Engine PR #179](https://github.com/AndrewLamSingapore/authority-engine/pull/179) and the subsequent [production release](https://github.com/AndrewLamSingapore/authority-engine/commit/858dec5cd1d0e2e18ce805f862dfea4c3b3d464d).
+
+## Public browser evidence — permanent verification pathway
+
+[Live production browser audit history](https://github.com/AndrewLamSingapore/authority-engine/actions/workflows/live-public-browser-evidence.yml) · [Initial observed audit and screenshot archive](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47235071955) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust).
+
+The first direct public browser audit captured 36 route/browser/viewport combinations on 4 December 2026; 32 passed and four cinematic checks encountered a test-harness CSP incompatibility. The corrected harness, permanent website entry, daily refresh and deployment revision binding are tracked in [Authority Engine PR #181](https://github.com/AndrewLamSingapore/authority-engine/pull/181). Do not infer deployment or successful retesting from an open request. Browser evidence is distinct from local preview tests, source review and real-world outcomes. Inspect each dated run and screenshot artifact; archives expire after 14 days.
+
+[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Matching browser verifier candidate — Authority Engine #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Synthetic demonstration only; no production signing or blockchain authority.
 
 ## Evidence
 
