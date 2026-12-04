@@ -35,6 +35,10 @@ The first direct public browser audit captured 36 route/browser/viewport combina
 
 [Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Matching browser verifier candidate — Authority Engine #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Synthetic demonstration only; no production signing or blockchain authority.
 
+## Ecosystem-wide public rendering
+
+A separate [ecosystem browser evidence workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) and [reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md) cover eight public production destinations on Chromium and WebKit at mobile and desktop sizes. Daily refresh is scheduled at 11:17 SGT once the workflow is merged; consult each dated report for results and limitations. No hosting deployment or authenticated product action is performed by the audit.
+
 ## Evidence
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue**
