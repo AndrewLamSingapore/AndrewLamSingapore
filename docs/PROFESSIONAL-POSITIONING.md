@@ -43,3 +43,9 @@ GitHub: https://github.com/AndrewLamSingapore
 4. Public browser audit: https://authority-engine-app.vercel.app/public-browser-evidence.html
 
 This is approved positioning copy for profile alignment. It does not assert that LinkedIn has been edited. The five-domain [Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) has a READY production deployment. The common receipt protocol and live operational integration remain separate release states. The copy is a positioning guide, not evidence of a LinkedIn edit.
+
+## Evidence-first public positioning update — 4 December 2026
+
+Suggested headline: Operations Intelligence | Applied AI & Data Analytics | Cloud & DevOps Learning | Verifiable Systems
+
+Suggested Featured order: professional brief, public Verification Centre, real operating evidence, GitHub portfolio, executive ecosystem architecture. Use 70/70 synthetic receipt checks and 76/76 dated production browser checks only with their original source links and scope; neither establishes commercial impact or independent external certification. [Evidence baseline](ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md). Production signing is parked. This is recommended positioning copy, not an assertion that LinkedIn was edited.
