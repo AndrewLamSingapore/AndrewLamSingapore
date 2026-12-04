@@ -8,7 +8,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -17,33 +16,13 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - name: Verify preserved application bytes and website qualification artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify durable candidate bytes and repeat advisory checks
         run: |
           set -euo pipefail
           app=release-candidates/velyqua/2026-12-04
           printf '%s\n' "e12054ed606a27ad167092cd0ffd2cfba0597c44668e40b9acb04420ada8c4cb  $app/package.json" "49871cf515d03b4fa59dbbb764bdbde6d34627286051f092e5dc072bfb93e530  $app/package-lock.json" | sha256sum -c -
           site=release-candidates/velyqua-website/2026-12-04
-          if [ ! -f "$site/package-lock.json" ]; then
-            site="$RUNNER_TEMP/website"
-            mkdir -p "$site"
-            gh run download 47315587970 --repo AndrewLamSingapore/AndrewLamSingapore --name next16-website-candidate --dir "$site"
-          fi
           printf '%s\n' "90b3eb2ff0b4fe04ab273c1b2624f158a36a42abf1d3c26cebceefd0531958d3  $site/package.json" "e02030cc9948a46654219f130224e309ed82bb581fa2532abb130365e4df4012  $site/package-lock.json" "408b9a45077a71ff0bfee9a767880afcf4bdaf983b9e5190c0b11fcee11765d2  $site/full-candidate.patch" | sha256sum -c -
-          # Emit only public, hash-verified release files for the one-time evidence transfer.
-          # No credentials, environment, or application records are included.
-          if [ "$site" = "$RUNNER_TEMP/website" ]; then
-            SITE="$site" python3 - <<'PY'
-          import base64, os
-          from pathlib import Path
-          p=Path(os.environ['SITE'])
-          for name in ('package.json','package-lock.json','full-candidate.patch'):
-              s=base64.b64encode((p/name).read_bytes()).decode('ascii')
-              for i in range(0,len(s),3000):
-                  print(f'PUBLIC_RELEASE_BYTES {name} {i//3000:04d} {s[i:i+3000]}')
-          PY
-          fi
           for root in "$app" "$site"; do
             scratch="$(mktemp -d)"
             cp "$root/package.json" "$root/package-lock.json" "$scratch/"
