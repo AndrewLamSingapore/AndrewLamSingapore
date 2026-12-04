@@ -1,0 +1,84 @@
+name: Authority evidence and loading qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/authority-evidence-loading-qualification.yml'
+      - 'release-candidates/authority-engine/evidence-loading/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: evidence
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: fce8cba979aab423199ac53aba2bddf78de35405
+          persist-credentials: false
+          path: target
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Apply candidate to isolated source
+        run: |
+          set -euo pipefail
+          cp evidence/release-candidates/authority-engine/evidence-loading/VerifiableIntelligence.jsx target/src/v2/components/
+          cp evidence/release-candidates/authority-engine/evidence-loading/Velyqua.jsx target/src/pages/
+      - name: Existing lint, contracts and build
+        working-directory: target
+        run: |
+          npm ci --no-audit --no-fund --prefer-offline
+          npm audit --package-lock-only --audit-level=low
+          npm run lint
+          npm run check:server
+          npm run check:orqevia
+          npm run check:agent-registry
+          npm run check:portfolio-contracts
+          npm run test:authority
+          npm run test:decision-kernel
+          npm run build
+      - name: Local browser evidence and iframe continuity
+        working-directory: target
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          npm run preview -- --host 127.0.0.1 > "$RUNNER_TEMP/authority-preview.log" 2>&1 &
+          python - <<'PY'
+          import time, urllib.request
+          from playwright.sync_api import sync_playwright
+          base='http://127.0.0.1:4173'
+          for _ in range(40):
+              try:
+                  urllib.request.urlopen(base, timeout=1).close()
+                  break
+              except OSError:
+                  time.sleep(.25)
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for size in [{'width':1280,'height':800},{'width':390,'height':844}]:
+                  page=browser.new_page(viewport=size)
+                  # No external site requests in this local interaction check.
+                  page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base+'/') else (route.fulfill(status=200, content_type='text/html', body='<p>Isolated preview fixture</p>') if route.request.url.startswith('https://velyqua.vercel.app/') else route.abort()))
+                  page.goto(base+'/about', wait_until='domcontentloaded')
+                  page.get_by_text('Dated engineering evidence · 4 December 2026', exact=True).wait_for()
+                  link=page.get_by_role('link',name='Inspect the dated qualification record and limitations')
+                  assert '013442cd4' in link.get_attribute('href')
+                  assert page.get_by_text('These are dated source and synthetic CI results', exact=False).count()==1
+                  page.goto(base+'/velyqua', wait_until='domcontentloaded')
+                  frame=page.locator('iframe[title="Interactive VELYQUA aquarium prototype"]')
+                  frame.wait_for()
+                  assert frame.get_attribute('loading')=='lazy'
+                  frame.scroll_into_view_if_needed()
+                  page.frame_locator('iframe[title="Interactive VELYQUA aquarium prototype"]').get_by_text('Isolated preview fixture').wait_for()
+                  assert page.get_by_role('link',name='Open full screen').get_attribute('href')=='https://velyqua.vercel.app/'
+                  print('PASS evidence and preview continuity',size)
+                  page.close()
+              browser.close()
+          PY
