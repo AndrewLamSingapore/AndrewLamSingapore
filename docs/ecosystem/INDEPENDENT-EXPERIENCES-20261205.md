@@ -51,6 +51,13 @@ The nine product jobs pin exact public source revisions, install required depend
 - [Offline browser application installation workflow](../../.github/workflows/offline-browser-install.yml) adds six exact-source npm reinstalls from a separately populated local cache, deletes the disposable dependency tree before isolation and runs scoped tests or builds with networking disabled. Node major versions follow owning package engines. Results pending; no pass assumed.
 - Initial package acquisition remains online. These are CI-based portability checks, not owner-controlled archival or cross-platform installation certification. Vercel remediation and physical ABEX/DELL qualification remain parked.
 
+## Dependency retirement and recovery checkpoint
+
+- Authority Engine [#196](https://github.com/AndrewLamSingapore/authority-engine/pull/196) retires native canvas and 35 exclusively reachable dependencies. Existing tracked social preview PNG and metadata are unchanged; the build validates PNG structure and dimensions using Node standard libraries. Quality passed on initial candidate; revised offline installation and browser acceptance remain separately gated.
+- Five of six browser application clean offline installs passed in [47405042998](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47405042998); Authority Engine failed specifically at native canvas installation. The new matrix uses #196 instead of acquiring compilation prerequisites. No pass is transferred to the revised candidate.
+- Maxwell [#16](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/pull/16) fixes the installed package's missing fictional demo policy; the earlier package build and 26 source tests passed but CLI execution outside the checkout failed. The revised package retains a byte-parity test and explicit policy override. Offline reinstall pending.
+- ORQEVIA [#521](https://github.com/AndrewLamSingapore/orqevia/pull/521) passed all three integration workflows and merged at `3810c5fa4b22500d2709a0031f328cee5f72bdf2`. Post-merge and revised offline install evidence pending. No actual owner data restored.
+
 ## Remaining release gates
 
 [Acceptance register #195](https://github.com/AndrewLamSingapore/authority-engine/issues/195) tracks clean installation, blocked external AI egress, meaningful browser interaction, persistence, version alignment, maintenance and portability. This checkpoint is not a complete network-isolated audit. Vercel build-rate remediation is explicitly parked; do not promote unobserved production deployments, remove safety boundaries or change billing to satisfy this register. No scientific, commercial, competitive, animal-health or unaided-authorship claims are made.
