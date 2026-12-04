@@ -13,15 +13,16 @@ case "${1:-}" in
   orqevia)
     python -m unittest discover -s tests -p test_public_execution_lab.py -v
     python -m scripts.public_execution_lab --quantity 800 --units 70
+    python -m unittest discover -s tests -p test_local_inference_policy.py -v
     ;;
   the-portal)
-    node --test tests/local-discovery.test.js
+    node --test tests/local-discovery.test.js tests/local-artifact.test.js tests/retired-generation.test.js
     ;;
   velyqua)
     ./node_modules/.bin/vitest run src/domain/decisionEngine.test.ts src/product/syntheticAquarium.test.ts
     ;;
   living-worlds)
-    node --test tests/tabletop-practice.test.mjs tests/tabletop-saved-practice.test.mjs
+    node --test tests/tabletop-practice.test.mjs tests/tabletop-saved-practice.test.mjs tests/turn-response.test.mjs
     ;;
   sky-tablet)
     node --test tests/geometry-lab.test.mjs
