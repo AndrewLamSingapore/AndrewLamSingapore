@@ -41,8 +41,15 @@ The nine product jobs pin exact public source revisions, install required depend
 
 - ORQEVIA [#517](https://github.com/AndrewLamSingapore/orqevia/pull/517) merged at `b0c85839f3dec59a6c760f79463412953e13c452`, with [post-merge CI passed](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47402885661). Local-only is an opt-in migration profile; owner-host activation and full egress qualification remain unverified.
 - Portal [#158](https://github.com/AndrewLamSingapore/the-portal/pull/158) and Living Worlds [#99](https://github.com/AndrewLamSingapore/living-worlds/pull/99) passed revised source CI; hosting checks still fail and remain parked. Prepared local alternatives are not equivalent to unrestricted generative AI.
-- ORQEVIA [#519](https://github.com/AndrewLamSingapore/orqevia/pull/519) carries the verified benchmark changes from #518 onto the newer merged baseline. Fresh required checks must pass before merge.
+- ORQEVIA [#519](https://github.com/AndrewLamSingapore/orqevia/pull/519) carries the verified benchmark changes from #518 onto the newer merged baseline. Merged at `12c5273ca3f86fcf7063942a90777f2f565ccad2`; [post-merge CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47404283975) passed.
 - Physical ABEX and DELL qualification is parked. No host performance or completed owner-data restoration claim. See the [local-first mandate](LOCAL-FIRST-ENGINEERING.md).
+
+## Offline installation qualification
+
+- [Flask offline Python installation](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47404235062) passed on Linux/Python 3.12 using checksummed binary wheels, a fresh virtual environment, no external route and the full application test suite. This is the candidate source, not submitted coursework deployment.
+- [ORQEVIA locked offline Python installation](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47404561728) passed on Linux/Python 3.12 using its existing lock hashes, a fresh environment and selected SDK, local policy, benchmark and SQLite tests. No model weights or live inference were qualified.
+- [Offline browser application installation workflow](../../.github/workflows/offline-browser-install.yml) adds six exact-source npm reinstalls from a separately populated local cache, deletes the disposable dependency tree before isolation and runs scoped tests or builds with networking disabled. Node major versions follow owning package engines. Results pending; no pass assumed.
+- Initial package acquisition remains online. These are CI-based portability checks, not owner-controlled archival or cross-platform installation certification. Vercel remediation and physical ABEX/DELL qualification remain parked.
 
 ## Remaining release gates
 
