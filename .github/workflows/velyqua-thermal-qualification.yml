@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/velyqua-thermal-qualification.yml'
       - 'release-candidates/velyqua/thermal-boundaries/**'
+      - 'release-candidates/velyqua/2026-12-04/**'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
