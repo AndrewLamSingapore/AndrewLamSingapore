@@ -13,7 +13,7 @@ Snapshot of source references and dated qualification evidence; not a live runti
 | velyqua-website | 7eb8e7c857f4d5440526fe46ebd78ff1fc902c5b | Next 16.5.0 candidate: 2 to 0 known npm findings, type generation, production build, 16 browser tests and static export passed. WebGL retirement PR #33 held. |
 | the-portal | 192be83268dc72d6f686e3570e3d400fc2df0ec8 | Retrieval allocation candidate archived, exact 3,200/3,200 comparisons passed. Source and deployment unchanged. |
 | living-worlds | aaf25c87c81ae0b135aa0afdf089f037e53bef7b | Isolated database recovery passed previously; gameplay performance review remains. |
-| sky-tablet | 0282dd1166621aef59b505a3a533113fdebd0758 | Public seed recovery and existing research tests passed previously; numerical reuse candidate under qualification, no new scientific finding. |
+| sky-tablet | 0282dd1166621aef59b505a3a533113fdebd0758 | Public seed recovery and existing research tests passed previously; numerical reuse experiment passed 2,121 bit-identical comparisons and 59 research tests, but marginal timing improvement did not justify adoption. Original model retained. |
 | maxwell-operations-toolkit | 50a07f7d538092b3af882f88ac42c870de801756 | Archived bounded-policy candidate: 25 tests and 288 unchanged oracle comparisons on each of Python 3.10 and 3.12. Source unchanged. |
 | lam-flask-portfolio | 7b6c4abb82cb4a287ca6caea04215125106c631b | Candidate resolutions: 11 container and 15 dev packages, no known advisory matches. Installed deployment inventory unverified; retain coursework. |
 
@@ -28,6 +28,8 @@ Snapshot of source references and dated qualification evidence; not a live runti
 | Portal binary-frequency BM25 baseline | 5.651 ms | 4.785 ms | Same run; existing scoring semantics preserved. |
 
 Portal: 2,000 synthetic records, 40 queries, seven alternating batches, 280 timed calls per method per implementation; excludes network, external embedding, database and user-facing latency. Maxwell: 20,160 calls per implementation per Python version, excludes I/O and startup. No field accuracy or commercial savings claim.
+
+Genesis [qualification run](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47319729054): pole 8.083 → 8.067 µs (0.2%); full evaluation 14.309 → 14.115 µs (1.4%). 44,541 calls per method per implementation. All 2,121 epoch outputs bit-identical; 59 research tests passed. Single-run marginal improvement does not justify additional release maintenance. Candidate and one-off workflow removed from the proposed active archive; original experiment remains in [tested revision](https://github.com/AndrewLamSingapore/AndrewLamSingapore/tree/9880385115d277d11ce4df8acbf9e6e858e9da09). No independent scientific validation.
 
 ## Held-release custody and acceptance
 
