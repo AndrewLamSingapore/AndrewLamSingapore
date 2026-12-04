@@ -1,0 +1,65 @@
+name: Offline ORQEVIA locked installation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/offline-orqevia-install.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  locked-wheelhouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REVISION: 12c5273ca3f86fcf7063942a90777f2f565ccad2
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Acquire reviewed source and hash-locked wheelhouse
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/orqevia-offline"
+          mkdir -p "$root/source" "$root/wheels"
+          git -C "$root/source" init
+          GIT_TERMINAL_PROMPT=0 git -C "$root/source" -c credential.helper= fetch --no-tags --depth=1 https://github.com/AndrewLamSingapore/orqevia.git "$REVISION"
+          git -C "$root/source" checkout --detach FETCH_HEAD
+          test "$(git -C "$root/source" rev-parse HEAD)" = "$REVISION"
+          python -m pip install --disable-pip-version-check uv==0.13.1
+          cd "$root/source"
+          uv export --frozen --format requirements-txt --all-groups --no-emit-project --output-file "$root/requirements.lock.txt"
+          python -m pip download --disable-pip-version-check --require-hashes --only-binary=:all: --dest "$root/wheels" -r "$root/requirements.lock.txt"
+          (cd "$root/wheels" && sha256sum -- *.whl > SHA256SUMS)
+          sha256sum uv.lock "$root/requirements.lock.txt"
+      - name: Restore clean locked environment with external networking disabled
+        run: |
+          set -euo pipefail
+          isolated_home="$(mktemp -d)"
+          sudo unshare --net -- bash -ceu '
+            ip link set lo up
+            test "$(ip -o link show | wc -l)" -eq 1
+            test -z "$(ip -4 route show)"
+            test -z "$(ip -6 route show default)"
+            if ip -4 route get 1.1.1.1 >/dev/null 2>&1; then exit 1; fi
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3" CI=true LANG=C.UTF-8 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 bash -ceu '"'"'
+              cd "$1/wheels"
+              sha256sum -c SHA256SUMS
+              cd "$1/source"
+              python -m venv "$1/venv"
+              "$1/venv/bin/python" -m pip install --no-index --find-links "$1/wheels" --require-hashes -r "$1/requirements.lock.txt"
+              "$1/venv/bin/python" -m pip check
+              "$1/venv/bin/python" -m pip freeze --all
+              export ORQEVIA_DATA_DIR="$1/fixtures"
+              mkdir -p "$ORQEVIA_DATA_DIR"
+              export ORQEVIA_COMPUTE_QUEUE_DB="$ORQEVIA_DATA_DIR/queue.db"
+              "$1/venv/bin/python" -m pytest -q tests/test_public_execution_lab.py tests/test_local_inference_policy.py tests/test_supreme_intelligence_benchmark.py tests/test_sqlite_backup.py
+            '"'"' _ "$4"
+          ' _ "$(id -un)" "$PATH" "$isolated_home" "$RUNNER_TEMP/orqevia-offline"
+      - name: Record scope
+        if: always()
+        run: |
+          printf '### Locked Python offline installation\nRevision: `%s`\nResult: %s\n\nAcquisition precedes isolation. Python 3.12 Linux runner only; lock hashes and binary wheels, fresh environment, scoped synthetic tests. No model weights, live inference, owner data, GPU or production deployment qualification.\n' "$REVISION" "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
