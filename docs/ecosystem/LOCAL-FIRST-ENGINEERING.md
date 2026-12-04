@@ -33,6 +33,10 @@ Before asserting proprietary rights, record the exact commit, contributor/author
 5. Preserve authentication, tenant boundaries, audit history and fail-closed execution. Do not bypass release checks to claim independence.
 6. Qualify quality, correctness and performance separately. Deterministic fixtures, Python parity and network isolation are evidence for their defined scope; they do not certify all model tasks, real-world outcomes or local hardware.
 
+## Source vault utility
+
+`scripts/source-vault.py` creates full-ancestry Git bundles from an explicit JSON mapping of the ten repository names to reviewed full commit IDs, then verifies checksums and restores each into a fresh bare repository. Run `python scripts/source-vault.py create /path/to/new-vault --revisions reviewed.json` after reviewing available storage and the selected revisions. Later, disconnected, run `python scripts/source-vault.py verify /path/to/vault`. Python 3.11+ and Git are required. Git LFS objects, submodule repositories, dependencies, external assets and database contents are not included. This is source portability only. The manifest needs an independently trusted copy or signature to establish authenticity. The synthetic regression test is `python scripts/test-source-vault.py`. No actual owner-machine source archive is created by this commit.
+
 ## Python performance protocol
 
 Use representative deterministic fixtures, correctness parity and repeatable measurements: median/p95 wall time, CPU time, memory and throughput. Separate model generation timing from Python overhead. Only promote improvements with no correctness regression; use vectorization, algorithm changes, native acceleration or concurrency when demonstrated useful. Hardware-specific limits, SSD thermal qualification and sustained load are parked. No host performance claim follows from CI or an isolated fixture.
