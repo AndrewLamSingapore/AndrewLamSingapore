@@ -12,6 +12,8 @@
 
 ## Engineering direction — verifiable agentic intelligence
 
+[**Download the original 10-slide PowerPoint**](presentations/ORQEVIA_Verifiable_Agentic_Intelligence.pptx) · [Presentation provenance and integrity](presentations/README.md). The dated design-stage presentation is retained as originally authored.
+
 **AI that reasons. Agents that act. Evidence that can be independently verified.**
 
 [ORQEVIA](https://github.com/AndrewLamSingapore/orqevia) replaces retired JARVIS PRIME. [Trust Fabric proposal and evidence register](https://github.com/AndrewLamSingapore/orqevia/pull/503) connects the ten-repository portfolio through portable evidence, cryptographic verification and governed execution, with [Authority Engine](https://authority-engine-app.vercel.app/) as the public evidence surface. [Inspect existing Ethereum verification source](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js).
@@ -37,7 +39,7 @@ The first direct public browser audit captured 36 route/browser/viewport combina
 
 ## Ecosystem-wide public rendering
 
-A separate [ecosystem browser evidence workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) and [reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md) cover eight public production destinations on Chromium and WebKit at mobile and desktop sizes. Daily refresh is scheduled at 11:17 SGT once the workflow is merged; consult each dated report for results and limitations. No hosting deployment or authenticated product action is performed by the audit.
+A separate [ecosystem browser evidence workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) and [reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md) cover eight public production destinations on Chromium and WebKit at mobile and desktop sizes. Daily refresh is configured at 11:17 SGT. The [first ecosystem audit](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47247933791) passed 32/32 homepage rendering checks across eight public destinations on 4 December 2026; consult each dated report for results and limitations. No hosting deployment or authenticated product action is performed by the audit.
 
 ## Evidence
 
