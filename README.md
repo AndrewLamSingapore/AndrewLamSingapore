@@ -6,42 +6,21 @@
 
 **Operations intelligence · Analytics · Applied AI**
 
-20+ years in logistics and supply chain. Singapore-based, living between Singapore and China. I use Python, SQL, Power BI and Excel to turn operating records into clearer decisions.
+**Experience. Intelligence. Evidence.**
 
-[Portfolio](https://authority-engine-app.vercel.app/) · [Film](https://authority-engine-app.vercel.app/cinematic) · [Evidence](https://authority-engine-app.vercel.app/evidence) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
+Turning operational experience into intelligent, verifiable systems. I bring 20+ years in logistics and supply chain, applied AI and data analytics training, and developing cloud and DevOps capability. Singapore-based, living between Singapore and China. I use Python, SQL, Power BI and Excel to turn operating records into clearer decisions.
 
-## Engineering direction — verifiable agentic intelligence
+[**Professional brief**](https://authority-engine-app.vercel.app/professional-brief.html) · [**Discuss a role**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**Collaborate**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [Portfolio](https://authority-engine-app.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
-[**Download the original 10-slide PowerPoint**](presentations/ORQEVIA_Verifiable_Agentic_Intelligence.pptx) · [Presentation provenance and integrity](presentations/README.md). The dated design-stage presentation is retained as originally authored.
+**391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
 
-**AI that reasons. Agents that act. Evidence that can be independently verified.**
+## Credentials & direction
 
-[ORQEVIA](https://github.com/AndrewLamSingapore/orqevia) replaces retired JARVIS PRIME. [Trust Fabric proposal and evidence register](https://github.com/AndrewLamSingapore/orqevia/pull/503) connects the ten-repository portfolio through portable evidence, cryptographic verification and governed execution, with [Authority Engine](https://authority-engine-app.vercel.app/) as the public evidence surface. [Inspect existing Ethereum verification source](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js).
+- Applied AI and Data Analytics, RISE by BCG U (October 2026); Capstone Top 2, Python Expert, Machine Learning Expert.
+- Cloud Support & DevOps — in progress, Generation Singapore and Temasek Polytechnic.
+- Industrial AI and operations intelligence — developing focus.
 
-| Inspect the engineering | Evidence status |
-| --- | --- |
-| [Portable action envelopes and evidence ledger](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/evidence_product.py) | Source-inspectable |
-| [Ed25519 certification verification](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/agent_cert_ed25519.py) | Source-inspectable; live key use unverified |
-| [Ethereum Sepolia verification](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js) | Read-only source-inspectable |
-| [Trust Fabric integration and release gates](https://github.com/AndrewLamSingapore/orqevia/pull/503) | Proposed |
-
-This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
-
-[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The engineering direction sections were released through [Authority Engine PR #179](https://github.com/AndrewLamSingapore/authority-engine/pull/179) and the subsequent [production release](https://github.com/AndrewLamSingapore/authority-engine/commit/858dec5cd1d0e2e18ce805f862dfea4c3b3d464d).
-
-## Public browser evidence — permanent verification pathway
-
-[Live production browser audit history](https://github.com/AndrewLamSingapore/authority-engine/actions/workflows/live-public-browser-evidence.yml) · [Initial observed audit and screenshot archive](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47235071955) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust).
-
-The first direct public browser audit captured 36 route/browser/viewport combinations on 4 December 2026; 32 passed and four cinematic checks encountered a test-harness CSP incompatibility. The corrected harness, permanent website entry, daily refresh and deployment revision binding are tracked in [Authority Engine PR #181](https://github.com/AndrewLamSingapore/authority-engine/pull/181). Do not infer deployment or successful retesting from an open request. Browser evidence is distinct from local preview tests, source review and real-world outcomes. Inspect each dated run and screenshot artifact; archives expire after 14 days.
-
-[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Matching browser verifier candidate — Authority Engine #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Synthetic demonstration only; no production signing or blockchain authority.
-
-## Ecosystem-wide public rendering
-
-[**Durable browser evidence archive — 4 December 2026**](evidence/2026-12-04/README.md): original reports, verified screenshot digests and scaled visual contact sheets. Historical evidence, not a live status badge.
-
-A separate [ecosystem browser evidence workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) and [reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md) cover eight public production destinations on Chromium and WebKit at mobile and desktop sizes. Daily refresh is configured at 11:17 SGT. The [first ecosystem audit](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47247933791) passed 32/32 homepage rendering checks across eight public destinations on 4 December 2026; consult each dated report for results and limitations. No hosting deployment or authenticated product action is performed by the audit.
+[Verify credentials](https://authority-engine-app.vercel.app/about#credentials) · [Cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md)
 
 ## Evidence
 
@@ -66,13 +45,48 @@ Recorded figures, not verified savings or profit. Synthetic demonstrations and c
 
 [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
 
-## Credentials & direction
+## Public verification — inspect the evidence
 
-- Applied AI and Data Analytics, RISE by BCG U (October 2026); Capstone Top 2, Python Expert, Machine Learning Expert.
-- Cloud Support & DevOps — in progress, Generation Singapore and Temasek Polytechnic.
-- Industrial AI and operations intelligence — developing focus.
+[**Open the permanent Public Browser Evidence Centre**](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [Trust Centre](https://authority-engine-app.vercel.app/about#trust) · [Durable evidence archive](evidence/2026-12-04/README.md).
 
-[Verify credentials](https://authority-engine-app.vercel.app/about#credentials) · [Cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md)
+| Dated observation (4 December 2026) | Result |
+| --- | --- |
+| [Authority Engine live production](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47236642947) | 40/40, including 4/4 cinematic playback checks; deployed revision `9d3a26f` |
+| [Eight public ecosystem homepages](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47247933791) | 32/32 mobile/desktop Chromium and WebKit |
+| [Trust Fabric release candidate](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47247347156) | 80/80 local-build browser checks; not production publication |
+
+[Download original 10-slide PowerPoint](presentations/ORQEVIA_Verifiable_Agentic_Intelligence.pptx) · [Presentation provenance](presentations/README.md).
+
+<details>
+<summary>Audit history, limitations and reproducibility</summary>
+
+The initial 32/36 production observation encountered four test-harness CSP failures. The corrected workflow [#181](https://github.com/AndrewLamSingapore/authority-engine/pull/181) merged and its successor production run passed 40/40. Historical failures remain inspectable in the [initial audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47235071955). [Authority Engine daily workflow](https://github.com/AndrewLamSingapore/authority-engine/actions/workflows/live-public-browser-evidence.yml) · [Ecosystem daily workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) · [Reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md). Schedules: 10:17 and 11:17 SGT respectively, subject to runner availability. Actions artifacts expire after 14 days; the compact historical archive preserves original reports, screenshot digests and scaled contact sheets, not all original PNG bytes.
+
+[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Browser verifier candidate #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Source, tests, deployment observations and real-world outcomes remain distinct. No production signing or blockchain authority is claimed.
+
+</details>
+
+## Engineering direction — verifiable agentic intelligence
+
+<details>
+<summary>Explore the architecture, source components and Trust Fabric proposal</summary>
+
+**AI that reasons. Agents that act. Evidence that can be independently verified.**
+
+[ORQEVIA](https://github.com/AndrewLamSingapore/orqevia) replaces retired JARVIS PRIME. [Trust Fabric proposal and evidence register](https://github.com/AndrewLamSingapore/orqevia/pull/503) connects the ten-repository portfolio through portable evidence, cryptographic verification and governed execution, with [Authority Engine](https://authority-engine-app.vercel.app/) as the public evidence surface. [Inspect existing Ethereum verification source](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js).
+
+| Inspect the engineering | Evidence status |
+| --- | --- |
+| [Portable action envelopes and evidence ledger](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/evidence_product.py) | Source-inspectable |
+| [Ed25519 certification verification](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/agent_cert_ed25519.py) | Source-inspectable; live key use unverified |
+| [Ethereum Sepolia verification](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js) | Read-only source-inspectable |
+| [Trust Fabric integration and release gates](https://github.com/AndrewLamSingapore/orqevia/pull/503) | Proposed |
+
+This is a proposed integration direction grounded in existing source components, not a claim that cross-repository verification, blockchain anchoring or autonomous financial settlement is deployed.
+
+[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). The cross-product Trust Fabric remains a proposed integration. The independent Python synthetic vector is merged; the matching browser laboratory has passed candidate validation and is awaiting hosting.
+
+</details>
 
 ## Connect
 
