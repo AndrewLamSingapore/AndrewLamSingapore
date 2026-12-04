@@ -30,6 +30,14 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 Recorded figures, not verified savings or profit. Synthetic demonstrations and concepts are separately labelled.
 
+## Human-directed. AI-powered. Evidence-driven.
+
+[![Public positioning — Andrew Lam, Authority Engine and the three flagships](docs/ecosystem/public-positioning.svg)](docs/ecosystem/README.md)
+
+[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
+
+The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
+
 ## Flagship work — intelligence, innovation and operations
 
 Three practical demonstrations of my direction. Each has its own evidence and maturity boundary.
