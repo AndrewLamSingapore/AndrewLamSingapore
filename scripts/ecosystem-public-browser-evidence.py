@@ -1,4 +1,4 @@
-"""Read-only public browser evidence across eight independently hosted destinations."""
+"""Read-only anonymous public entry-point and GitHub landing-page observations."""
 import asyncio
 import hashlib
 import json
@@ -17,6 +17,27 @@ DESTINATIONS = {
     "sky-tablet": "https://sky-tablet.vercel.app/",
     "maxwell-operations-toolkit": "https://maxwell-operations-toolkit.vercel.app/",
     "lam-flask-portfolio": "https://lamportfolio.pythonanywhere.com/",
+    # Public feature entry points: no forms submitted, login, writes or private workspace access.
+    "authority-orqevia-walkthrough": "https://authority-engine-app.vercel.app/orqevia",
+    "authority-verification": "https://authority-engine-app.vercel.app/verification-centre.html",
+    "authority-professional-brief": "https://authority-engine-app.vercel.app/professional-brief.html",
+    "portal-observatory": "https://the-portal-ten.vercel.app/observatory.html",
+    "living-worlds-practice": "https://living-worlds-andrew-lam-singapore.vercel.app/tabletop/practice",
+    "sky-research": "https://sky-tablet.vercel.app/research/index.html",
+    "maxwell-workload": "https://maxwell-operations-toolkit.vercel.app/workload.html",
+    "flask-login": "https://lamportfolio.pythonanywhere.com/login",
+    # Anonymous GitHub landing pages (profile plus all ten repositories).
+    "github-profile": "https://github.com/AndrewLamSingapore",
+    "github-profile-source": "https://github.com/AndrewLamSingapore/AndrewLamSingapore",
+    "github-authority-engine": "https://github.com/AndrewLamSingapore/authority-engine",
+    "github-orqevia": "https://github.com/AndrewLamSingapore/orqevia",
+    "github-velyqua": "https://github.com/AndrewLamSingapore/velyqua",
+    "github-velyqua-website": "https://github.com/AndrewLamSingapore/velyqua-website",
+    "github-the-portal": "https://github.com/AndrewLamSingapore/the-portal",
+    "github-living-worlds": "https://github.com/AndrewLamSingapore/living-worlds",
+    "github-sky-tablet": "https://github.com/AndrewLamSingapore/sky-tablet",
+    "github-maxwell": "https://github.com/AndrewLamSingapore/maxwell-operations-toolkit",
+    "github-flask": "https://github.com/AndrewLamSingapore/lam-flask-portfolio",
 }
 OUT = Path("ecosystem-public-evidence")
 
@@ -28,11 +49,16 @@ async def capture(browser, engine, version, name, url, width, height):
         reduced_motion="reduce", service_workers="block", accept_downloads=False,
     )
     host = urlsplit(url).netloc
+    # GitHub landing pages need their own public static assets for rendering.
+    static_hosts = {"github.githubassets.com", "avatars.githubusercontent.com", "raw.githubusercontent.com"} if host == "github.com" else set()
+    allowed_hosts = {host} | static_hosts
+    blocked = []
 
     async def read_only(route):
         request = route.request
         u = urlsplit(request.url)
-        if u.scheme != "https" or u.netloc != host or request.method not in ("GET", "HEAD", "OPTIONS"):
+        if u.scheme != "https" or u.netloc not in allowed_hosts or request.method not in ("GET", "HEAD", "OPTIONS"):
+            blocked.append({"host": u.netloc, "method": request.method})
             await route.abort()
         else:
             await route.continue_()
@@ -50,12 +76,25 @@ async def capture(browser, engine, version, name, url, width, height):
         text = await page.locator("body").inner_text(timeout=10000)
         title = await page.title()
         overflow = await page.evaluate("() => Math.max(0, document.documentElement.scrollWidth-innerWidth)")
+        # Diagnostic metrics are not a WCAG conformance result.
+        structure = await page.evaluate("""() => {
+          const visible = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+          const headings = [...document.querySelectorAll('h1')].filter(visible);
+          const images = [...document.querySelectorAll('img')].filter(visible);
+          return {
+            document_language: document.documentElement.lang,
+            visible_h1: headings.map(e => e.innerText.trim()).slice(0, 5),
+            missing_img_alt: images.filter(e => !e.hasAttribute('alt')).length,
+            visible_main_count: [...document.querySelectorAll('main,[role=main]')].filter(visible).length
+          };
+        }""")
         filename = f"{name}-{engine}-{width}.png"
         await page.screenshot(path=OUT / filename, animations="disabled", timeout=15000)
         result.update(
             status=response.status if response else None, final_url=page.url,
             title=title, visible_text_characters=len(text.strip()), overflow_px=overflow,
-            javascript_errors=list(errors), screenshot=filename,
+            javascript_errors=list(errors), structure=structure, blocked_requests=len(blocked),
+            blocked_hosts=sorted({item["host"] for item in blocked}), screenshot=filename,
             screenshot_sha256=hashlib.sha256((OUT / filename).read_bytes()).hexdigest(),
         )
         result["passed"] = bool(response and response.status == 200 and urlsplit(page.url).netloc == host
@@ -90,7 +129,7 @@ async def main():
             finally:
                 await browser.close()
     report = {
-        "scope": "Public homepage render only, two engines and two emulated viewports. Same-origin read requests only; third-party content blocked. No authenticated flows, commercial outcomes, physical-device certification or uptime guarantee.",
+        "scope": "Anonymous public entry-point render only (product and GitHub pages), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. No authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
     }
     (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
