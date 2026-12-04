@@ -34,6 +34,28 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 [**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
 
+<a name="selected-work"></a>
+<a name="my-work-and-study-journey"></a>
+<a name="supporting-innovation-portfolio"></a>
+
+## Selected projects
+
+
+| Project | Purpose | Source |
+| --- | --- | --- |
+| [VELYQUA app](https://velyqua.vercel.app/) | Aquarium records and care; sensing research | [Source](https://github.com/AndrewLamSingapore/velyqua) |
+| [VELYQUA website](https://velyqua-website.vercel.app/) | Product introduction and pilot research | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
+| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Governed AI; illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
+| [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
+| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
+| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; website release pending | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
+| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
+| GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
+
+[All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
+
 ## Independent execution — inspect, run, challenge
 
 [**Independent experience directory and reproducible commands**](docs/ecosystem/INDEPENDENT-EXPERIENCES-20261205.md) · [Local-first engineering and IP mandate](docs/ecosystem/LOCAL-FIRST-ENGINEERING.md) · [Engineering acceptance register](https://github.com/AndrewLamSingapore/authority-engine/issues/195)
@@ -90,22 +112,6 @@ Recorded figures, not verified savings or profit. Synthetic demonstrations and c
 The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
 
 </details>
-
-## Supporting innovation portfolio
-
-
-| Project | Purpose | Source |
-| --- | --- | --- |
-| [VELYQUA](https://velyqua-website.vercel.app/) | Aquarium records and care; sensing research | [App](https://github.com/AndrewLamSingapore/velyqua) · [Site](https://github.com/AndrewLamSingapore/velyqua-website) |
-| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Governed AI; illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
-| [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
-| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
-| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; website release pending | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
-| [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
-| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
-| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
-
-[All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
 
 <details>
 <summary>Earlier browser observations and reproduction details</summary>
