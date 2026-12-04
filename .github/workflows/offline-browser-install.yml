@@ -1,0 +1,88 @@
+name: Offline browser application installation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/offline-browser-install.yml'
+      - 'scripts/offline-browser-install.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-browser-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: authority-engine
+            node: '22'
+            revision: 8e2a9d4e70a909d142123b9345696ae6f8ea9227
+          - repo: the-portal
+            node: '22'
+            revision: a96dda779ae33ffb57716f0e655a6a5b8bf5310b
+          - repo: velyqua
+            node: '22'
+            revision: 08037d33f45a347d219ea23e3626a7e6ff9412a6
+          - repo: living-worlds
+            node: '24'
+            revision: d19ebc62e10062fb69580be4499f3232171aec55
+          - repo: sky-tablet
+            node: '24'
+            revision: 40f7067d130b42060d4a4c64b8c0ae640294d017
+          - repo: velyqua-website
+            node: '22'
+            revision: 2edfc5acd4e44aaaa4b23990da5aca4b60330f8d
+    env:
+      PROJECT: ${{ matrix.repo }}
+      REVISION: ${{ matrix.revision }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Acquire pinned source and populate separate npm cache
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/offline-browser"
+          mkdir -p "$root/source" "$root/cache"
+          git -C "$root/source" init
+          GIT_TERMINAL_PROMPT=0 git -C "$root/source" -c credential.helper= fetch --no-tags --depth=1 "https://github.com/AndrewLamSingapore/$PROJECT.git" "$REVISION"
+          git -C "$root/source" checkout --detach FETCH_HEAD
+          test "$(git -C "$root/source" rev-parse HEAD)" = "$REVISION"
+          cd "$root/source"
+          sha256sum package-lock.json > "$root/lock.sha256"
+          npm ci --ignore-scripts --no-audit --no-fund --cache "$root/cache"
+          npm cache verify --cache "$root/cache"
+          # Delete only the disposable runner's dependency tree. Offline
+          # installation must start fresh, not reuse the online node_modules.
+          rm -rf -- "$root/source/node_modules"
+          test ! -e node_modules
+      - name: Install and exercise with only loopback available
+        run: |
+          set -euo pipefail
+          isolated_home="$(mktemp -d)"
+          sudo unshare --net -- bash -ceu '
+            ip link set lo up
+            test "$(ip -o link show | wc -l)" -eq 1
+            test -z "$(ip -4 route show)"
+            test -z "$(ip -6 route show default)"
+            if ip -4 route get 1.1.1.1 >/dev/null 2>&1; then exit 1; fi
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3" CI=true LANG=C.UTF-8 NEXT_TELEMETRY_DISABLED=1 EXPO_NO_TELEMETRY=1 npm_config_offline=true bash "$4" "$5" "$6"
+          ' _ "$(id -un)" "$PATH" "$isolated_home" "$GITHUB_WORKSPACE/scripts/offline-browser-install.sh" "$RUNNER_TEMP/offline-browser" "$PROJECT"
+      - name: Report exact scope
+        if: always()
+        run: |
+          printf '### %s\nRevision: `%s`\nResult: %s\n\nFresh npm dependency installation from a pre-acquired cache, with lifecycle scripts enabled and no external route. Scoped tests/builds only. Initial acquisition still uses network; browser binaries, native mobile builds, data services, cross-platform restoration and owner-machine performance are outside scope.\n' "$PROJECT" "$REVISION" "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
