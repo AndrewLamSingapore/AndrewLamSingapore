@@ -1,0 +1,63 @@
+name: Offline Python installation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/offline-python-install.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REVISION: 0bf464a4215e639e3856046f91854ba1b3497c63
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Acquire exact source and platform-specific binary dependencies
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/offline-python"
+          mkdir -p "$root/source" "$root/wheels"
+          git -C "$root/source" init
+          GIT_TERMINAL_PROMPT=0 git -C "$root/source" -c credential.helper= fetch --no-tags --depth=1 https://github.com/AndrewLamSingapore/lam-flask-portfolio.git "$REVISION"
+          git -C "$root/source" checkout --detach FETCH_HEAD
+          test "$(git -C "$root/source" rev-parse HEAD)" = "$REVISION"
+          python -m pip --disable-pip-version-check download --only-binary=:all: --dest "$root/wheels" -r "$root/source/requirements-dev.txt"
+          (cd "$root/wheels" && sha256sum -- *.whl > SHA256SUMS)
+          python --version
+          printf 'Source: %s\n' "$REVISION"
+          cat "$root/wheels/SHA256SUMS"
+      - name: Install in a fresh environment without external connectivity
+        run: |
+          set -euo pipefail
+          isolated_home="$(mktemp -d)"
+          sudo unshare --net -- bash -ceu '
+            ip link set lo up
+            test "$(ip -o link show | wc -l)" -eq 1
+            test -z "$(ip -4 route show)"
+            test -z "$(ip -6 route show default)"
+            if ip -4 route get 1.1.1.1 >/dev/null 2>&1; then exit 1; fi
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3" CI=true LANG=C.UTF-8 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 bash -ceu '"'"'
+              cd "$1/wheels"
+              sha256sum -c SHA256SUMS
+              cd "$1/source"
+              python -m venv "$1/venv"
+              "$1/venv/bin/python" -m pip install --no-index --find-links "$1/wheels" -r requirements-dev.txt
+              "$1/venv/bin/python" -m pip check
+              "$1/venv/bin/python" -m pip freeze --all
+              "$1/venv/bin/python" -m pytest -q
+            '"'"' _ "$4"
+          ' _ "$(id -un)" "$PATH" "$isolated_home" "$RUNNER_TEMP/offline-python"
+      - name: Record scope
+        if: always()
+        run: |
+          printf '### Offline installation\nRevision: `%s`\nResult: %s\n\nLinux runner, Python 3.12; source and binary dependency acquisition happens before isolation. The clean environment is created and installed using only the checksummed local wheelhouse; all Flask tests run with loopback only. This is not a cross-platform lockfile, signed supply-chain attestation, owner hardware test or actual coursework deployment.\n' "$REVISION" "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
