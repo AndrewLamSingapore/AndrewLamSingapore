@@ -1,0 +1,70 @@
+name: ORQEVIA synthetic verifier resource baseline
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/orqevia-verifier-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 37c79a74affbc6d4e3e96546fe129e880bbecfd5
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install cryptography==50.0.2
+      - name: Measure valid and rejected synthetic wire verification
+        run: |
+          python - <<'PY'
+          import hashlib, json, platform, statistics, time, tracemalloc, resource
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+          from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+          from app.trust_fabric_v1 import canonical, verify_wire, DOMAIN, PRODUCTS
+
+          key=Ed25519PrivateKey.generate()
+          pub=key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+          now="2026-12-04T00:01:00Z"
+          issued="2026-12-04T00:00:00Z"
+          expires="2026-12-04T00:05:00Z"
+          request=hashlib.sha256(b"synthetic request").hexdigest()
+          pins={("bench","key"):{"key":pub,"not_before":issued,"not_after":"2026-12-04T01:00:00Z","revoked":False}}
+          cases=[]
+          for product in sorted(PRODUCTS):
+              for size in (0,1024,65536):
+                  data=b"x"*size
+                  f=[DOMAIN,product,"benchmark","bench","key","grant","synthetic-read-only","SYNTHETIC_ONLY","a"*40,issued,expires,request,hashlib.sha256(data).hexdigest()]
+                  grants={"grant":{"product":product,"issuer":"bench","key_id":"key","action":"benchmark","scope":"synthetic-read-only","request_sha256":request,"expires":expires,"revoked":False}}
+                  wire=canonical({"fields":f,"signature":key.sign(canonical(f)).hex()})
+                  for label,w,expected in (("valid",wire,"VALID"),("bad_signature",canonical({"fields":f,"signature":"0"*128}),"INVALID"),("oversize",b"x"*2049,"INVALID")):
+                      cases.append((label,w,data,grants,expected))
+          def run(case):
+              label,w,data,grants,expected=case
+              actual=verify_wire(w,data,pins,grants,now)
+              assert actual==expected,(label,actual,expected)
+          results={}
+          for label in ("valid","bad_signature","oversize"):
+              selected=[c for c in cases if c[0]==label]
+              for c in selected: run(c)
+              durations=[]
+              start_cpu=time.process_time_ns()
+              for _ in range(100):
+                  for c in selected:
+                      t=time.perf_counter_ns()
+                      run(c)
+                      durations.append((time.perf_counter_ns()-t)/1000)
+              cpu=(time.process_time_ns()-start_cpu)/1e6
+              durations.sort()
+              tracemalloc.start()
+              for c in selected: run(c)
+              _,peak=tracemalloc.get_traced_memory()
+              tracemalloc.stop()
+              results[label]={"calls":len(durations),"p50_us":statistics.median(durations),"p95_us":durations[(95*len(durations)+99)//100-1],"cpu_ms_batch":cpu,"peak_traced_python_bytes":peak}
+          print("ORQEVIA_VERIFIER_BASELINE",json.dumps({"revision":"37c79a74affbc6d4e3e96546fe129e880bbecfd5","scope":"synthetic verifier only, excludes AI inference, transport and startup; RSS includes interpreter and fixtures","python":platform.python_version(),"machine":platform.machine(),"correctness_cases":len(cases),"process_peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"results":results}))
+          PY
