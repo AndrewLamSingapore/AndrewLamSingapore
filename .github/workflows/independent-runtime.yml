@@ -30,13 +30,13 @@ jobs:
           - repo: maxwell-operations-toolkit
             revision: 15f6162cadc81e858639aab265482cfc013a9b4b
           - repo: orqevia
-            revision: cadd0440c468b1c424d7d9a2cbb6ba7b471736fb
+            revision: b0c85839f3dec59a6c760f79463412953e13c452
           - repo: the-portal
-            revision: f1ae49a40362906d0d6a60a0d0e9663b223a906f
+            revision: a96dda779ae33ffb57716f0e655a6a5b8bf5310b
           - repo: velyqua
             revision: 08037d33f45a347d219ea23e3626a7e6ff9412a6
           - repo: living-worlds
-            revision: be8dc4a45a1e7cc4eb31ab51e4275fd12e1832dd
+            revision: d19ebc62e10062fb69580be4499f3232171aec55
           - repo: sky-tablet
             revision: 40f7067d130b42060d4a4c64b8c0ae640294d017
           - repo: velyqua-website
