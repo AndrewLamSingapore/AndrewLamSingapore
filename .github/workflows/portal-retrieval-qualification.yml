@@ -1,0 +1,96 @@
+name: Portal retrieval allocation qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/portal-retrieval-qualification.yml'
+      - 'release-candidates/the-portal/retrieval-allocation/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: evidence
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: 192be83268dc72d6f686e3570e3d400fc2df0ec8
+          persist-credentials: false
+          path: target
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Apply candidate to disposable source
+        run: |
+          set -euo pipefail
+          cp target/src/lib/semantic-world-model.js target/src/lib/baseline-semantic-world-model.js
+          sed "s@../src/lib/semantic-world-model.js@../src/lib/baseline-semantic-world-model.js@" target/lib/intelligence-benchmark.js > target/lib/baseline-intelligence-benchmark.js
+          cp evidence/release-candidates/the-portal/retrieval-allocation/semantic-world-model.js target/src/lib/
+          cp evidence/release-candidates/the-portal/retrieval-allocation/intelligence-benchmark.js target/lib/
+      - name: Run existing source and contract tests
+        working-directory: target
+        run: |
+          npm ci --ignore-scripts
+          node tests/semantic-world-model.test.js
+          node --test tests/intelligence-benchmark.test.js tests/discovery-studio.test.js tests/search-controls.test.js tests/graph-provenance.test.js
+          npm run verify
+      - name: Exact result parity and alternating benchmark
+        working-directory: target
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {performance} from 'node:perf_hooks';
+          import * as old from './src/lib/baseline-semantic-world-model.js';
+          import * as next from './src/lib/semantic-world-model.js';
+          import * as oldBench from './lib/baseline-intelligence-benchmark.js';
+          import * as nextBench from './lib/intelligence-benchmark.js';
+          const words=['aquarium','sensor','biology','ethics','energy','history','research','genetics','ocean','climate','logistics','evidence'];
+          let seed=20261204;
+          const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+          const pick=()=>words[Math.floor(random()*words.length)];
+          const nodes=Array.from({length:2000},(_,i)=>({id:'node-'+i,type:'asset',title:Array.from({length:3+i%8},pick).join(' '),summary:Array.from({length:i%12},pick).join(' '),provenance:Array.from({length:i%4},(_,j)=>'source-'+j)}));
+          const queries=['','a','unrelated pottery bread','aquarium aquarium sensor',...Array.from({length:36},()=>Array.from({length:1+Math.floor(random()*6)},pick).join(' '))];
+          const scorer=(_q,n)=>((Number(n.id.slice(5))%101)/100);
+          let comparisons=0;
+          for(const size of [0,1,50,500,2000]){
+            const subset=nodes.slice(0,size);
+            for(const q of queries){
+              for(const limit of [1,12,24,50]){
+                for(const semanticScorer of [undefined,scorer]){
+                  assert.deepEqual(next.hybridSearch(q,subset,{limit,semanticScorer}),old.hybridSearch(q,subset,{limit,semanticScorer}));
+                  comparisons++;
+                }
+                assert.deepEqual(nextBench.lexicalOnlyRank(q,subset,limit),oldBench.lexicalOnlyRank(q,subset,limit));
+                assert.deepEqual(nextBench.bm25Rank(q,subset,limit),oldBench.bm25Rank(q,subset,limit));
+                comparisons+=2;
+              }
+            }
+          }
+          const median=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
+          const results={};
+          const specs=[
+            ['hybrid',q=>old.hybridSearch(q,nodes,{limit:12,semanticScorer:scorer}),q=>next.hybridSearch(q,nodes,{limit:12,semanticScorer:scorer})],
+            ['lexical',q=>oldBench.lexicalOnlyRank(q,nodes,12),q=>nextBench.lexicalOnlyRank(q,nodes,12)],
+            ['bm25',q=>oldBench.bm25Rank(q,nodes,12),q=>nextBench.bm25Rank(q,nodes,12)]
+          ];
+          for(const [name,baseline,candidate] of specs){
+            for(const q of queries.slice(0,8)){baseline(q);candidate(q);}
+            const samples={baseline:[],candidate:[]};
+            for(let i=0;i<7;i++){
+              const order=i%2?[['candidate',candidate],['baseline',baseline]]:[['baseline',baseline],['candidate',candidate]];
+              for(const [key,fn] of order){
+                const start=performance.now();
+                for(const q of queries)fn(q);
+                samples[key].push((performance.now()-start)/queries.length);
+              }
+            }
+            results[name]={baseline_ms:median(samples.baseline),candidate_ms:median(samples.candidate)};
+          }
+          console.log('PORTAL_RETRIEVAL_QUALIFICATION',JSON.stringify({node_version:process.version,comparisons,nodes:nodes.length,queries:queries.length,timed_calls_per_method_per_implementation:queries.length*7,results,scope:'synthetic deterministic retrieval; excludes external embeddings, network and database'}));
+          JS
