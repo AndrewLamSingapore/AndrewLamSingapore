@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      REVISION: 4c0389e192a55d5eb5f0aeb9eafa9d91a9b0c038
+      REVISION: c64d2741ad1d5ca1136c773376b8548d52635443
     steps:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
