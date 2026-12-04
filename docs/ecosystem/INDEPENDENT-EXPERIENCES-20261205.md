@@ -58,6 +58,17 @@ The nine product jobs pin exact public source revisions, install required depend
 - Maxwell [#16](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/pull/16) fixes the installed package's missing fictional demo policy; the earlier package build and 26 source tests passed but CLI execution outside the checkout failed. The revised package retains a byte-parity test and explicit policy override. Offline reinstall pending.
 - ORQEVIA [#521](https://github.com/AndrewLamSingapore/orqevia/pull/521) passed all three integration workflows and merged at `3810c5fa4b22500d2709a0031f328cee5f72bdf2`. Post-merge and revised offline install evidence pending. No actual owner data restored.
 
+## Nine-product offline installation checkpoint — verified
+
+All nine executable repositories passed the applicable clean offline installation and scoped exercise on the exact pins recorded in [reviewed-revisions-20261205.json](reviewed-revisions-20261205.json). The profile repository pin is the evidence-producing checkpoint, not a tenth executable application.
+
+- [Six browser applications](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47406333080): all passed, including Authority Engine with native canvas retired and the full build.
+- [Flask and Maxwell](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47406332913): both passed; Maxwell's installed CLI ran outside the source checkout.
+- [ORQEVIA locked Python installation](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47406332946): passed on merged SQLite recovery revision. [ORQEVIA post-merge CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47406039334) passed.
+- [Latest scoped runtime isolation](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47406333102) and [synthetic source recovery](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47406332917) passed.
+
+The source-vault manifest can be used in a separately authorized owner-controlled acquisition and backup operation. It includes unmerged candidates and is not a production release manifest. Dependency caches were acquired online on disposable Linux runners; no actual owner-side archive, model weight installation, complete service recovery, hardware or deployment qualification is claimed. Historical failure notes above remain evidence, superseded only within the specified scope.
+
 ## Remaining release gates
 
 [Acceptance register #195](https://github.com/AndrewLamSingapore/authority-engine/issues/195) tracks clean installation, blocked external AI egress, meaningful browser interaction, persistence, version alignment, maintenance and portability. This checkpoint is not a complete network-isolated audit. Vercel build-rate remediation is explicitly parked; do not promote unobserved production deployments, remove safety boundaries or change billing to satisfy this register. No scientific, commercial, competitive, animal-health or unaided-authorship claims are made.
