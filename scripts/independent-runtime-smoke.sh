@@ -4,7 +4,7 @@
 set -euo pipefail
 case "${1:-}" in
   authority-engine)
-    node --test experiments/deterministic-policy/kernel.test.mjs tests/independence-lab.test.mjs
+    node --test experiments/deterministic-policy/kernel.test.mjs tests/independence-lab.test.mjs tests/og-portability.test.mjs
     ;;
   maxwell-operations-toolkit)
     command -v node >/dev/null
