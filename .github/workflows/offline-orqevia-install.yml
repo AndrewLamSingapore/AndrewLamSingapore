@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      REVISION: 3810c5fa4b22500d2709a0031f328cee5f72bdf2
+      REVISION: a6fae496cfee2eb2d65dd4b002abaf43f93c0979
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -56,7 +56,7 @@ jobs:
               export ORQEVIA_DATA_DIR="$1/fixtures"
               mkdir -p "$ORQEVIA_DATA_DIR"
               export ORQEVIA_COMPUTE_QUEUE_DB="$ORQEVIA_DATA_DIR/queue.db"
-              "$1/venv/bin/python" -m pytest -q tests/test_public_execution_lab.py tests/test_local_inference_policy.py tests/test_supreme_intelligence_benchmark.py tests/test_sqlite_backup.py
+              "$1/venv/bin/python" -m pytest -q tests/test_public_execution_lab.py tests/test_local_inference_policy.py tests/test_supreme_intelligence_benchmark.py tests/test_sqlite_backup.py tests/test_pif.py tests/test_pif_validation_performance.py
             '"'"' _ "$4"
           ' _ "$(id -un)" "$PATH" "$isolated_home" "$RUNNER_TEMP/orqevia-offline"
       - name: Record scope
