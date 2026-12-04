@@ -27,12 +27,30 @@ class VaultTest(unittest.TestCase):
                 vault.run("bundle", "create", str(path), "refs/heads/snapshot", cwd=source)
                 manifest[name] = {"revision": sha, "sha256": vault.digest(path), "bytes": path.stat().st_size}
             (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-            vault.verify(root)
+            expected = {name: sha for name in vault.REPOS}
+            vault.verify(root, expected)
+            wrong = dict(expected, orqevia="a" * 40)
+            with self.assertRaisesRegex(ValueError, "independently supplied"):
+                vault.restore(root, root / "wrong", wrong)
+            self.assertFalse((root / "wrong").exists())
+            restored = root / "restored"
+            vault.restore(root, restored, expected)
+            self.assertEqual(json.loads((restored / "RESTORED.json").read_text())["revisions"], expected)
+            for name in vault.REPOS:
+                repo = restored / (name + ".git")
+                self.assertEqual(vault.run("rev-parse", "HEAD", cwd=repo), sha)
+                self.assertEqual(vault.run("show", "HEAD:fixture.txt", cwd=repo), "synthetic evidence")
+                self.assertEqual(vault.run("remote", cwd=repo), "")
+            with self.assertRaises(FileExistsError):
+                vault.restore(root, restored, expected)
             path = root / "orqevia.bundle"
             with path.open("ab") as stream:
                 stream.write(b"corrupt")
             with self.assertRaisesRegex(ValueError, "integrity mismatch"):
                 vault.verify(root)
+            with self.assertRaisesRegex(ValueError, "integrity mismatch"):
+                vault.restore(root, root / "corrupted", expected)
+            self.assertFalse((root / "corrupted").exists())
 
     def test_invalid_revisions_rejected(self):
         with self.assertRaises(ValueError):
