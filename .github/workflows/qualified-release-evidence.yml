@@ -4,7 +4,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/qualified-release-evidence.yml'
-      - 'release-candidates/**'
+      - 'release-candidates/velyqua/2026-12-04/**'
+      - 'release-candidates/velyqua-website/2026-12-04/**'
   workflow_dispatch:
 permissions:
   contents: read

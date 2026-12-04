@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/maxwell-policy-qualification.yml'
       - 'release-candidates/maxwell/policy-boundaries/**'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
