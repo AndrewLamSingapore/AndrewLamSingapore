@@ -14,21 +14,6 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
 
-## Public proof — inspect and verify
-
-**[Open the Ecosystem Intelligence & Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html)** · [Public browser audit](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [All source repositories](https://github.com/AndrewLamSingapore?tab=repositories)
-
-| Dated engineering evidence — 4 December 2026 | Result and scope |
-| --- | --- |
-| [Five synthetic receipt demonstrations](docs/ecosystem/VERIFICATION-REGISTER.md) | 70/70 original cross-language verification tests; not commercial outcomes |
-| [Observed production browser audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47305009074) | 76/76 at revision `36dc833`; not continuous availability |
-| [Ten-repository evidence baseline](docs/ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md) | 23/23 recorded main-branch workflows, linked by exact source revision |
-| [Common synthetic Trust Fabric protocol](https://github.com/AndrewLamSingapore/orqevia/pull/511) | Merged reference; no production signing or live authority |
-| [Operational maturity qualification](docs/ecosystem/QUALIFICATION-REFRESH-20261204.md) | 52/52 bounded-wire cross-language checks; 576/576 Maxwell arithmetic comparisons; 3,200/3,200 Portal retrieval comparisons. Qualified source evidence, not production outcomes. |
-| [Coordinated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md) | Archived candidates and rollback gates; deployment remains held. |
-
-Production signing and live trust-root provisioning are parked. Source, tests, deployment, independent third-party review and measurable outcomes are distinct. [Inspect limitations and retirement decisions](docs/ecosystem/RATIONALISATION-20261204.md).
-
 ## Credentials & direction
 
 - Applied AI and Data Analytics, RISE by BCG U (October 2026); Capstone Top 2, Python Expert, Machine Learning Expert.
@@ -36,26 +21,6 @@ Production signing and live trust-root provisioning are parked. Source, tests, d
 - Industrial AI and operations intelligence — developing focus.
 
 [Verify credentials](https://authority-engine-app.vercel.app/about#credentials) · [Cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md)
-
-## Evidence
-
-**391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue**
-
-[Container operations case](https://authority-engine-app.vercel.app/maxwell-excel) · [Case study PDF](https://authority-engine-app.vercel.app/live-container-operations-case-study.pdf) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust)
-
-Recorded figures, not verified savings or profit. Synthetic demonstrations and concepts are separately labelled.
-
-## Human-directed. AI-powered. Evidence-driven.
-
-[![Public positioning — Andrew Lam, Authority Engine and the three flagships](docs/ecosystem/public-positioning.svg)](docs/ecosystem/README.md)
-
-[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Live architecture](https://authority-engine-app.vercel.app/ecosystem-architecture.html) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
-
-The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
-
-## Five-domain verification evidence
-
-**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Latest observed production audit: 76/76](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47303270213). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (revision `a893649`, 76/76 dated production browser checks). No production execution authority is claimed.
 
 ## Flagship work — intelligence, innovation and operations
 
@@ -69,6 +34,57 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 [**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
 
+## Public proof — inspect and verify
+
+**[76/76 observed production browser checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47309559176)** — 19 routes, two browser engines and two viewport sizes at revision `fce8cba`, 4 December 2026, 17:47–17:49 SGT. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
+
+[Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Current deployment revision](https://authority-engine-app.vercel.app/api/health) · [Dated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md)
+
+<details>
+<summary>Detailed engineering receipts and earlier verification history</summary>
+
+**[Open the Ecosystem Intelligence & Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html)** · [Public browser audit](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [All source repositories](https://github.com/AndrewLamSingapore?tab=repositories)
+
+| Dated engineering evidence — 4 December 2026 | Result and scope |
+| --- | --- |
+| [Five synthetic receipt demonstrations](docs/ecosystem/VERIFICATION-REGISTER.md) | 70/70 original cross-language verification tests; not commercial outcomes |
+| [Observed production browser audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47309559176) | 76/76 at revision `fce8cba` (17:47–17:49 SGT); not continuous availability |
+| [Ten-repository evidence baseline](docs/ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md) | 23/23 recorded main-branch workflows, linked by exact source revision |
+| [Common synthetic Trust Fabric protocol](https://github.com/AndrewLamSingapore/orqevia/pull/511) | Merged reference; no production signing or live authority |
+| [Operational maturity qualification](docs/ecosystem/QUALIFICATION-REFRESH-20261204.md) | 52/52 bounded-wire cross-language checks; 576/576 Maxwell arithmetic comparisons; 3,200/3,200 Portal retrieval comparisons. Qualified source evidence, not production outcomes. |
+| [Coordinated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md) | Archived candidates and rollback gates; production updates subject to hosting quota and release verification. |
+
+Production signing and live trust-root provisioning are parked. Source, tests, deployment, independent third-party review and measurable outcomes are distinct. [Inspect limitations and retirement decisions](docs/ecosystem/RATIONALISATION-20261204.md).
+
+
+## Five-domain verification evidence
+
+**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Earlier observed production audit: 76/76](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47303270213). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (historical revision `a893649`, 76/76 dated production browser checks). No production execution authority is claimed.
+
+
+</details>
+
+## Evidence
+
+**391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue**
+
+[Container operations case](https://authority-engine-app.vercel.app/maxwell-excel) · [Case study PDF](https://authority-engine-app.vercel.app/live-container-operations-case-study.pdf) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust)
+
+Recorded figures, not verified savings or profit. Synthetic demonstrations and concepts are separately labelled.
+
+<details>
+<summary>Architecture diagrams and executive presentation</summary>
+
+## Human-directed. AI-powered. Evidence-driven.
+
+[![Public positioning — Andrew Lam, Authority Engine and the three flagships](docs/ecosystem/public-positioning.svg)](docs/ecosystem/README.md)
+
+[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Live architecture](https://authority-engine-app.vercel.app/ecosystem-architecture.html) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
+
+The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
+
+</details>
+
 ## Supporting innovation portfolio
 
 
@@ -78,14 +94,17 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Governed AI; illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
 | [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
 | [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
-| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; bounded synthetic cosmic address research candidate (not deployed) | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; website release pending | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
 | [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
 | [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 | [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
 
 [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
 
-## Public verification — inspect the evidence
+<details>
+<summary>Earlier browser observations and reproduction details</summary>
+
+## Audit archive — inspect the evidence
 
 [**Open the permanent Public Browser Evidence Centre**](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [Trust Centre](https://authority-engine-app.vercel.app/about#trust) · [Durable evidence archive](evidence/2026-12-04/README.md).
 
@@ -107,6 +126,8 @@ The initial 32/36 production observation encountered four test-harness CSP failu
 </details>
 
 [Ten-repository rationalisation register](docs/ecosystem/RATIONALISATION-20261204.md). Production signing is parked; historical evidence and active safeguards are retained.
+
+</details>
 
 ## Engineering direction — verifiable agentic intelligence
 
