@@ -39,6 +39,8 @@ The first direct public browser audit captured 36 route/browser/viewport combina
 
 ## Ecosystem-wide public rendering
 
+[**Durable browser evidence archive — 4 December 2026**](evidence/2026-12-04/README.md): original reports, verified screenshot digests and scaled visual contact sheets. Historical evidence, not a live status badge.
+
 A separate [ecosystem browser evidence workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) and [reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md) cover eight public production destinations on Chromium and WebKit at mobile and desktop sizes. Daily refresh is configured at 11:17 SGT. The [first ecosystem audit](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47247933791) passed 32/32 homepage rendering checks across eight public destinations on 4 December 2026; consult each dated report for results and limitations. No hosting deployment or authenticated product action is performed by the audit.
 
 ## Evidence
