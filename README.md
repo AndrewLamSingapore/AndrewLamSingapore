@@ -36,7 +36,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 ## Independent execution — inspect, run, challenge
 
-[**Independent experience directory and reproducible commands**](docs/ecosystem/INDEPENDENT-EXPERIENCES-20261205.md) · [Engineering acceptance register](https://github.com/AndrewLamSingapore/authority-engine/issues/195)
+[**Independent experience directory and reproducible commands**](docs/ecosystem/INDEPENDENT-EXPERIENCES-20261205.md) · [Local-first engineering and IP mandate](docs/ecosystem/LOCAL-FIRST-ENGINEERING.md) · [Engineering acceptance register](https://github.com/AndrewLamSingapore/authority-engine/issues/195)
 
 Nine owning product repositories and this profile are covered by the dated register. It distinguishes existing public experiences from proposed source changes, completed tests and pending deployment acceptance. Bounded local exercises do not require a commercial AI assistant; full product independence must be demonstrated separately. Optional model modes and honest AI-assisted development attribution remain visible.
 
