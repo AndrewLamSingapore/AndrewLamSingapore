@@ -49,3 +49,30 @@ This is approved positioning copy for profile alignment. It does not assert that
 Suggested headline: Operations Intelligence | Applied AI & Data Analytics | Cloud & DevOps Learning | Verifiable Systems
 
 Suggested Featured order: professional brief, public Verification Centre, real operating evidence, GitHub portfolio, executive ecosystem architecture. Use 70/70 synthetic receipt checks and 76/76 dated production browser checks only with their original source links and scope; neither establishes commercial impact or independent external certification. [Evidence baseline](ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md). Production signing is parked. This is recommended positioning copy, not an assertion that LinkedIn was edited.
+
+
+## Operational maturity — LinkedIn-ready update, 4 December 2026
+
+**Headline:** Operations Intelligence | Supply Chain & Logistics (20+ Years) | Applied AI & Data Analytics | Python · SQL · Power BI | Cloud & DevOps Learning
+
+**About:**
+
+I bring more than 20 years of logistics and supply-chain experience to applied AI, data analytics and developing cloud engineering capability. My focus is practical: turn operating evidence into clearer decisions and build systems whose behaviour can be inspected, tested and reproduced.
+
+My portfolio begins with 391 anonymised container jobs across seven reporting periods and S$75,720 in recorded revenue. These figures describe dataset coverage, not claimed savings or profit.
+
+I completed Applied AI and Data Analytics through RISE by BCG U in October 2026, with Capstone Top 2, Python Expert and Machine Learning Expert credentials. Cloud Support & DevOps training with Generation Singapore and Temasek Polytechnic remains in progress.
+
+My AI-assisted projects span ORQEVIA (accountable intelligence), VELYQUA (aquarium observation and care) and Maxwell (operational analytics). Recent dated source qualification includes independent cross-language synthetic receipt checks, isolated recovery exercises and exact retrieval parity. In a 2,000-record synthetic benchmark, the Portal candidate reduced computation latency by 15.3–19.3% across three retrieval methods, with 3,200 exact comparisons passed. These are engineering test results, not customer outcomes or end-to-end production speed measurements.
+
+I welcome relevant roles and collaborations that connect operations, analytics, applied AI and dependable software.
+
+Professional brief: https://authority-engine-app.vercel.app/professional-brief.html
+
+Portfolio: https://authority-engine-app.vercel.app/
+
+Dated evidence: https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/main/docs/ecosystem/QUALIFICATION-REFRESH-20261204.md
+
+**Featured order:** Professional brief; container operating case; dated qualification record; public Verification Centre; existing unified executive presentation.
+
+**Publication boundary:** Copy prepared for review and publication, not posted to LinkedIn. Current private runtime status remains separate; the ORQEVIA compute-queue regression is under remediation. Do not describe archived product candidates as deployed. Preserve the approved film and historical evidence. The dated executive briefing created in ChatGPT is a separate file, not yet published to GitHub.

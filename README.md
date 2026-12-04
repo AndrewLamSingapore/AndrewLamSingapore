@@ -24,6 +24,8 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 | [Observed production browser audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47305009074) | 76/76 at revision `36dc833`; not continuous availability |
 | [Ten-repository evidence baseline](docs/ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md) | 23/23 recorded main-branch workflows, linked by exact source revision |
 | [Common synthetic Trust Fabric protocol](https://github.com/AndrewLamSingapore/orqevia/pull/511) | Merged reference; no production signing or live authority |
+| [Operational maturity qualification](docs/ecosystem/QUALIFICATION-REFRESH-20261204.md) | 52/52 bounded-wire cross-language checks; 576/576 Maxwell arithmetic comparisons; 3,200/3,200 Portal retrieval comparisons. Qualified source evidence, not production outcomes. |
+| [Coordinated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md) | Archived candidates and rollback gates; deployment remains held. |
 
 Production signing and live trust-root provisioning are parked. Source, tests, deployment, independent third-party review and measurable outcomes are distinct. [Inspect limitations and retirement decisions](docs/ecosystem/RATIONALISATION-20261204.md).
 
