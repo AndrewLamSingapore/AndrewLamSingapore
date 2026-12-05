@@ -167,6 +167,29 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
                 revision = (await health.json()).get("revision")
                 if isinstance(revision, str) and len(revision) == 40 and all(c in "0123456789abcdef" for c in revision):
                     result["reported_revision"] = revision
+        # Verify the exact public stylesheet, not just the repository version.
+        if name == "lam-flask-portfolio":
+            diagnostic = {"expected_source_revision": "7b6c4abb82cb4a287ca6caea04215125106c631b",
+                          "expected_git_blob": "b858ab7bf388a5590aa66dbae40afda22b16d2dc"}
+            try:
+                css = await context.request.get(
+                    "https://lamportfolio.pythonanywhere.com/static/css/styles.css",
+                    headers={"Cache-Control": "no-cache"}, max_redirects=0, timeout=15000)
+                body = await css.body()
+                diagnostic.update(status=css.status, bytes=len(body),
+                                  content_type=css.headers.get("content-type"),
+                                  git_blob=hashlib.sha1(f"blob {len(body)}\0".encode() + body).hexdigest(),
+                                  sha256=hashlib.sha256(body).hexdigest())
+                diagnostic["matches_reviewed_source"] = (
+                    css.status == 200 and diagnostic["git_blob"] == diagnostic["expected_git_blob"])
+                diagnostic["computed_styles"] = await page.evaluate("""() =>
+                  [...document.querySelectorAll('.fake-button, .dark-eyebrow.eyebrow')].map(e => ({
+                    selector: e.className, foreground: getComputedStyle(e).color,
+                    background: getComputedStyle(e).backgroundColor
+                  }))""")
+            except Exception as exc:
+                diagnostic["error"] = str(exc)[:300]
+            result["flask_stylesheet_diagnostic"] = diagnostic
         # Preserve the render result even if the separate accessibility probe fails.
         # GitHub owns its surrounding UI; record findings there without claiming we can fix them.
         result["accessibility_scope"] = "github-hosted" if host == "github.com" else "product"
