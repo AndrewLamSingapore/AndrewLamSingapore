@@ -36,7 +36,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 ## Public proof — inspect and verify
 
-**[76/76 observed production browser checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47309559176)** — 19 routes, two browser engines and two viewport sizes at revision `fce8cba`, 4 December 2026, 17:47–17:49 SGT. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
+**[108/108 public rendering observations · 16/16 selected synthetic interactions](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** — 27 destinations, Chromium and WebKit, two emulated viewports, 5 December 2026, 07:48–07:52 SGT. Automated product accessibility: **60/64** (four Flask homepage contrast failures); the overall workflow failed its accessibility gate. Full visual and manual accessibility acceptance remain open. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
 
 [Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Current deployment revision](https://authority-engine-app.vercel.app/api/health) · [Dated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md)
 
