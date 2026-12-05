@@ -16,7 +16,6 @@ DESTINATIONS = {
     "living-worlds": "https://living-worlds-andrew-lam-singapore.vercel.app/",
     "sky-tablet": "https://sky-tablet.vercel.app/",
     "maxwell-operations-toolkit": "https://maxwell-operations-toolkit.vercel.app/",
-    "lam-flask-portfolio": "https://lamportfolio.pythonanywhere.com/",
     # Public feature entry points: no forms submitted, login, writes or private workspace access.
     "authority-orqevia-walkthrough": "https://authority-engine-app.vercel.app/orqevia",
     "authority-verification": "https://authority-engine-app.vercel.app/verification-centre.html",
@@ -25,8 +24,7 @@ DESTINATIONS = {
     "living-worlds-practice": "https://living-worlds-andrew-lam-singapore.vercel.app/tabletop/practice",
     "sky-research": "https://sky-tablet.vercel.app/research/index.html",
     "maxwell-workload": "https://maxwell-operations-toolkit.vercel.app/workload.html",
-    "flask-login": "https://lamportfolio.pythonanywhere.com/login",
-    # Anonymous GitHub landing pages (profile plus all ten repositories).
+    # Anonymous GitHub landing pages (profile plus nine in-scope repositories).
     "github-profile": "https://github.com/AndrewLamSingapore",
     "github-profile-source": "https://github.com/AndrewLamSingapore/AndrewLamSingapore",
     "github-authority-engine": "https://github.com/AndrewLamSingapore/authority-engine",
@@ -37,7 +35,17 @@ DESTINATIONS = {
     "github-living-worlds": "https://github.com/AndrewLamSingapore/living-worlds",
     "github-sky-tablet": "https://github.com/AndrewLamSingapore/sky-tablet",
     "github-maxwell": "https://github.com/AndrewLamSingapore/maxwell-operations-toolkit",
-    "github-flask": "https://github.com/AndrewLamSingapore/lam-flask-portfolio",
+}
+# Owner-approved scope boundary, 2026-12-05: historical school coursework
+# is not an active product and is intentionally not contacted or release-gated.
+# Prior failed observations remain public, not converted into passing results.
+EXCLUDED_COURSEWORK = {
+    "repository": "lam-flask-portfolio",
+    "destinations": ["lam-flask-portfolio", "flask-login", "github-flask"],
+    "reason": "Historical school assignment; owner directed preservation without remediation",
+    "prior_evidence": "https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47496635504",
+    "prior_known_findings": "Four homepage color-contrast failures; live stylesheet differs from reviewed source",
+    "status": "EXCLUDED_NOT_PASSED",
 }
 OUT = Path("ecosystem-public-evidence")
 AXE_PATH = Path("/tmp/qa-axe/node_modules/axe-core/axe.min.js")
@@ -167,29 +175,6 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
                 revision = (await health.json()).get("revision")
                 if isinstance(revision, str) and len(revision) == 40 and all(c in "0123456789abcdef" for c in revision):
                     result["reported_revision"] = revision
-        # Verify the exact public stylesheet, not just the repository version.
-        if name == "lam-flask-portfolio":
-            diagnostic = {"expected_source_revision": "7b6c4abb82cb4a287ca6caea04215125106c631b",
-                          "expected_git_blob": "b858ab7bf388a5590aa66dbae40afda22b16d2dc"}
-            try:
-                css = await context.request.get(
-                    "https://lamportfolio.pythonanywhere.com/static/css/styles.css",
-                    headers={"Cache-Control": "no-cache"}, max_redirects=0, timeout=15000)
-                body = await css.body()
-                diagnostic.update(status=css.status, bytes=len(body),
-                                  content_type=css.headers.get("content-type"),
-                                  git_blob=hashlib.sha1(f"blob {len(body)}\0".encode() + body).hexdigest(),
-                                  sha256=hashlib.sha256(body).hexdigest())
-                diagnostic["matches_reviewed_source"] = (
-                    css.status == 200 and diagnostic["git_blob"] == diagnostic["expected_git_blob"])
-                diagnostic["computed_styles"] = await page.evaluate("""() =>
-                  [...document.querySelectorAll('.fake-button, .dark-eyebrow.eyebrow')].map(e => ({
-                    selector: e.className, foreground: getComputedStyle(e).color,
-                    background: getComputedStyle(e).backgroundColor
-                  }))""")
-            except Exception as exc:
-                diagnostic["error"] = str(exc)[:300]
-            result["flask_stylesheet_diagnostic"] = diagnostic
         # Preserve the render result even if the separate accessibility probe fails.
         # GitHub owns its surrounding UI; record findings there without claiming we can fix them.
         result["accessibility_scope"] = "github-hosted" if host == "github.com" else "product"
@@ -244,15 +229,25 @@ async def main():
             finally:
                 await browser.close()
     report = {
-        "scope": "Anonymous public entry-point render only (product and GitHub pages), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
+        "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
+        "excluded_coursework": EXCLUDED_COURSEWORK,
+        "github_accessibility_scope": "Informational; GitHub-hosted UI and CSP are outside product ownership",
+        "journey_passed": sum(r.get("journey_passed", False) for r in results),
+        "journey_total_expected": 16,
         "product_accessibility_passed": sum(r.get("accessibility_passed", False) for r in results if not r["project"].startswith("github-")),
         "product_accessibility_total": sum(not r["project"].startswith("github-") for r in results),
     }
     (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("ECOSYSTEM_SUMMARY", report["passed"], "/", report["total"], flush=True)
     print("PRODUCT_ACCESSIBILITY_SUMMARY", report["product_accessibility_passed"], "/", report["product_accessibility_total"], flush=True)
-    if report["passed"] != report["total"] or report["product_accessibility_passed"] != report["product_accessibility_total"]:
+    print("COURSEWORK_EXCLUDED", json.dumps(EXCLUDED_COURSEWORK, ensure_ascii=True), flush=True)
+    print("SYNTHETIC_JOURNEY_SUMMARY", report["journey_passed"], "/", report["journey_total_expected"], flush=True)
+    # Fixed expected coverage prevents silently dropping any active destination.
+    if (report["total"] != 96 or report["passed"] != 96
+            or report["product_accessibility_total"] != 56
+            or report["product_accessibility_passed"] != 56
+            or report["journey_passed"] != report["journey_total_expected"]):
         raise SystemExit(1)
 
 
