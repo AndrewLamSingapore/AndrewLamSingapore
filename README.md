@@ -22,7 +22,7 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源码适配，严格离线模式优先；当前模型在线可用性、实际费用、数据处理、商业许可及中国大陆部署尚待独立验证。暂不提供公开商业模型 API、计费服务或生产级服务承诺。
 
-[中文技术生态与合作方向](docs/ecosystem/CHINESE-AI-POSITIONING.md) · [Authority Engine 中文页面更新](https://github.com/AndrewLamSingapore/authority-engine/pull/203)（尚待发布验收）
+[中文技术生态与合作方向](docs/ecosystem/CHINESE-AI-POSITIONING.md) · [Authority Engine 中文页面（已发布）](https://authority-engine-app.vercel.app/zh-CN.html) · [生产浏览器验证](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532)
 
 ## Credentials & direction
 
@@ -45,6 +45,8 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 [**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
 
 ## Public proof — inspect and verify
+
+**5 December 2026 — controlled production publication:** [Authority Engine Chinese edition](https://authority-engine-app.vercel.app/zh-CN.html) is live at source revision [`725ce66`](https://github.com/AndrewLamSingapore/authority-engine/commit/725ce66c09be51f490ae24ff9a615c2cf468d361), with [76/76 public browser observations and 4/4 selected cinematic playback checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532). [VELYQUA application](https://velyqua.vercel.app/) is live at revision [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb); [health endpoint](https://velyqua.vercel.app/api/health) confirms its revision and configured independent cloud backend, not end-to-end owner data acceptance or physical sensing. The other five Vercel production updates remain deferred by hosting quota. The [VELYQUA Website GitHub Pages edition](https://andrewlamsingapore.github.io/velyqua-website/) has a [successful main-branch deployment workflow](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561), distinct from Vercel production and independent public-page acceptance. Mainland access and live Chinese AI qualification remain open.
 
 **[108/108 public rendering observations · 16/16 selected synthetic interactions](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** — 27 destinations, Chromium and WebKit, two emulated viewports, 5 December 2026, 07:48–07:52 SGT. Automated product accessibility: **60/64** (four Flask homepage contrast failures); the overall workflow failed its accessibility gate. Full visual and manual accessibility acceptance remain open. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
 
