@@ -16,6 +16,8 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 ## 中文概览 · Chinese AI positioning
 
+**Chinese source distribution / 中国源码分发：** [Gitee profile](https://gitee.com/AndrewLamSingapore) · [ORQEVIA on Gitee](https://gitee.com/AndrewLamSingapore/orqevia). Gitee's import dashboard showed six completed imports on 5 December 2026; full ten-repository coverage, anonymous accessibility and exact revision/tag parity remain to be verified. GitHub remains the authoritative source; these are distribution links, not a hosting or runtime migration.
+
 **经验 · 智能 · 实证 | 自主智能 · 工业人工智能 · 企业应用研发**
 
 以新加坡为专业发展基地，结合二十余年供应链与物流运营经验、数据分析及应用人工智能，探索可解释、可验证的独立技术系统。欢迎探讨中文场景的运营分析、企业人工智能集成、模型评测及私有化部署研发合作。
