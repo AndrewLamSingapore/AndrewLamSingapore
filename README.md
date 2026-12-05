@@ -16,7 +16,7 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 ## 中文概览 · Chinese AI positioning
 
-**Chinese source distribution / 中国源码分发：** [Gitee profile](https://gitee.com/AndrewLamSingapore) · [ORQEVIA on Gitee](https://gitee.com/AndrewLamSingapore/orqevia). Gitee's import dashboard showed six completed imports on 5 December 2026; full ten-repository coverage, anonymous accessibility and exact revision/tag parity remain to be verified. GitHub remains the authoritative source; these are distribution links, not a hosting or runtime migration.
+**Chinese source distribution / 中国源码分发：** [Gitee](https://gitee.com/AndrewLamSingapore) · [AtomGit](https://atomgit.com/AndrewLamSingapore) · [ORQEVIA on Gitee](https://gitee.com/AndrewLamSingapore/orqevia). [Anonymous audit, 5 December 2026](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47490565399): all 20 mirrors accessible; 20/20 tag parity and 14/20 main revision parity. ORQEVIA, Authority Engine and this profile require mirror refresh on both forges. This is dated evidence, not a continuous guarantee or proof of mainland hosting. GitHub remains authoritative.
 
 **经验 · 智能 · 实证 | 自主智能 · 工业人工智能 · 企业应用研发**
 
@@ -46,11 +46,35 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 [**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
 
+<a name="selected-work"></a>
+<a name="my-work-and-study-journey"></a>
+<a name="supporting-innovation-portfolio"></a>
+
+## Selected projects
+
+
+| Project | Purpose | Source |
+| --- | --- | --- |
+| [VELYQUA app](https://velyqua.vercel.app/) | Aquarium records and care; sensing research | [Source](https://github.com/AndrewLamSingapore/velyqua) |
+| [VELYQUA website](https://velyqua-website.vercel.app/) | Product introduction and pilot research | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
+| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Governed AI; illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
+| [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
+| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
+| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; website release pending | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
+| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
+| GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
+
+[Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
+
 ## Public proof — inspect and verify
 
-**5 December 2026 — controlled production publication:** [Authority Engine Chinese edition](https://authority-engine-app.vercel.app/zh-CN.html) is live at source revision [`725ce66`](https://github.com/AndrewLamSingapore/authority-engine/commit/725ce66c09be51f490ae24ff9a615c2cf468d361), with [76/76 public browser observations and 4/4 selected cinematic playback checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532). [VELYQUA application](https://velyqua.vercel.app/) is live at revision [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb); [health endpoint](https://velyqua.vercel.app/api/health) confirms its revision and configured independent cloud backend, not end-to-end owner data acceptance or physical sensing. The other five Vercel production updates remain deferred by hosting quota. The [VELYQUA Website GitHub Pages edition](https://andrewlamsingapore.github.io/velyqua-website/) has a [successful main-branch deployment workflow](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561), distinct from Vercel production and independent public-page acceptance. Mainland access and live Chinese AI qualification remain open.
+**5 December 2026 — controlled production publication:** [Authority Engine Chinese edition](https://authority-engine-app.vercel.app/zh-CN.html) is live at source revision [`725ce66`](https://github.com/AndrewLamSingapore/authority-engine/commit/725ce66c09be51f490ae24ff9a615c2cf468d361), with [76/76 public browser observations and 4/4 selected cinematic playback checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532). [VELYQUA application](https://velyqua.vercel.app/) is live at revision [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb); [health endpoint](https://velyqua.vercel.app/api/health) confirms its revision and configured independent cloud backend, not end-to-end owner data acceptance or physical sensing. Authority Engine has since merged additional security and UI improvements at [`9fbbbad`](https://github.com/AndrewLamSingapore/authority-engine/commit/9fbbbad871067545563acbfcda74ed7da4076fa6); its production revision remains behind, as confirmed by [live acceptance](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47496429942). Six Vercel production updates remain outstanding; the recorded hosting quota is a release blocker. The [VELYQUA Website GitHub Pages edition](https://andrewlamsingapore.github.io/velyqua-website/) has a [successful main-branch deployment workflow](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561), distinct from Vercel production and independent public-page acceptance. Mainland access and live Chinese AI qualification remain open.
 
 **[108/108 public rendering observations · 16/16 selected synthetic interactions](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** — 27 destinations, Chromium and WebKit, two emulated viewports, 5 December 2026, 07:48–07:52 SGT. Automated product accessibility: **60/64** (four Flask homepage contrast failures); the overall workflow failed its accessibility gate. Full visual and manual accessibility acceptance remain open. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
+
+[Latest public diagnostic](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47496635504): 108/108 renders, 60/64 accessibility observations; Flask serves a stylesheet different from its reviewed source. [UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [Independent installation and recovery](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/ECOSYSTEM-INDEPENDENT-INSTALL.md) · [Historical qualification checkpoint](docs/ecosystem/CONSOLIDATION-QUALIFICATION-20261205.md).
 
 [Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Current deployment revision](https://authority-engine-app.vercel.app/api/health) · [Dated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md)
 
@@ -98,22 +122,6 @@ Recorded figures, not verified savings or profit. Synthetic demonstrations and c
 The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
 
 </details>
-
-## Supporting innovation portfolio
-
-
-| Project | Purpose | Source |
-| --- | --- | --- |
-| [VELYQUA](https://velyqua-website.vercel.app/) | Aquarium records and care; sensing research | [App](https://github.com/AndrewLamSingapore/velyqua) · [Site](https://github.com/AndrewLamSingapore/velyqua-website) |
-| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Governed AI; illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
-| [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
-| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
-| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; website release pending | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
-| [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
-| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
-| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
-
-[All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
 
 <details>
 <summary>Earlier browser observations and reproduction details</summary>
