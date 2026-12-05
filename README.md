@@ -14,17 +14,15 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
 
-## 中文概览 · Chinese AI positioning
+## How I can help
 
-**Chinese source distribution / 中国源码分发：** [Gitee](https://gitee.com/AndrewLamSingapore) · [AtomGit](https://atomgit.com/AndrewLamSingapore) · [ORQEVIA on Gitee](https://gitee.com/AndrewLamSingapore/orqevia). [Anonymous audit, 5 December 2026](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47490565399): all 20 mirrors accessible; 20/20 tag parity and 14/20 main revision parity. ORQEVIA, Authority Engine and this profile require mirror refresh on both forges. This is dated evidence, not a continuous guarantee or proof of mainland hosting. GitHub remains authoritative.
+| Your need | A practical starting point | Explore or enquire |
+| --- | --- | --- |
+| Better visibility of logistics performance, workload or resourcing | Review operating records, define useful KPIs and scope a dashboard or reproducible analysis | [Maxwell case study](https://authority-engine-app.vercel.app/maxwell-excel) · [Discuss an operations problem](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) |
+| AI-assisted workflows with explicit controls | Scope a bounded prototype, evaluation criteria, offline precedence and cost limits | [ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Discuss AI collaboration](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) |
+| Better aquatic care records and decision support | Explore user needs and a measurable VELYQUA pilot using manual observations and water-test records | [VELYQUA](https://velyqua.vercel.app/) · [Discuss a pilot](https://authority-engine-app.vercel.app/contact?source=velyqua&intent=collaboration) |
 
-**经验 · 智能 · 实证 | 自主智能 · 工业人工智能 · 企业应用研发**
-
-以新加坡为专业发展基地，结合二十余年供应链与物流运营经验、数据分析及应用人工智能，探索可解释、可验证的独立技术系统。欢迎探讨中文场景的运营分析、企业人工智能集成、模型评测及私有化部署研发合作。
-
-ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源码适配，严格离线模式优先；当前模型在线可用性、实际费用、数据处理、商业许可及中国大陆部署尚待独立验证。暂不提供公开商业模型 API、计费服务或生产级服务承诺。
-
-[中文技术生态与合作方向](docs/ecosystem/CHINESE-AI-POSITIONING.md) · [Authority Engine 中文页面（已发布）](https://authority-engine-app.vercel.app/zh-CN.html) · [生产浏览器验证](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532)
+Open to employment, research and scoped collaboration in Singapore and Chinese-language contexts. Start with a problem, available data and a measurable acceptance criterion. These are enquiry and prototype-scoping opportunities, not guaranteed commercial outcomes or production-service commitments.
 
 ## Credentials & direction
 
@@ -40,11 +38,23 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 | Flagship | Why it matters | Inspect |
 | --- | --- | --- |
-| **ORQEVIA · Intelligence** | Governed AI, traceable decisions and independently checkable synthetic receipts. Private execution is not publicly accessible. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **ORQEVIA · Intelligence** | Governed AI, traceable decisions and independently checkable synthetic receipts. One bounded synthetic DeepSeek evaluation passed; production activation remains disabled. Private execution is not publicly accessible. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
 | **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product experience](https://velyqua-website.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
 [**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
+
+## 中文概览 · Chinese AI positioning
+
+**Chinese source distribution / 中国源码分发：** [Gitee](https://gitee.com/AndrewLamSingapore) · [AtomGit](https://atomgit.com/AndrewLamSingapore) · [ORQEVIA on Gitee](https://gitee.com/AndrewLamSingapore/orqevia). [Anonymous audit, 5 December 2026](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47490565399): all 20 mirrors accessible; 20/20 tag parity and 16/20 main revision parity at the audited revisions. Later GitHub commits require fresh synchronization; current full parity is not established. This is dated evidence, not a continuous guarantee or proof of mainland hosting. GitHub remains authoritative.
+
+**经验 · 智能 · 实证 | 自主智能 · 工业人工智能 · 企业应用研发**
+
+以新加坡为专业发展基地，结合二十余年供应链与物流运营经验、数据分析及应用人工智能，探索可解释、可验证的独立技术系统。欢迎探讨中文场景的运营分析、企业人工智能集成、模型评测及私有化部署研发合作。
+
+ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源码适配，严格离线模式优先。2026 年 12 月 5 日，DeepSeek 完成一次受控合成任务的端到端验证：离线与预算不足时均拒绝调用，成功调用零重试、无回退；计算费用为 0.0000072 美元，账单尚未对账。其他模型、生产启用、数据处理、商业许可及中国大陆部署仍待验证。暂不提供公开商业模型 API、计费服务或生产级服务承诺。[查阅已发布验证证据](https://github.com/AndrewLamSingapore/orqevia/blob/321349224e6c1bdb2e548241d98a6ea0cd3cafa9/docs/evidence/deepseek-governed-evaluation-20261205.md)。
+
+[中文技术生态与合作方向](docs/ecosystem/CHINESE-AI-POSITIONING.md) · [Authority Engine 中文页面（已发布）](https://authority-engine-app.vercel.app/zh-CN.html) · [生产浏览器验证](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532)
 
 <a name="selected-work"></a>
 <a name="my-work-and-study-journey"></a>
@@ -70,7 +80,12 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 ## Public proof — inspect and verify
 
-**5 December 2026 — controlled production publication:** [Authority Engine Chinese edition](https://authority-engine-app.vercel.app/zh-CN.html) is live at source revision [`725ce66`](https://github.com/AndrewLamSingapore/authority-engine/commit/725ce66c09be51f490ae24ff9a615c2cf468d361), with [76/76 public browser observations and 4/4 selected cinematic playback checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532). [VELYQUA application](https://velyqua.vercel.app/) is live at revision [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb); [health endpoint](https://velyqua.vercel.app/api/health) confirms its revision and configured independent cloud backend, not end-to-end owner data acceptance or physical sensing. Authority Engine has since merged additional security and UI improvements at [`9fbbbad`](https://github.com/AndrewLamSingapore/authority-engine/commit/9fbbbad871067545563acbfcda74ed7da4076fa6); its production revision remains behind, as confirmed by [live acceptance](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47496429942). Six Vercel production updates remain outstanding; the recorded hosting quota is a release blocker. The [VELYQUA Website GitHub Pages edition](https://andrewlamsingapore.github.io/velyqua-website/) has a [successful main-branch deployment workflow](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561), distinct from Vercel production and independent public-page acceptance. Mainland access and live Chinese AI qualification remain open.
+[Current production health](https://authority-engine-app.vercel.app/api/health) · [Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [DeepSeek governed evaluation](https://github.com/AndrewLamSingapore/orqevia/blob/321349224e6c1bdb2e548241d98a6ea0cd3cafa9/docs/evidence/deepseek-governed-evaluation-20261205.md)
+
+<details>
+<summary>Release status, dated verification and technical limitations</summary>
+
+**5 December 2026 — controlled production publication:** Authority Engine is live at [`9fbbbad`](https://github.com/AndrewLamSingapore/authority-engine/commit/9fbbbad871067545563acbfcda74ed7da4076fa6), with [76/76 public browser observations and 4/4 selected cinematic playback checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47496429942). [VELYQUA application](https://velyqua.vercel.app/) is live at [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb); its [health endpoint](https://velyqua.vercel.app/api/health) confirms its revision and configured independent cloud backend, not physical sensing or owner-data acceptance. [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) is live at [`9191ca9`](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/commit/9191ca9522199be04b88bed533c4ff163b9bc314). Four Vercel updates remained quota-restricted at this checkpoint: VELYQUA Website, THE PORTAL, Living Worlds and Sky Tablet; the existing releases remain available. [VELYQUA Website GitHub Pages edition](https://andrewlamsingapore.github.io/velyqua-website/) has a [successful main-branch deployment workflow](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561), distinct from Vercel production. [ORQEVIA governed DeepSeek evaluation](https://github.com/AndrewLamSingapore/orqevia/pull/534) passed one bounded synthetic call and two fail-closed checks, at computed cost US$0.0000072; billing reconciliation, production activation, other providers and mainland deployment are not established.
 
 **[108/108 public rendering observations · 16/16 selected synthetic interactions](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** — 27 destinations, Chromium and WebKit, two emulated viewports, 5 December 2026, 07:48–07:52 SGT. Automated product accessibility: **60/64** (four Flask homepage contrast failures); the overall workflow failed its accessibility gate. Full visual and manual accessibility acceptance remain open. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
 
@@ -99,6 +114,8 @@ Production signing and live trust-root provisioning are parked. Source, tests, d
 
 **70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Earlier observed production audit: 76/76](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47303270213). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (historical revision `a893649`, 76/76 dated production browser checks). No production execution authority is claimed.
 
+
+</details>
 
 </details>
 
