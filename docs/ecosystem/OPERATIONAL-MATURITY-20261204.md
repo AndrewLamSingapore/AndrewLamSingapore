@@ -48,3 +48,18 @@ Prior inventory and 23 dated successful workflow observations: [baseline](PUBLIC
 P3: professional claims must reference reproducible evidence and distinguish education, prototypes, production observations and measured outcomes. LinkedIn editing, executive slides and cinematic publication are not performed by this audit.
 
 All thresholds should be set from measured baselines before claiming improvement. No real-world outcome measured in this pass.
+
+
+## Outcome execution addendum — 4 December 2026
+
+Reuse the existing [VELYQUA 28-day manual pilot](https://github.com/AndrewLamSingapore/authority-engine/blob/fce8cba979aab423199ac53aba2bddf78de35405/public/velyqua-pilot-protocol.html) and [Maxwell operating evidence method](https://github.com/AndrewLamSingapore/authority-engine/blob/fce8cba979aab423199ac53aba2bddf78de35405/public/operations-evidence-method.html). Do not create a competing dashboard or collect private records in Git.
+
+First practical commercial-relevance experiment: Maxwell M2, the existing toolkit roadmap item. The 391-job public aggregate is not a paired estimate/outcome dataset. No actual crew-hours, commercial rates or estimator accuracy can be inferred from its recorded revenue.
+
+- Preregister a small exploratory sample of 20–30 eligible, consecutive permissioned jobs, excluding only predefined cases with documented reasons. Use a local pseudonymous job ID and the same definition of active labour and elapsed time for every row. Capture operation, container size, cartons, SKUs, crew size, handling flag, access/waiting constraints, policy revision and actual labour-hours; do not record customer identifiers in the evaluation export.
+- Collect the operator's usual estimate and elapsed preparation time before the actual outcome is known. Record the toolkit estimate and preparation time independently using a reviewed private policy; keep teaching rates and any private assumptions separate. Freeze the policy before the evaluation sample; if fitting assumptions, use an earlier disjoint calibration sample.
+- Compare paired absolute worker-hour error against actual worker-hours for each method, mean absolute error, median absolute error, signed bias, completion time and missing/excluded counts. Report the paired difference in errors and times, including unfavorable results. Do not treat the 20–30-job exploratory sample as proof of general commercial accuracy. Set the minimum practical benefit with the operator before collecting outcomes.
+- Stop if required observations or permission are unavailable; retain UNKNOWN rather than extrapolating from revenue. Human review remains mandatory; no automated quotation issuance or change to live rates.
+- VELYQUA remains a distinct manual-record pilot: consent, seven-day baseline, 21-day structured use, unchanged husbandry and measurement methods, separate publication consent. Do not initiate sensing or automated care without its own validation.
+
+All real-world outcome measurements remain unstarted until actual authorized records or consenting participants exist. Current source/CI qualification and the [held-release checklist](HELD-RELEASE-CHECKLIST-20261204.md) do not replace these experiments. Production signing and Vercel remain held.
