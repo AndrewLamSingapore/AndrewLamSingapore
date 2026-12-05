@@ -14,6 +14,16 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
 
+## 中文概览 · Chinese AI positioning
+
+**经验 · 智能 · 实证 | 自主智能 · 工业人工智能 · 企业应用研发**
+
+以新加坡为专业发展基地，结合二十余年供应链与物流运营经验、数据分析及应用人工智能，探索可解释、可验证的独立技术系统。欢迎探讨中文场景的运营分析、企业人工智能集成、模型评测及私有化部署研发合作。
+
+ORQEVIA 已有 Qwen 架构与 DeepSeek 接口实现的源码证据；当前模型服务可用性、商业许可及中国大陆部署尚待独立验证。暂不提供公开商业模型 API、计费服务或生产级服务承诺。
+
+[中文技术生态与合作方向](docs/ecosystem/CHINESE-AI-POSITIONING.md) · [Authority Engine 中文页面候选](https://github.com/AndrewLamSingapore/authority-engine/pull/198)（尚待发布验收）
+
 ## Credentials & direction
 
 - Applied AI and Data Analytics, RISE by BCG U (October 2026); Capstone Top 2, Python Expert, Machine Learning Expert.
