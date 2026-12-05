@@ -23,8 +23,8 @@
 
 ## Model qualification
 
-- Existing source: [Qwen architecture](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/TOTAL-INTEGRATION-ARCHITECTURE.md) and [DeepSeek provider](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/openai_deepseek_providers.py). Source presence does not imply active runtime capability.
-- Proposed: Kimi, GLM, commercial gateway and China regional infrastructure. No paid provider activation, resale, billing or customer data transfer without explicit qualification and approval.
+- Implemented source: [DeepSeek](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/openai_deepseek_providers.py), [Qwen](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/qwen_china_provider.py), [Kimi](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/kimi_china_provider.py) and [GLM](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/glm_china_provider.py), with [governed admission and offline precedence](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/INDEPENDENT-AI-PROFILE.md). Source presence is not active runtime capability.
+- Proposed: commercial gateway and China regional infrastructure. Each provider still requires actual account, model, data-handling, price, reliability and regional qualification. No paid activation, resale, billing or customer data transfer without approval.
 - Preserve local-first deterministic paths, least privilege, tenant isolation, data minimization, cost limits and separate provenance for generated content.
-- [Authority Engine Chinese entry candidate](https://github.com/AndrewLamSingapore/authority-engine/pull/198) must pass CI, anonymous production acceptance and accessibility review. Individual product translation is separate; current English products are not represented as fully localized.
+- [Authority Engine Chinese entry update](https://github.com/AndrewLamSingapore/authority-engine/pull/203) must pass CI, anonymous production acceptance and accessibility review. Individual product translation is separate; current English products are not represented as fully localized.
 - Verify mainland accessibility, applicable regulations and contractual rights independently. No commercial or Level 5 claim prior to evidence.
