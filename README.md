@@ -4,6 +4,8 @@
 
 # Andrew Lam
 
+> 简体中文：[README.zh-CN.md](README.zh-CN.md)
+
 **Operations intelligence · Analytics · Applied AI**
 
 **Experience. Intelligence. Evidence.**
