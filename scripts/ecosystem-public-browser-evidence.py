@@ -175,6 +175,37 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         result["control_count"] = len(controls)
         result["visible_control_count"] = sum(c["visible"] for c in controls)
         result["missing_fragment_candidates"] = sum(c["visible"] and c["same_page_fragment_present"] is False for c in controls)
+        # Computed typography: text-bearing elements only, with effective CSS pixels.
+        # Record initial DOM state, not a manual readability or zoom certification.
+        typography = await page.evaluate("""() => {
+          const round = n => Math.round(n * 100) / 100;
+          const visible = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+          const entries = [...document.querySelectorAll('body *')].filter(e => {
+            if (!visible(e) || e.closest('svg,script,style,noscript,[aria-hidden=true]')) return false;
+            return [...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim()) ||
+              e.matches('input:not([type=hidden]),textarea,select,button');
+          }).map(e => {
+            const c = getComputedStyle(e), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
+            const functional = !!e.closest('a[href],button,input,select,textarea,summary,[role=button],[role=tab],[role=link],label');
+            const rect = e.getBoundingClientRect();
+            return {tag:e.tagName.toLowerCase(), id:e.id || null, class_name:typeof e.className === 'string' ? e.className.slice(0,160) : '',
+              role:e.getAttribute('role'), font_px:round(size), line_height:c.lineHeight,
+              line_height_ratio:Number.isFinite(line) && size ? round(line/size) : null,
+              font_family:c.fontFamily, font_weight:c.fontWeight, letter_spacing:c.letterSpacing,
+              functional, width:round(rect.width), height:round(rect.height),
+              below_12:size<12, below_14:size<14, functional_below_14:functional && size<14};
+          });
+          return {root_font_px:parseFloat(getComputedStyle(document.documentElement).fontSize),
+            device_pixel_ratio:devicePixelRatio, document_language:document.documentElement.lang,
+            entries};
+        }""")
+        typography_name = f"{name}-{engine}-{width}-typography.json"
+        (OUT / typography_name).write_text(json.dumps(typography, indent=2), encoding="utf-8")
+        entries = typography["entries"]
+        result["typography_inventory"] = typography_name
+        result["typography_text_elements"] = len(entries)
+        result["typography_below_12"] = sum(e["below_12"] for e in entries)
+        result["typography_functional_below_14"] = sum(e["functional_below_14"] for e in entries)
         timing = await page.evaluate("""() => {
           const n = performance.getEntriesByType('navigation')[0];
           return n ? {dom_content_loaded_ms: Math.round(n.domContentLoadedEventEnd),
@@ -258,6 +289,10 @@ async def main():
         "excluded_coursework": EXCLUDED_COURSEWORK,
         "control_inventory_scope": "Initial rendered DOM; records controls, target dimensions and missing fragment candidates. Not click acceptance. Dynamic states and external targets require separate verification.",
         "control_inventory_observations": sum(r.get("control_count", 0) for r in results),
+        "typography_scope": "Computed CSS font sizes and line-height on initial visible text elements; thresholds are review candidates, not WCAG pass/fail. No text values recorded. Dynamic states and zoom require separate tests.",
+        "typography_text_observations": sum(r.get("typography_text_elements", 0) for r in results),
+        "typography_below_12_observations": sum(r.get("typography_below_12", 0) for r in results),
+        "typography_functional_below_14_observations": sum(r.get("typography_functional_below_14", 0) for r in results),
         "github_accessibility_scope": "Informational; GitHub-hosted UI and CSP are outside product ownership",
         "journey_passed": sum(r.get("journey_passed", False) for r in results),
         "journey_total_expected": 16,
