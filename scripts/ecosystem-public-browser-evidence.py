@@ -192,11 +192,25 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
               role:e.getAttribute('role'), font_px:round(size), line_height:c.lineHeight,
               line_height_ratio:Number.isFinite(line) && size ? round(line/size) : null,
               font_family:c.fontFamily, font_weight:c.fontWeight, letter_spacing:c.letterSpacing,
+              color:c.color, background_color:c.backgroundColor, border_color:c.borderColor,
+              outline_color:c.outlineColor, outline_style:c.outlineStyle,
+              opacity:c.opacity, background_image_present:c.backgroundImage !== 'none',
+              ancestor_backgrounds:(() => {
+                const values = [];
+                for (let p=e.parentElement; p; p=p.parentElement) {
+                  const a=getComputedStyle(p);
+                  if (a.backgroundColor !== 'rgba(0, 0, 0, 0)' || a.backgroundImage !== 'none' || a.opacity !== '1') {
+                    values.push({color:a.backgroundColor,image_present:a.backgroundImage !== 'none',opacity:a.opacity});
+                  }
+                }
+                return values;
+              })(),
               functional, width:round(rect.width), height:round(rect.height),
               below_12:size<12, below_14:size<14, functional_below_14:functional && size<14};
           });
           return {root_font_px:parseFloat(getComputedStyle(document.documentElement).fontSize),
             device_pixel_ratio:devicePixelRatio, document_language:document.documentElement.lang,
+            color_scheme:getComputedStyle(document.documentElement).colorScheme,
             entries};
         }""")
         typography_name = f"{name}-{engine}-{width}-typography.json"
@@ -206,6 +220,8 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         result["typography_text_elements"] = len(entries)
         result["typography_below_12"] = sum(e["below_12"] for e in entries)
         result["typography_functional_below_14"] = sum(e["functional_below_14"] for e in entries)
+        result["computed_foreground_colors"] = sorted({e["color"] for e in entries})
+        result["computed_background_colors"] = sorted({e["background_color"] for e in entries})
         timing = await page.evaluate("""() => {
           const n = performance.getEntriesByType('navigation')[0];
           return n ? {dom_content_loaded_ms: Math.round(n.domContentLoadedEventEnd),
