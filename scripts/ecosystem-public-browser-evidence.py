@@ -101,6 +101,90 @@ async def local_journey(page, name):
     return None
 
 
+CONTROL_SELECTOR = "a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]"
+PUBLIC_DESTINATIONS = {v.rstrip("/") for v in DESTINATIONS.values()}
+LINK_CHECKS = {}
+
+
+async def inspect_interactions(page, context, controls, name):
+    """Exercise safe native interactions; do not activate unknown handlers or forms.
+
+    Trial clicks test actionability only, not behavior. Native fragment navigation
+    and details disclosure are exercised and restored. Known public HTTPS
+    destinations receive a read-only HTTP probe without following redirects.
+    No claims are made about untested dynamic or third-party controls.
+    """
+    if name.startswith("github-"):
+        return {"scope": "GitHub-owned UI; inventory only", "counts": {"github_hosted": len(controls)}}
+    counts = {}
+    def count(key):
+        counts[key] = counts.get(key, 0) + 1
+
+    for c in controls:
+        if not c["visible"] or c["disabled"]:
+            c["interaction_status"] = "hidden_or_disabled"
+            count(c["interaction_status"])
+            continue
+        loc = page.locator(CONTROL_SELECTOR).nth(c["index"])
+        try:
+            # A preceding disclosure may change DOM indices; reject mismatches
+            # rather than inadvertently interacting with a different control.
+            actual = await loc.evaluate("""e => ({
+                tag:e.tagName.toLowerCase(), href:e.getAttribute('href'),
+                label:(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||e.getAttribute('placeholder')||'').trim().slice(0,160)
+            })""", timeout=1000)
+            if any(actual[k] != c[k] for k in ("tag", "href", "label")):
+                c["interaction_status"] = "state_changed_reinventory_required"
+                count(c["interaction_status"])
+                continue
+            await loc.click(trial=True, timeout=1200)
+            c["actionability"] = "passed"
+        except Exception as exc:
+            c["interaction_status"] = "actionability_failed"
+            c["diagnostic"] = str(exc)[:200]
+            count(c["interaction_status"])
+            continue
+        c["interaction_status"] = "actionable_behavior_unverified"
+        try:
+            kind = await loc.evaluate("""e => ({
+                nativeSummary:e.tagName==='SUMMARY' && e.parentElement?.tagName==='DETAILS' && !e.hasAttribute('onclick'),
+                nativeFragment:e.tagName==='A' && (e.getAttribute('href')||'').startsWith('#') && !e.hasAttribute('target') && !e.hasAttribute('download') && !e.hasAttribute('onclick'),
+                resolvedHref:e.tagName==='A'?e.href:null
+            })""")
+            if kind["nativeSummary"]:
+                before = await loc.evaluate("e => e.parentElement.open")
+                await loc.click(timeout=1500)
+                after = await loc.evaluate("e => e.parentElement.open")
+                if after == before:
+                    raise AssertionError("details did not toggle")
+                await loc.click(timeout=1500)
+                if await loc.evaluate("e => e.parentElement.open") != before:
+                    raise AssertionError("details did not restore")
+                c["interaction_status"] = "native_disclosure_passed"
+            elif kind["nativeFragment"] and c["same_page_fragment_present"] is True:
+                original = page.url
+                await loc.click(timeout=1500)
+                expected = urlsplit(kind["resolvedHref"]).fragment
+                if urlsplit(page.url).fragment != expected:
+                    raise AssertionError("fragment navigation did not reach expected hash")
+                c["interaction_status"] = "native_fragment_passed"
+                await page.evaluate("url => history.replaceState(history.state, '', url)", original)
+            elif kind["resolvedHref"] and kind["resolvedHref"].rstrip("/") in PUBLIC_DESTINATIONS:
+                target = kind["resolvedHref"]
+                if target not in LINK_CHECKS:
+                    response = await context.request.get(target, max_redirects=0, timeout=10000)
+                    LINK_CHECKS[target] = response.status
+                    await response.dispose()
+                c["destination_http_status"] = LINK_CHECKS[target]
+                c["interaction_status"] = "destination_reachable_click_unverified" if 200 <= LINK_CHECKS[target] < 300 else "destination_response_requires_review"
+        except Exception as exc:
+            c["interaction_status"] = "safe_interaction_requires_review"
+            c["diagnostic"] = str(exc)[:200]
+        count(c["interaction_status"])
+    await page.evaluate("() => window.scrollTo(0,0)")
+    return {"scope": "Initial product DOM; trial actionability, native disclosure/fragment clicks and allowlisted destination HTTP probes; not exhaustive behavior certification", "counts": counts}
+
+
 async def capture(browser, engine, version, name, url, width, height, axe_source, scheme):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
@@ -284,6 +368,16 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         result["javascript_errors"] = list(errors)
         result["blocked_requests"] = len(blocked)
         result["blocked_hosts"] = sorted({item["host"] for item in blocked})
+        # Reopen the initial page after any synthetic journey, using the same
+        # anonymous, network-restricted browser context. Preserve render evidence.
+        try:
+            if journey is not None:
+                await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                await page.wait_for_timeout(1000)
+            result["interaction_evidence"] = await inspect_interactions(page, context, controls, name)
+            (OUT / inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
+        except Exception as exc:
+            result["interaction_evidence"] = {"scope": "interaction stage incomplete", "error": str(exc)[:300], "counts": {}}
     except Exception as exc:
         result["passed"] = False
         result["error"] = str(exc)[:400]
@@ -312,7 +406,7 @@ async def main():
         "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports; product pages in light and dark OS preference, GitHub in light preference. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
         "excluded_coursework": EXCLUDED_COURSEWORK,
-        "control_inventory_scope": "Initial rendered DOM; records controls, target dimensions and missing fragment candidates. Not click acceptance. Dynamic states and external targets require separate verification.",
+        "control_inventory_scope": "Initial rendered DOM; records controls, dimensions, fragment candidates and individually classified safe interaction results. Dynamic states, unknown handlers and third-party links require separate verification.",
         "control_inventory_observations": sum(r.get("control_count", 0) for r in results),
         "typography_scope": "Computed CSS font sizes and line-height on initial visible direct text and text inputs; wrapper-only buttons are recorded separately, not counted as visible labels. Thresholds are review candidates, not WCAG pass/fail. No text values recorded. Dynamic states and zoom require separate tests.",
         "typography_text_observations": sum(r.get("typography_text_elements", 0) for r in results),
@@ -324,6 +418,13 @@ async def main():
         "product_accessibility_passed": sum(r.get("accessibility_passed", False) for r in results if not r["project"].startswith("github-")),
         "product_accessibility_total": sum(not r["project"].startswith("github-") for r in results),
     }
+    interaction_counts = {}
+    for result in results:
+        for key, value in result.get("interaction_evidence", {}).get("counts", {}).items():
+            interaction_counts[key] = interaction_counts.get(key, 0) + value
+    report["interaction_counts"] = interaction_counts
+    report["interaction_scope"] = "Diagnostic stage; distinguish actual native interactions from trial-only actionability, link HTTP status and outstanding behavior. Existing render/accessibility/journey gates unchanged."
+    print("PUBLIC_INTERACTION_SUMMARY", json.dumps(interaction_counts, sort_keys=True), flush=True)
     (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("ECOSYSTEM_SUMMARY", report["passed"], "/", report["total"], flush=True)
     print("PRODUCT_ACCESSIBILITY_SUMMARY", report["product_accessibility_passed"], "/", report["product_accessibility_total"], flush=True)
