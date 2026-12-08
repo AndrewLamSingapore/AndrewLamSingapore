@@ -10,7 +10,7 @@
 
 把运营经验转化为智能、可验证的系统。我拥有 20 余年物流与供应链经验，接受过应用 AI 与数据分析培训，并正在发展云与 DevOps 能力。常驻新加坡，往返于新加坡与中国之间。我使用 Python、SQL、Power BI 与 Excel，把运营记录转化为更清晰的决策。
 
-[**专业简报**](https://authority-engine-app.vercel.app/professional-brief.html) · [**讨论职位**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**合作**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [作品集](https://authority-engine-app.vercel.app/) · [领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
+[**专业简报**](https://authority-engine-app.vercel.app/professional-brief.html) · [**讨论职位**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**合作**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [作品集](https://authority-engine-app.vercel.app/) · [全部项目](#精选项目) · [领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
 **391 条匿名集装箱作业 · 7 个报告期 · S$75,720 记录收入。** 这是数据集覆盖，并非经验证的利润或节省。[查看运营证据](https://authority-engine-app.vercel.app/evidence?grade=real)。
 
@@ -39,7 +39,7 @@
 | 旗舰 | 为何重要 | 检视 |
 | --- | --- | --- |
 | **ORQEVIA · 智能** | 受控 AI、可追溯决策与可独立核验的合成回执。一次有界合成 DeepSeek 评估通过；生产启用仍保持关闭。私有执行不公开访问。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
-| **VELYQUA · 创新** | 水族记录与可解释照护决策。物理传感与商业验证仍是研究目标。 | [产品体验](https://velyqua-website.vercel.app/) · [源码](https://github.com/AndrewLamSingapore/velyqua) |
+| **VELYQUA · 创新** | 水族记录与可解释照护决策。物理传感与商业验证仍是研究目标。 | [产品介绍](https://velyqua-website.vercel.app/) · [打开应用](https://velyqua.vercel.app/) · [源码](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · 运营** | 真实集装箱运营记录与独立可复现的 Python 学习工具包。不声称节省、利润或生产估算器。 | [运营案例](https://authority-engine-app.vercel.app/maxwell-excel) · [工具包](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
 [**Authority Engine —— 我的公开专业与证据中心**](https://authority-engine-app.vercel.app/) · [专业简报](https://authority-engine-app.vercel.app/professional-brief.html) · [电影级故事](https://authority-engine-app.vercel.app/cinematic)。

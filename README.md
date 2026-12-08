@@ -12,7 +12,7 @@
 
 Turning operational experience into intelligent, verifiable systems. I bring 20+ years in logistics and supply chain, applied AI and data analytics training, and developing cloud and DevOps capability. Singapore-based, living between Singapore and China. I use Python, SQL, Power BI and Excel to turn operating records into clearer decisions.
 
-[**Professional brief**](https://authority-engine-app.vercel.app/professional-brief.html) · [**Discuss a role**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**Collaborate**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [Portfolio](https://authority-engine-app.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
+[**Professional brief**](https://authority-engine-app.vercel.app/professional-brief.html) · [**Discuss a role**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**Collaborate**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [Portfolio](https://authority-engine-app.vercel.app/) · [All projects](#selected-projects) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
 
@@ -23,7 +23,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 | Flagship | Why it matters | Inspect |
 | --- | --- | --- |
 | **ORQEVIA · Intelligence** | Governed AI, traceable decisions and independently checkable synthetic receipts. One bounded synthetic DeepSeek evaluation passed; production activation remains disabled. Private execution is not publicly accessible. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
-| **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product experience](https://velyqua-website.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
+| **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product introduction](https://velyqua-website.vercel.app/) · [Open app](https://velyqua.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
 [**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
@@ -71,9 +71,7 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 
 ## Selected projects
 
-<details>
-<summary>Explore the full project directory</summary>
-
+Open any public experience or its owning source directly. No additional directory expansion is needed.
 
 | Project | Purpose | Source |
 | --- | --- | --- |
@@ -89,9 +87,6 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 | GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
 [Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
-
-
-</details>
 
 ## Public proof — inspect and verify
 

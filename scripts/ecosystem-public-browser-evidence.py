@@ -151,6 +151,77 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
             visible_main_count: [...document.querySelectorAll('main,[role=main]')].filter(visible).length
           };
         }""")
+        # Inventory actionable controls without executing unknown handlers or writes.
+        # This is discovery evidence, not a claim of successful interaction.
+        controls = await page.evaluate("""() => {
+          const visible = e => !!e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+          return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]')].map((e, index) => {
+            const rect = e.getBoundingClientRect();
+            const href = e.getAttribute('href');
+            let fragment = null;
+            if (href && href.startsWith('#') && href.length > 1) {
+              try { fragment = !!document.getElementById(decodeURIComponent(href.slice(1))); } catch { fragment = false; }
+            }
+            const label = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.getAttribute('placeholder') || '').trim().slice(0,160);
+            return {index, tag:e.tagName.toLowerCase(), role:e.getAttribute('role'), label,
+              href, visible:visible(e), disabled:e.matches(':disabled,[aria-disabled=true]'),
+              width:Math.round(rect.width), height:Math.round(rect.height),
+              same_page_fragment_present:fragment, interaction_status:'not_exercised'};
+          });
+        }""")
+        inventory_name = f"{name}-{engine}-{width}-controls.json"
+        (OUT / inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
+        result["control_inventory"] = inventory_name
+        result["control_count"] = len(controls)
+        result["visible_control_count"] = sum(c["visible"] for c in controls)
+        result["missing_fragment_candidates"] = sum(c["visible"] and c["same_page_fragment_present"] is False for c in controls)
+        # Computed typography: text-bearing elements only, with effective CSS pixels.
+        # Record initial DOM state, not a manual readability or zoom certification.
+        typography = await page.evaluate("""() => {
+          const round = n => Math.round(n * 100) / 100;
+          const visible = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+          const entries = [...document.querySelectorAll('body *')].filter(e => {
+            if (!visible(e) || e.closest('svg,script,style,noscript,[aria-hidden=true]')) return false;
+            return [...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim()) ||
+              e.matches('input:not([type=hidden]),textarea,select,button');
+          }).map(e => {
+            const c = getComputedStyle(e), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
+            const functional = !!e.closest('a[href],button,input,select,textarea,summary,[role=button],[role=tab],[role=link],label');
+            const rect = e.getBoundingClientRect();
+            return {tag:e.tagName.toLowerCase(), id:e.id || null, class_name:typeof e.className === 'string' ? e.className.slice(0,160) : '',
+              role:e.getAttribute('role'), font_px:round(size), line_height:c.lineHeight,
+              line_height_ratio:Number.isFinite(line) && size ? round(line/size) : null,
+              font_family:c.fontFamily, font_weight:c.fontWeight, letter_spacing:c.letterSpacing,
+              color:c.color, background_color:c.backgroundColor, border_color:c.borderColor,
+              outline_color:c.outlineColor, outline_style:c.outlineStyle,
+              opacity:c.opacity, background_image_present:c.backgroundImage !== 'none',
+              ancestor_backgrounds:(() => {
+                const values = [];
+                for (let p=e.parentElement; p; p=p.parentElement) {
+                  const a=getComputedStyle(p);
+                  if (a.backgroundColor !== 'rgba(0, 0, 0, 0)' || a.backgroundImage !== 'none' || a.opacity !== '1') {
+                    values.push({color:a.backgroundColor,image_present:a.backgroundImage !== 'none',opacity:a.opacity});
+                  }
+                }
+                return values;
+              })(),
+              functional, width:round(rect.width), height:round(rect.height),
+              below_12:size<12, below_14:size<14, functional_below_14:functional && size<14};
+          });
+          return {root_font_px:parseFloat(getComputedStyle(document.documentElement).fontSize),
+            device_pixel_ratio:devicePixelRatio, document_language:document.documentElement.lang,
+            color_scheme:getComputedStyle(document.documentElement).colorScheme,
+            entries};
+        }""")
+        typography_name = f"{name}-{engine}-{width}-typography.json"
+        (OUT / typography_name).write_text(json.dumps(typography, indent=2), encoding="utf-8")
+        entries = typography["entries"]
+        result["typography_inventory"] = typography_name
+        result["typography_text_elements"] = len(entries)
+        result["typography_below_12"] = sum(e["below_12"] for e in entries)
+        result["typography_functional_below_14"] = sum(e["functional_below_14"] for e in entries)
+        result["computed_foreground_colors"] = sorted({e["color"] for e in entries})
+        result["computed_background_colors"] = sorted({e["background_color"] for e in entries})
         timing = await page.evaluate("""() => {
           const n = performance.getEntriesByType('navigation')[0];
           return n ? {dom_content_loaded_ms: Math.round(n.domContentLoadedEventEnd),
@@ -232,6 +303,12 @@ async def main():
         "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
         "excluded_coursework": EXCLUDED_COURSEWORK,
+        "control_inventory_scope": "Initial rendered DOM; records controls, target dimensions and missing fragment candidates. Not click acceptance. Dynamic states and external targets require separate verification.",
+        "control_inventory_observations": sum(r.get("control_count", 0) for r in results),
+        "typography_scope": "Computed CSS font sizes and line-height on initial visible text elements; thresholds are review candidates, not WCAG pass/fail. No text values recorded. Dynamic states and zoom require separate tests.",
+        "typography_text_observations": sum(r.get("typography_text_elements", 0) for r in results),
+        "typography_below_12_observations": sum(r.get("typography_below_12", 0) for r in results),
+        "typography_functional_below_14_observations": sum(r.get("typography_functional_below_14", 0) for r in results),
         "github_accessibility_scope": "Informational; GitHub-hosted UI and CSP are outside product ownership",
         "journey_passed": sum(r.get("journey_passed", False) for r in results),
         "journey_total_expected": 16,
