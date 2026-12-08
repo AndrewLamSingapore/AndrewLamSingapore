@@ -151,6 +151,30 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
             visible_main_count: [...document.querySelectorAll('main,[role=main]')].filter(visible).length
           };
         }""")
+        # Inventory actionable controls without executing unknown handlers or writes.
+        # This is discovery evidence, not a claim of successful interaction.
+        controls = await page.evaluate("""() => {
+          const visible = e => !!e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+          return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]')].map((e, index) => {
+            const rect = e.getBoundingClientRect();
+            const href = e.getAttribute('href');
+            let fragment = null;
+            if (href && href.startsWith('#') && href.length > 1) {
+              try { fragment = !!document.getElementById(decodeURIComponent(href.slice(1))); } catch { fragment = false; }
+            }
+            const label = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.getAttribute('placeholder') || '').trim().slice(0,160);
+            return {index, tag:e.tagName.toLowerCase(), role:e.getAttribute('role'), label,
+              href, visible:visible(e), disabled:e.matches(':disabled,[aria-disabled=true]'),
+              width:Math.round(rect.width), height:Math.round(rect.height),
+              same_page_fragment_present:fragment, interaction_status:'not_exercised'};
+          });
+        }""")
+        inventory_name = f"{name}-{engine}-{width}-controls.json"
+        (OUT / inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
+        result["control_inventory"] = inventory_name
+        result["control_count"] = len(controls)
+        result["visible_control_count"] = sum(c["visible"] for c in controls)
+        result["missing_fragment_candidates"] = sum(c["visible"] and c["same_page_fragment_present"] is False for c in controls)
         timing = await page.evaluate("""() => {
           const n = performance.getEntriesByType('navigation')[0];
           return n ? {dom_content_loaded_ms: Math.round(n.domContentLoadedEventEnd),
@@ -232,6 +256,8 @@ async def main():
         "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
         "excluded_coursework": EXCLUDED_COURSEWORK,
+        "control_inventory_scope": "Initial rendered DOM; records controls, target dimensions and missing fragment candidates. Not click acceptance. Dynamic states and external targets require separate verification.",
+        "control_inventory_observations": sum(r.get("control_count", 0) for r in results),
         "github_accessibility_scope": "Informational; GitHub-hosted UI and CSP are outside product ownership",
         "journey_passed": sum(r.get("journey_passed", False) for r in results),
         "journey_total_expected": 16,
