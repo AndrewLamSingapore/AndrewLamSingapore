@@ -16,6 +16,18 @@ Turning operational experience into intelligent, verifiable systems. I bring 20+
 
 **391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
 
+## Flagship work — intelligence, innovation and operations
+
+Three practical demonstrations of my direction. Each has its own evidence and maturity boundary.
+
+| Flagship | Why it matters | Inspect |
+| --- | --- | --- |
+| **ORQEVIA · Intelligence** | Governed AI, traceable decisions and independently checkable synthetic receipts. One bounded synthetic DeepSeek evaluation passed; production activation remains disabled. Private execution is not publicly accessible. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product experience](https://velyqua-website.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
+| **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+
+[**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
+
 ## How I can help
 
 | Your need | A practical starting point | Explore or enquire |
@@ -34,19 +46,12 @@ Open to employment, research and scoped collaboration in Singapore and Chinese-l
 
 [Verify credentials](https://authority-engine-app.vercel.app/about#credentials) · [Cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md)
 
-## Flagship work — intelligence, innovation and operations
-
-Three practical demonstrations of my direction. Each has its own evidence and maturity boundary.
-
-| Flagship | Why it matters | Inspect |
-| --- | --- | --- |
-| **ORQEVIA · Intelligence** | Governed AI, traceable decisions and independently checkable synthetic receipts. One bounded synthetic DeepSeek evaluation passed; production activation remains disabled. Private execution is not publicly accessible. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
-| **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product experience](https://velyqua-website.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
-| **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
-
-[**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
-
 ## 中文概览 · Chinese AI positioning
+
+[简体中文完整简介](README.zh-CN.md) · [中文网站](https://authority-engine-app.vercel.app/zh-CN.html)
+
+<details>
+<summary>中文技术方向、镜像与验证记录 / Chinese technical direction and dated verification</summary>
 
 **Chinese source distribution / 中国源码分发：** [Gitee](https://gitee.com/AndrewLamSingapore) · [AtomGit](https://atomgit.com/AndrewLamSingapore) · [ORQEVIA on Gitee](https://gitee.com/AndrewLamSingapore/orqevia). [Anonymous audit, 5 December 2026](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47490565399): all 20 mirrors accessible; 20/20 tag parity and 16/20 main revision parity at the audited revisions. Later GitHub commits require fresh synchronization; current full parity is not established. This is dated evidence, not a continuous guarantee or proof of mainland hosting. GitHub remains authoritative.
 
@@ -58,11 +63,16 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 
 [中文技术生态与合作方向](docs/ecosystem/CHINESE-AI-POSITIONING.md) · [Authority Engine 中文页面（已发布）](https://authority-engine-app.vercel.app/zh-CN.html) · [生产浏览器验证](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532)
 
+</details>
+
 <a name="selected-work"></a>
 <a name="my-work-and-study-journey"></a>
 <a name="supporting-innovation-portfolio"></a>
 
 ## Selected projects
+
+<details>
+<summary>Explore the full project directory</summary>
 
 
 | Project | Purpose | Source |
@@ -79,6 +89,9 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 | GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
 [Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
+
+
+</details>
 
 ## Public proof — inspect and verify
 
