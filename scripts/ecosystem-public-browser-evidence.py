@@ -101,10 +101,10 @@ async def local_journey(page, name):
     return None
 
 
-async def capture(browser, engine, version, name, url, width, height, axe_source):
+async def capture(browser, engine, version, name, url, width, height, axe_source, scheme):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
-        device_scale_factor=1, color_scheme="light",
+        device_scale_factor=1, color_scheme=scheme,
         reduced_motion="reduce", service_workers="block", accept_downloads=False,
     )
     host = urlsplit(url).netloc
@@ -131,7 +131,7 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)[:300]))
     result = {"project": name, "url": url, "engine": engine, "browser_version": version,
-              "viewport": [width, height], "observed_at_utc": datetime.now(timezone.utc).isoformat()}
+              "viewport": [width, height], "requested_color_scheme": scheme, "observed_at_utc": datetime.now(timezone.utc).isoformat()}
     try:
         response = await page.goto(url, wait_until="domcontentloaded", timeout=30000)
         await page.locator("body").wait_for(state="visible", timeout=15000)
@@ -169,7 +169,7 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
               same_page_fragment_present:fragment, interaction_status:'not_exercised'};
           });
         }""")
-        inventory_name = f"{name}-{engine}-{width}-controls.json"
+        inventory_name = f"{name}-{engine}-{width}-{scheme}-controls.json"
         (OUT / inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
         result["control_inventory"] = inventory_name
         result["control_count"] = len(controls)
@@ -179,16 +179,23 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         # Record initial DOM state, not a manual readability or zoom certification.
         typography = await page.evaluate("""() => {
           const round = n => Math.round(n * 100) / 100;
-          const visible = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+          const visible = e => {
+            const r=e.getBoundingClientRect(), c=getComputedStyle(e);
+            return r.width>0 && r.height>0 && c.visibility==='visible' &&
+              !e.closest('[hidden],[inert],.sr-only,.visually-hidden') &&
+              !(r.width<=1 && r.height<=1) && c.opacity!=='0';
+          };
+          const directText=e=>[...e.childNodes].some(n=>n.nodeType===Node.TEXT_NODE && n.textContent.trim());
+          const textInput=e=>e.matches('textarea,select,input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=image])');
           const entries = [...document.querySelectorAll('body *')].filter(e => {
             if (!visible(e) || e.closest('svg,script,style,noscript,[aria-hidden=true]')) return false;
-            return [...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim()) ||
-              e.matches('input:not([type=hidden]),textarea,select,button');
+            return directText(e) || textInput(e) || e.matches('button');
           }).map(e => {
             const c = getComputedStyle(e), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
             const functional = !!e.closest('a[href],button,input,select,textarea,summary,[role=button],[role=tab],[role=link],label');
             const rect = e.getBoundingClientRect();
-            return {tag:e.tagName.toLowerCase(), id:e.id || null, class_name:typeof e.className === 'string' ? e.className.slice(0,160) : '',
+            const textBearing=directText(e)||textInput(e);
+            return {tag:e.tagName.toLowerCase(), text_bearing:textBearing, wrapper_only:!textBearing, id:e.id || null, class_name:typeof e.className === 'string' ? e.className.slice(0,160) : '',
               role:e.getAttribute('role'), font_px:round(size), line_height:c.lineHeight,
               line_height_ratio:Number.isFinite(line) && size ? round(line/size) : null,
               font_family:c.fontFamily, font_weight:c.fontWeight, letter_spacing:c.letterSpacing,
@@ -206,18 +213,19 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
                 return values;
               })(),
               functional, width:round(rect.width), height:round(rect.height),
-              below_12:size<12, below_14:size<14, functional_below_14:functional && size<14};
+              below_12:textBearing && size<12, below_14:textBearing && size<14, functional_below_14:textBearing && functional && size<14};
           });
           return {root_font_px:parseFloat(getComputedStyle(document.documentElement).fontSize),
             device_pixel_ratio:devicePixelRatio, document_language:document.documentElement.lang,
             color_scheme:getComputedStyle(document.documentElement).colorScheme,
             entries};
         }""")
-        typography_name = f"{name}-{engine}-{width}-typography.json"
+        typography_name = f"{name}-{engine}-{width}-{scheme}-typography.json"
         (OUT / typography_name).write_text(json.dumps(typography, indent=2), encoding="utf-8")
         entries = typography["entries"]
         result["typography_inventory"] = typography_name
-        result["typography_text_elements"] = len(entries)
+        result["typography_text_elements"] = sum(e["text_bearing"] for e in entries)
+        result["typography_wrapper_observations"] = sum(e["wrapper_only"] for e in entries)
         result["typography_below_12"] = sum(e["below_12"] for e in entries)
         result["typography_functional_below_14"] = sum(e["functional_below_14"] for e in entries)
         result["computed_foreground_colors"] = sorted({e["color"] for e in entries})
@@ -228,7 +236,7 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
                       load_event_ms: n.loadEventEnd ? Math.round(n.loadEventEnd) : null,
                       response_start_ms: Math.round(n.responseStart)} : null;
         }""")
-        filename = f"{name}-{engine}-{width}.png"
+        filename = f"{name}-{engine}-{width}-{scheme}.png"
         await page.screenshot(path=OUT / filename, animations="disabled", timeout=15000)
         result.update(
             status=response.status if response else None, final_url=page.url,
@@ -294,24 +302,25 @@ async def main():
             try:
                 for name, url in DESTINATIONS.items():
                     for width, height in ((390, 844), (1440, 900)):
-                        result = await capture(browser, engine, browser.version, name, url, width, height, axe_source)
-                        results.append(result)
-                        print("ECOSYSTEM_BROWSER", json.dumps(result, ensure_ascii=True), flush=True)
+                        for scheme in (("light",) if name.startswith("github-") else ("light", "dark")):
+                            result = await capture(browser, engine, browser.version, name, url, width, height, axe_source, scheme)
+                            results.append(result)
+                            print("ECOSYSTEM_BROWSER", json.dumps(result, ensure_ascii=True), flush=True)
             finally:
                 await browser.close()
     report = {
-        "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
+        "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports; product pages in light and dark OS preference, GitHub in light preference. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
         "excluded_coursework": EXCLUDED_COURSEWORK,
         "control_inventory_scope": "Initial rendered DOM; records controls, target dimensions and missing fragment candidates. Not click acceptance. Dynamic states and external targets require separate verification.",
         "control_inventory_observations": sum(r.get("control_count", 0) for r in results),
-        "typography_scope": "Computed CSS font sizes and line-height on initial visible text elements; thresholds are review candidates, not WCAG pass/fail. No text values recorded. Dynamic states and zoom require separate tests.",
+        "typography_scope": "Computed CSS font sizes and line-height on initial visible direct text and text inputs; wrapper-only buttons are recorded separately, not counted as visible labels. Thresholds are review candidates, not WCAG pass/fail. No text values recorded. Dynamic states and zoom require separate tests.",
         "typography_text_observations": sum(r.get("typography_text_elements", 0) for r in results),
         "typography_below_12_observations": sum(r.get("typography_below_12", 0) for r in results),
         "typography_functional_below_14_observations": sum(r.get("typography_functional_below_14", 0) for r in results),
         "github_accessibility_scope": "Informational; GitHub-hosted UI and CSP are outside product ownership",
         "journey_passed": sum(r.get("journey_passed", False) for r in results),
-        "journey_total_expected": 16,
+        "journey_total_expected": 32,
         "product_accessibility_passed": sum(r.get("accessibility_passed", False) for r in results if not r["project"].startswith("github-")),
         "product_accessibility_total": sum(not r["project"].startswith("github-") for r in results),
     }
@@ -321,9 +330,9 @@ async def main():
     print("COURSEWORK_EXCLUDED", json.dumps(EXCLUDED_COURSEWORK, ensure_ascii=True), flush=True)
     print("SYNTHETIC_JOURNEY_SUMMARY", report["journey_passed"], "/", report["journey_total_expected"], flush=True)
     # Fixed expected coverage prevents silently dropping any active destination.
-    if (report["total"] != 96 or report["passed"] != 96
-            or report["product_accessibility_total"] != 56
-            or report["product_accessibility_passed"] != 56
+    if (report["total"] != 152 or report["passed"] != 152
+            or report["product_accessibility_total"] != 112
+            or report["product_accessibility_passed"] != 112
             or report["journey_passed"] != report["journey_total_expected"]):
         raise SystemExit(1)
 
