@@ -1,0 +1,77 @@
+name: Portal consolidated rendering release qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/portal-consolidated-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 1dbca204f50a56010ee34d9be256d40d0925c092
+          path: archive
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify durable archive and stage first exact rendering patch
+        run: |
+          set -euo pipefail
+          root="$PWD/archive/docs/qualification/candidates/20261209/the-portal"
+          test "$(git -C candidate rev-parse HEAD)" = b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          printf '%s\n' "27f50cd0add8098cddbdb66073a2ddeb14d4632f58af6fcca102405e869035b7  $root/rendering.patch" "b232960bbe6c53b72389291c932a4f8d2d5410ab77cfeb36587db0bbaa2406b1  $root/living-rendering.patch" | sha256sum -c -
+          git -C candidate apply --check "$root/rendering.patch"
+          git -C candidate apply "$root/rendering.patch"
+      - name: Install isolated browser tooling
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Reproduce second patch and verify both rendering fixtures
+        run: |
+          set -euo pipefail
+          python scripts/portal-living-rendering.py
+          git -C candidate diff -- living.js > "$RUNNER_TEMP/living-reproduced.patch"
+          cmp "$RUNNER_TEMP/living-reproduced.patch" archive/docs/qualification/candidates/20261209/the-portal/living-rendering.patch
+          python scripts/portal-rendering-fixture.py
+          git -C candidate diff --check
+          test "$(git -C candidate diff --name-only | wc -l)" = 3
+          mkdir -p evidence
+          git -C candidate diff --binary > evidence/portal-combined.patch
+          (cd evidence && sha256sum portal-combined.patch > SHA256SUMS)
+      - name: Install pinned project dependencies without lifecycle scripts
+        working-directory: candidate
+        run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
+      - name: Run existing engineering suite with external network disabled
+        working-directory: candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/portal-home"
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/portal-home" PATH="$PATH" CI=true npm run verify
+      - name: Recheck dependency advisory status
+        working-directory: candidate
+        run: npm audit --audit-level=low --json --registry=https://registry.npmjs.org/ > ../evidence/npm-audit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: portal-consolidated-release-evidence
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
