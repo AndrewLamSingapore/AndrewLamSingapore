@@ -1,0 +1,71 @@
+name: ORQEVIA synthetic receipt contention optimisation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-contention-optimisation.yml'
+      - 'scripts/orqevia-contention-candidate.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Prepare identical disposable benchmark environments
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          python -m venv "$RUNNER_TEMP/oq-compare"
+          "$RUNNER_TEMP/oq-compare/bin/python" -m pip install --only-binary=:all: -r candidate/requirements.txt pytest==9.2.0
+          mkdir -p "$RUNNER_TEMP/oq-home" "$RUNNER_TEMP/oq-data" comparison
+      - name: Measure unmodified baseline
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-compare/bin/python" ../scripts/orqevia-recovery-performance.py
+          mv orqevia-recovery-performance.json ../comparison/baseline.json
+      - name: Apply experimental synthetic-only optimisation
+        run: |
+          python scripts/orqevia-contention-candidate.py candidate
+          test "$(git -C candidate diff --name-only)" = app/gateway_receipts.py
+          git -C candidate diff > comparison/candidate.patch
+      - name: Verify regression and repeat benchmark
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$RUNNER_TEMP/oq-compare/bin/python" -m pytest -q tests/test_gateway_qualification.py tests/test_gateway_receipts.py
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-compare/bin/python" ../scripts/orqevia-recovery-performance.py
+          mv orqevia-recovery-performance.json ../comparison/candidate.json
+      - name: Compare observed tail latency and throughput
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def load(name):
+              return {(r["operation"],r["concurrency"]):r for r in json.loads(Path("comparison",name+".json").read_text())["rows"]}
+          before,after=load("baseline"),load("candidate")
+          rows=[]
+          for workers in (1,4,16):
+              a,b=before["new_receipt",workers],after["new_receipt",workers]
+              rows.append({"workers":workers,"before_p95_ms":a["p95_ms"],"after_p95_ms":b["p95_ms"],"before_ops_sec":a["calls_per_second"],"after_ops_sec":b["calls_per_second"]})
+          print("CONTENTION_COMPARISON",json.dumps(rows))
+          Path("comparison/summary.json").write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: orqevia-contention-comparison
+          path: comparison/
+          retention-days: 14
+          if-no-files-found: error
