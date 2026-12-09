@@ -1,0 +1,137 @@
+name: Public security baseline
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/public-security-baseline.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 04 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: public-security-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Observe HTTPS transport and public response headers
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime, http.client, json, re, ssl, time
+          from pathlib import Path
+          from urllib.parse import urljoin, urlsplit
+
+          targets = {
+              "authority-engine": "https://authority-engine-app.vercel.app/",
+              "velyqua": "https://velyqua.vercel.app/",
+              "velyqua-website": "https://velyqua-website.vercel.app/",
+              "the-portal": "https://the-portal-ten.vercel.app/",
+              "living-worlds": "https://living-worlds-andrew-lam-singapore.vercel.app/",
+              "sky-tablet": "https://sky-tablet.vercel.app/",
+              "maxwell": "https://maxwell-operations-toolkit.vercel.app/",
+          }
+          ctx = ssl.create_default_context()
+          ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+          results = []
+          for name, start in targets.items():
+              item = {"product":name,"url":start,"transport_passed":False,"review":[]}
+              current = start
+              try:
+                  for hop in range(5):
+                      u = urlsplit(current)
+                      if u.scheme != "https" or u.netloc != urlsplit(start).netloc or u.username or u.password:
+                          raise ValueError("redirect outside authorized HTTPS host")
+                      connection = http.client.HTTPSConnection(u.hostname, u.port or 443, timeout=15, context=ctx)
+                      try:
+                          began = time.monotonic()
+                          connection.connect()
+                          item["tls_version"] = connection.sock.version()
+                          cert = connection.sock.getpeercert()
+                          item["certificate_not_after"] = cert.get("notAfter")
+                          connection.request("GET",u.path or "/",headers={"User-Agent":"Public-Security-Baseline/1.0","Accept":"text/html"})
+                          response = connection.getresponse()
+                          item["response_headers_ms"] = round((time.monotonic()-began)*1000)
+                          item["http_status"] = response.status
+                          if response.status in (301,302,303,307,308):
+                              location = response.getheader("Location")
+                              if not location:
+                                  raise ValueError("redirect missing Location")
+                              current = urljoin(current,location)
+                              if urlsplit(current).query or urlsplit(current).fragment:
+                                  raise ValueError("redirect query or fragment requires review")
+                              continue
+                          item["redirects"] = hop
+                          item["final_url"] = current
+                          h = {k.lower():v for k,v in response.getheaders()}
+                          csp = h.get("content-security-policy","")
+                          hsts = h.get("strict-transport-security","")
+                          age = re.search(r"(?:^|;)\s*max-age\s*=\s*(\d+)",hsts,re.I)
+                          directives = {part.strip().split()[0].lower() for part in csp.split(";") if part.strip()}
+                          xfo = h.get("x-frame-options","").strip().upper()
+                          cookie_fields = [v for k,v in response.getheaders() if k.lower()=="set-cookie"]
+                          cookie_flags = [
+                              {p.strip().split("=",1)[0].lower() for p in value.split(";")[1:]}
+                              for value in cookie_fields
+                          ]
+                          item["observations"] = {
+                              "hsts_present":bool(hsts),
+                              "hsts_max_age_seconds":int(age.group(1)) if age else None,
+                              "enforced_csp_present":bool(csp),
+                              "report_only_csp_present":bool(h.get("content-security-policy-report-only")),
+                              "csp_directive_names":sorted(directives),
+                              "csp_unsafe_inline_token_present":"'unsafe-inline'" in csp,
+                              "csp_unsafe_eval_token_present":"'unsafe-eval'" in csp,
+                              "frame_policy_present":"frame-ancestors" in directives or xfo in ("DENY","SAMEORIGIN"),
+                              "nosniff":h.get("x-content-type-options","").strip().lower()=="nosniff",
+                              "referrer_policy_present":bool(h.get("referrer-policy")),
+                              "permissions_policy_present":bool(h.get("permissions-policy")),
+                              "cookie_count":len(cookie_flags),
+                              "cookies_without_secure":sum("secure" not in flags for flags in cookie_flags),
+                              "cookies_without_httponly":sum("httponly" not in flags for flags in cookie_flags),
+                              "cookies_without_samesite":sum("samesite" not in flags for flags in cookie_flags),
+                          }
+                          o=item["observations"]
+                          for key in ("hsts_present","enforced_csp_present","frame_policy_present","nosniff","referrer_policy_present","permissions_policy_present"):
+                              if not o[key]:
+                                  item["review"].append(key+" absent")
+                          for key in ("csp_unsafe_inline_token_present","csp_unsafe_eval_token_present","cookies_without_secure","cookies_without_httponly","cookies_without_samesite"):
+                              if o[key]:
+                                  item["review"].append(key+" requires context review")
+                          if age and int(age.group(1))<15552000:
+                              item["review"].append("HSTS max-age below 180 days; review rollout policy")
+                          item["transport_passed"] = response.status == 200 and "text/html" in h.get("content-type","").lower()
+                          # Do not retain response bodies, cookies, raw CSP nonce values or secrets.
+                          break
+                      finally:
+                          connection.close()
+                  else:
+                      raise ValueError("redirect limit reached")
+              except Exception as exc:
+                  item["error"] = type(exc).__name__ + ": " + str(exc)[:250]
+              results.append(item)
+              print("PUBLIC_SECURITY_OBSERVATION",json.dumps(item,sort_keys=True),flush=True)
+          report = {
+              "observed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "scope": "Seven allowlisted anonymous public HTML entry points; HTTPS certificate validation, same-origin GET response headers and single header timing. No authentication, writes, payload injection, dependency or source scan, vulnerability certification, physical-device test or performance SLA.",
+              "transport_passed":sum(r["transport_passed"] for r in results),
+              "total":len(results),
+              "review_observations":sum(len(r["review"]) for r in results),
+              "results":results,
+          }
+          Path("public-security-baseline.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+          print("PUBLIC_SECURITY_SUMMARY",json.dumps({k:report[k] for k in ("transport_passed","total","review_observations")}),flush=True)
+          if report["total"]!=7 or report["transport_passed"]!=7:
+              raise SystemExit(1)
+          PY
+      - name: Preserve baseline evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-security-baseline
+          path: public-security-baseline.json
+          retention-days: 14
+          if-no-files-found: error
