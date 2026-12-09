@@ -20,7 +20,7 @@ The seven READY surfaces plus ORQEVIA are the eight working portfolio surfaces u
 
 ## ORQEVIA — governed intelligence and execution
 
-The retired Vercel Django project `orqevia_backend` still exists, is marked not live, and its two latest production attempts are CANCELED. Its deletion requires owner confirmation. The FastAPI gateway is the intended replacement; independent cloud execution and the custom domain are not accepted. Public walkthrough and synthetic local evidence are not proof of live autonomous execution. Do not publish credentials, internal infrastructure or private receipts.
+The owner confirmed deletion of the retired Vercel Django project `orqevia_backend` on 9 December 2026. A subsequent authenticated Vercel project inventory returned eight remaining projects (previously nine), with the retired project absent. The hosting-project retirement gate is closed; this does not attest deletion of historical source, external data or backups. The FastAPI gateway is the intended replacement; independent cloud execution and the custom domain are not accepted. Public walkthrough and synthetic local evidence are not proof of live autonomous execution. Do not publish credentials, internal infrastructure or private receipts.
 
 ## Qualification gates
 
