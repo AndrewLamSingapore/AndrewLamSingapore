@@ -1,0 +1,30 @@
+name: Current ecosystem dependency evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/current-dependency-evidence.yml'
+      - 'scripts/current-dependency-evidence.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Query advisories for exact public source pins without installation
+        run: python3 scripts/current-dependency-evidence.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: current-dependency-evidence
+          path: current-dependency-evidence.json
+          retention-days: 14
+          if-no-files-found: error
