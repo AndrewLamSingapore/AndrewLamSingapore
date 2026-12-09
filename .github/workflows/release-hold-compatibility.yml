@@ -1,0 +1,52 @@
+name: Release hold compatibility evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-hold-compatibility.yml'
+      - 'scripts/velyqua-offline-test-correction.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  velyqua:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: d7c7303b6c5110b856abfb41aef367e8a19d2eef
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify source and apply isolated test/PWA candidate
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = d7c7303b6c5110b856abfb41aef367e8a19d2eef
+          python3 scripts/velyqua-offline-test-correction.py candidate
+          git -C candidate diff --exit-code -- vercel.json App.tsx public
+          git -C candidate diff --exit-code -- src ':!src/pwa.ts'
+          git -C candidate diff -- src/pwa.ts scripts/prepare-pwa.cjs
+          git -C candidate diff --exit-code -- scripts ':!scripts/prepare-pwa.cjs' ':!scripts/warning-handoff.py'
+      - name: Build isolated web fixture
+        working-directory: candidate
+        run: |
+          npm ci
+          npm run build
+      - name: Install browser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hold-browser"
+          "$RUNNER_TEMP/hold-browser/bin/pip" install playwright==1.62.0
+          "$RUNNER_TEMP/hold-browser/bin/playwright" install --with-deps chromium
+      - name: Verify guest, framing and actual worker-controlled offline shell
+        working-directory: candidate
+        run: |
+          python3 scripts/csp-fixture.py &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/ -o /dev/null
+          "$RUNNER_TEMP/hold-browser/bin/python" scripts/warning-handoff.py http://127.0.0.1:8080/
