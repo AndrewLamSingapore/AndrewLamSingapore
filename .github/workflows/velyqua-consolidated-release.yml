@@ -1,0 +1,78 @@
+name: VELYQUA consolidated release candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/velyqua-consolidated-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  velyqua:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: d7c7303b6c5110b856abfb41aef367e8a19d2eef
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 1dbca204f50a56010ee34d9be256d40d0925c092
+          path: archive
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify durable archive and combine exact candidate
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = d7c7303b6c5110b856abfb41aef367e8a19d2eef
+          root=archive/docs/qualification/candidates/20261209/velyqua
+          printf '%s\n' "fce8e6c10dc78cb019803c20491c93a15df3a9042e1162f5613f3b4dc06b6416  $root/package.json.txt" "8cd4c098960f8926a9a43a0cdeb34c02eaae9492298f19cada419a003846d7bd  $root/package-lock.json.txt" | sha256sum -c -
+          cp "$root/package.json.txt" candidate/package.json
+          cp "$root/package-lock.json.txt" candidate/package-lock.json
+          python3 scripts/velyqua-offline-test-correction.py candidate
+          git -C candidate diff --exit-code -- vercel.json App.tsx public
+          git -C candidate diff --check
+          mkdir -p evidence
+          git -C candidate diff --binary > evidence/velyqua-combined.patch
+          (cd evidence && sha256sum velyqua-combined.patch > SHA256SUMS)
+          git -C candidate diff --stat
+      - name: Install exact candidate and run engineering checks
+        working-directory: candidate
+        run: |
+          npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
+          npm run verify
+          npm run export:ios
+          npm run build
+      - name: Install isolated browser fixture dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/candidate-browser"
+          "$RUNNER_TEMP/candidate-browser/bin/pip" install playwright==1.62.0
+          "$RUNNER_TEMP/candidate-browser/bin/playwright" install --with-deps chromium
+      - name: Qualify guest, framing and worker-controlled offline functionality
+        working-directory: candidate
+        run: |
+          python3 scripts/csp-fixture.py &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/ -o /dev/null
+          "$RUNNER_TEMP/candidate-browser/bin/python" scripts/warning-handoff.py http://127.0.0.1:8080/
+      - name: Recheck current dependency advisory status
+        working-directory: candidate
+        run: |
+          npm audit --audit-level=low --json --registry=https://registry.npmjs.org/ > ../evidence/npm-audit.json
+          npm audit --omit=dev --audit-level=low --json --registry=https://registry.npmjs.org/ > ../evidence/npm-audit-runtime.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: velyqua-consolidated-release-evidence
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
