@@ -62,7 +62,7 @@ Profile documentation is not evidence of personal unaided authorship, independen
 ## Ecosystem technical assessment registry
 
 - [authority-engine](https://github.com/AndrewLamSingapore/authority-engine/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [orqevia — PR #582](https://github.com/AndrewLamSingapore/orqevia/pull/582) — assessment guide submitted through protected-branch review; see PR for publication status.
+- [orqevia](https://github.com/AndrewLamSingapore/orqevia/blob/main/TECHNICAL_ASSESSMENT.md) — published via merged [PR #582](https://github.com/AndrewLamSingapore/orqevia/pull/582).
 - [velyqua — PR #166](https://github.com/AndrewLamSingapore/velyqua/pull/166) — assessment guide submitted through protected-branch review; see PR for publication status.
 - [velyqua-website](https://github.com/AndrewLamSingapore/velyqua-website/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
 - [maxwell-operations-toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
@@ -72,3 +72,7 @@ Profile documentation is not evidence of personal unaided authorship, independen
 - [lam-flask-portfolio](https://github.com/AndrewLamSingapore/lam-flask-portfolio/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
 - [AndrewLamSingapore](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
 
+
+## Dated engineering qualification record
+
+[9 December 2026 — revision-specific validation, isolated execution and remaining gates](docs/ecosystem/ENGINEERING-QUALIFICATION-20261209.md).
