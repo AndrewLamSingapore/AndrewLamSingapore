@@ -31,7 +31,8 @@ jobs:
           python3 scripts/velyqua-offline-test-correction.py candidate
           git -C candidate diff --exit-code -- vercel.json App.tsx public
           git -C candidate diff --exit-code -- src ':!src/pwa.ts'
-          git -C candidate diff -- src/pwa.ts
+          git -C candidate diff -- src/pwa.ts scripts/prepare-pwa.cjs
+          git -C candidate diff --exit-code -- scripts ':!scripts/prepare-pwa.cjs' ':!scripts/warning-handoff.py'
       - name: Build isolated web fixture
         working-directory: candidate
         run: |
