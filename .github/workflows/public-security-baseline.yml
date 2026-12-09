@@ -53,7 +53,8 @@ jobs:
               policies = parse_policies(enforced)
               staged = parse_policies(report_only)
               def sources(p, kind):
-                  return p.get(kind, p.get("default-src", []))
+                  fallback = "script-src" if kind.startswith("script-src-") else "style-src" if kind.startswith("style-src-") else kind
+                  return p.get(kind, p.get(fallback, p.get("default-src", [])))
               def any_token(kind, token):
                   return any(token in sources(p,kind) for p in policies)
               return {
@@ -76,6 +77,10 @@ jobs:
           p = policy_facts(["default-src 'self'; script-src 'self'; style-src 'unsafe-inline'"], [])
           assert p["enforced_content_policy_present"] and p["csp_style_inline_token"] and not p["csp_script_inline_token"]
           p = policy_facts(["default-src 'unsafe-inline'"], [])
+          assert p["csp_script_inline_token"]
+          p = policy_facts(["default-src 'unsafe-inline'; script-src 'self'"], [])
+          assert not p["csp_script_inline_token"]
+          p = policy_facts(["script-src 'self'; script-src-attr 'unsafe-inline'"], [])
           assert p["csp_script_inline_token"]
           p = policy_facts(["script-src 'self'; script-src 'unsafe-inline'"], [])
           assert not p["csp_script_inline_token"]
