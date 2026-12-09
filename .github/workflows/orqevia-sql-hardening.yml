@@ -1,0 +1,49 @@
+name: ORQEVIA dynamic SQL defensive qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-sql-hardening.yml'
+      - 'scripts/orqevia-sql-hardening.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Prepare isolated candidate
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          python scripts/orqevia-sql-hardening.py candidate
+          git -C candidate diff --check
+          git -C candidate diff > candidate.patch
+          python -m venv "$RUNNER_TEMP/oq-tests"
+          "$RUNNER_TEMP/oq-tests/bin/python" -m pip install --only-binary=:all: -r candidate/requirements.txt pytest==9.2.0
+          mkdir -p "$RUNNER_TEMP/oq-home" "$RUNNER_TEMP/oq-data"
+      - name: Run affected modules in network isolation
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" CI=true PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$RUNNER_TEMP/oq-tests/bin/python" -m pytest -q --junitxml=sql-results.xml tests/test_agent_coaching.py tests/test_background_admission.py tests/test_job_queue.py tests/test_offline_survival.py tests/test_coaching_execution_budgets.py tests/test_coaching_observation.py tests/test_coaching_output_contract.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: orqevia-sql-candidate-evidence
+          path: |
+            candidate.patch
+            candidate/sql-results.xml
+          retention-days: 14
+          if-no-files-found: error
