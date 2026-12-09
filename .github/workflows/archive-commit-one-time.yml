@@ -1,0 +1,73 @@
+name: One-time verified candidate evidence commit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/archive-commit-one-time.yml'
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ops/archive-commit-one-time-20261209'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: archive/qualified-candidates-20261209
+          persist-credentials: false
+      - name: Fetch selected artifact only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/selected"
+          gh run download 48216353886 --repo AndrewLamSingapore/AndrewLamSingapore --name selected-durable-candidate-archive --dir "$RUNNER_TEMP/selected"
+      - name: Verify exact seven files before staging
+        run: |
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"selected"
+          out=Path("docs/qualification/candidates/20261209")
+          expected={
+            "orqevia/integrated.patch":"b4faa705877f0ef646185595b3f53db6ac8a3683d4f3865dfe42f538d5a3c7b9",
+            "the-portal/rendering.patch":"27f50cd0add8098cddbdb66073a2ddeb14d4632f58af6fcca102405e869035b7",
+            "the-portal/living-rendering.patch":"b232960bbe6c53b72389291c932a4f8d2d5410ab77cfeb36587db0bbaa2406b1",
+            "studio-experimental/package.json.txt":"9f9e071ed96d1977ac6be11926a122b5e2cba534ce9eb6e3761bf26cc22acd9f",
+            "studio-experimental/package-lock.json.txt":"1aee972087b5d69bedc8a79e04c1b06b1c57224adac2a59993cb404f0ed5c1ed",
+            "velyqua/package.json.txt":"fce8e6c10dc78cb019803c20491c93a15df3a9042e1162f5613f3b4dc06b6416",
+            "velyqua/package-lock.json.txt":"8cd4c098960f8926a9a43a0cdeb34c02eaae9492298f19cada419a003846d7bd",
+          }
+          index=json.loads((root/"index.json").read_text())
+          assert len(index["entries"])==len(expected)
+          assert {e["path"]:e["sha256"] for e in index["entries"]}==expected
+          assert {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}==set(expected)|{"index.json"}
+          for name,digest in expected.items():
+              src=root/name
+              assert not src.is_symlink()
+              data=src.read_bytes()
+              assert hashlib.sha256(data).hexdigest()==digest
+              dest=out/name
+              assert not dest.exists()
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(data)
+          (out/"index.json").write_bytes((root/"index.json").read_bytes())
+          print("VERIFIED_ARCHIVE_FILES",len(expected))
+          PY
+      - name: Commit only evidence paths to non-deployment archive branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = archive/qualified-candidates-20261209
+          git add -- docs/qualification/candidates/20261209
+          test "$(git diff --cached --name-only | wc -l)" = 8
+          test -z "$(git diff --cached --name-only | grep -v '^docs/qualification/candidates/20261209/' || true)"
+          git -c user.name='Qualification evidence' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Preserve seven checksum-verified candidate evidence files'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/archive/qualified-candidates-20261209
+          echo "ARCHIVE_COMMIT $(git rev-parse HEAD)"
