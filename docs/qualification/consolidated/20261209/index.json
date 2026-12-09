@@ -1,0 +1,61 @@
+{
+  "scope": "Qualified isolated release patch evidence only, not live source or deployment authorization. VELYQUA and Living Worlds patches are relative to held product PR revisions, not main.",
+  "entries": [
+    {
+      "product": "velyqua",
+      "file": "velyqua-combined.patch",
+      "sha256": "cfc8bf4ffa7897f78813e7bd8d9c36f10b44d53aeda41758a46c2df3ed895093",
+      "bytes": 211136,
+      "base_revision": "d7c7303b6c5110b856abfb41aef367e8a19d2eef",
+      "run": 48218571520,
+      "artifact": 16244541781,
+      "changed_paths": [
+        "package-lock.json",
+        "package.json",
+        "scripts/prepare-pwa.cjs",
+        "scripts/warning-handoff.py",
+        "src/pwa.ts"
+      ]
+    },
+    {
+      "product": "portal",
+      "file": "portal-combined.patch",
+      "sha256": "b3466b4c6b3b91511c59730e1ffe4e96220c9c3466cfc8c59ae0cc3a29aa17ea",
+      "bytes": 12926,
+      "base_revision": "b526b929da5aea01abf7ba9f2603d9f6c31f0fd8",
+      "run": 48218985783,
+      "artifact": 16244586944,
+      "changed_paths": [
+        "evidence-lab.js",
+        "living.js",
+        "v2.js"
+      ]
+    },
+    {
+      "product": "studio",
+      "file": "studio-combined.patch",
+      "sha256": "10677a91b21ad66e240926f5fcffd6c16f5b489318c74a5ad26584e8e1cd40dd",
+      "bytes": 538047,
+      "base_revision": "67e0930e2ec99dea3f4b72a07939aa6c58b9d00d",
+      "run": 48235866099,
+      "artifact": 16251613086,
+      "changed_paths": [
+        "studio/package-lock.json",
+        "studio/package.json",
+        "studio/sanity.cli.ts"
+      ]
+    },
+    {
+      "product": "living",
+      "file": "living-homepage.patch",
+      "sha256": "614c886602141e94ab170f9198dd99a3e6afef6bc90084fb0f03b6ed3ae03476",
+      "bytes": 10445,
+      "base_revision": "0167662cda79d0edf9b740a5eae31aef2e64f4aa",
+      "run": 48235789158,
+      "artifact": 16252408546,
+      "changed_paths": [
+        "index.html"
+      ]
+    }
+  ]
+}
