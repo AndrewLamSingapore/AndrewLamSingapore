@@ -101,6 +101,310 @@ async def local_journey(page, name):
     return None
 
 
+CONTROL_SELECTOR = "a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]"
+PUBLIC_DESTINATIONS = {v.rstrip("/") for v in DESTINATIONS.values()}
+LINK_CHECKS = {}
+
+
+async def inspect_interactions(page, context, controls, name):
+    """Exercise safe native interactions; do not activate unknown handlers or forms.
+
+    Trial clicks test actionability only, not behavior. Native fragment navigation
+    and details disclosure are exercised and restored. Known public HTTPS
+    destinations receive a read-only HTTP probe without following redirects.
+    No claims are made about untested dynamic or third-party controls.
+    """
+    if name.startswith("github-"):
+        return {"scope": "GitHub-owned UI; inventory only", "counts": {"github_hosted": len(controls)}}
+    counts = {}
+    def count(key):
+        counts[key] = counts.get(key, 0) + 1
+
+    for c in controls:
+        if c["state_reason"]:
+            c["interaction_status"] = "deferred_" + c["state_reason"]
+            count(c["interaction_status"])
+            continue
+        if c["keyboard_skip"]:
+            # Real Tab/Enter sequence in a fresh document is performed separately.
+            c["interaction_status"] = "keyboard_skip_requires_separate_test"
+            count(c["interaction_status"])
+            continue
+        if not c["visible"] or c["disabled"]:
+            c["interaction_status"] = "hidden_or_disabled"
+            count(c["interaction_status"])
+            continue
+        loc = page.locator(CONTROL_SELECTOR).nth(c["index"])
+        try:
+            # A preceding disclosure may change DOM indices; reject mismatches
+            # rather than inadvertently interacting with a different control.
+            actual = await loc.evaluate("""e => ({
+                tag:e.tagName.toLowerCase(), href:e.getAttribute('href'),
+                label:(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||e.getAttribute('placeholder')||'').trim().slice(0,160)
+            })""", timeout=1000)
+            if any(actual[k] != c[k] for k in ("tag", "href", "label")):
+                c["interaction_status"] = "state_changed_reinventory_required"
+                count(c["interaction_status"])
+                continue
+            await loc.click(trial=True, timeout=1200)
+            c["actionability"] = "passed"
+        except Exception as exc:
+            c["interaction_status"] = "actionability_failed"
+            c["diagnostic"] = str(exc)[-1200:]
+            count(c["interaction_status"])
+            continue
+        c["interaction_status"] = "actionable_behavior_unverified"
+        if not c["label"]:
+            c["name_review_required"] = True
+            count("exposed_name_review_required")
+            try:
+                c["accessible_snapshot"] = (await loc.aria_snapshot(timeout=1000))[:300]
+            except Exception as exc:
+                c["accessible_snapshot_error"] = str(exc)[-500:]
+        try:
+            kind = await loc.evaluate("""e => ({
+                nativeSummary:e.tagName==='SUMMARY' && e.parentElement?.tagName==='DETAILS' && !e.hasAttribute('onclick'),
+                nativeFragment:e.tagName==='A' && (e.getAttribute('href')||'').startsWith('#') && !e.hasAttribute('target') && !e.hasAttribute('download') && !e.hasAttribute('onclick'),
+                resolvedHref:e.tagName==='A'?e.href:null
+            })""")
+            if kind["nativeSummary"]:
+                before = await loc.evaluate("e => e.parentElement.open")
+                await loc.click(timeout=1500)
+                after = await loc.evaluate("e => e.parentElement.open")
+                if after == before:
+                    raise AssertionError("details did not toggle")
+                await loc.click(timeout=1500)
+                if await loc.evaluate("e => e.parentElement.open") != before:
+                    raise AssertionError("details did not restore")
+                c["interaction_status"] = "native_disclosure_passed"
+            elif kind["nativeFragment"] and c["same_page_fragment_present"] is True:
+                original = page.url
+                await loc.click(timeout=1500)
+                expected = urlsplit(kind["resolvedHref"]).fragment
+                if urlsplit(page.url).fragment != expected:
+                    raise AssertionError("fragment navigation did not reach expected hash")
+                c["interaction_status"] = "native_fragment_passed"
+                await page.evaluate("url => history.replaceState(history.state, '', url)", original)
+            elif kind["resolvedHref"] and kind["resolvedHref"].rstrip("/") in PUBLIC_DESTINATIONS:
+                target = kind["resolvedHref"]
+                if target not in LINK_CHECKS:
+                    response = await context.request.get(target, max_redirects=0, timeout=10000)
+                    LINK_CHECKS[target] = response.status
+                    await response.dispose()
+                c["destination_http_status"] = LINK_CHECKS[target]
+                c["interaction_status"] = "destination_reachable_click_unverified" if 200 <= LINK_CHECKS[target] < 300 else "destination_response_requires_review"
+        except Exception as exc:
+            c["interaction_status"] = "safe_interaction_requires_review"
+            c["diagnostic"] = str(exc)[-1200:]
+        count(c["interaction_status"])
+    await page.evaluate("() => window.scrollTo(0,0)")
+    return {"scope": "Initial product DOM; trial actionability, native disclosure/fragment clicks and allowlisted destination HTTP probes; not exhaustive behavior certification", "counts": counts}
+
+
+async def inspect_stateful_controls(page, name, url, controls):
+    """Exercise real keyboard skip links, native details states and known public drawer.
+
+    Never activate arbitrary buttons, submit forms, or mark deferred states passed.
+    Each state gets separate evidence and failures are retained.
+    """
+    evidence = []
+    async def record(kind, subject, action):
+        item = {"kind": kind, "subject": subject, "passed": False}
+        try:
+            item["details"] = await action()
+            item["passed"] = True
+        except Exception as exc:
+            item["error"] = str(exc)[-1600:]
+        evidence.append(item)
+
+    async def reset():
+        await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        await page.wait_for_timeout(1000)
+        await wait_for_public_archive(page, name)
+
+    for c in controls:
+        if not c["keyboard_skip"] or c["state_reason"]:
+            continue
+        async def skip():
+            await reset()
+            link = page.locator(CONTROL_SELECTOR).nth(c["index"])
+            assert await link.get_attribute("href") == c["href"], "skip locator changed"
+            assert c["same_page_fragment_present"], "skip target absent"
+            for step in range(40):
+                await page.keyboard.press("Tab")
+                if await link.evaluate("e => e === document.activeElement"):
+                    assert await link.is_visible(), "focused skip link not visible"
+                    assert await link.evaluate("""e => {const r=e.getBoundingClientRect();return r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth}"""), "focused skip link outside viewport"
+                    await page.keyboard.press("Enter")
+                    await page.wait_for_function("hash => location.hash === hash", arg=c["href"], timeout=3000)
+                    focus_inside = await page.evaluate("""hash => {
+                        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+                        return !!target && target.contains(document.activeElement);
+                    }""", c["href"])
+                    if not focus_inside:
+                        await page.keyboard.press("Tab")
+                        focus_inside = await page.evaluate("""hash => {
+                            const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+                            return !!target && target.contains(document.activeElement);
+                        }""", c["href"])
+                    assert focus_inside, "keyboard skip did not advance focus into destination"
+                    return {"tabs":step+1, "hash":c["href"], "target_focus":await page.evaluate("document.activeElement?.id || null"), "focus_inside_target":True}
+            raise AssertionError("skip link not reachable within 40 real Tab presses")
+        await record("keyboard_skip", c["content_label"], skip)
+
+    await reset()
+    # Test each native disclosure in its actual reachable state, recursively.
+    async def visit_details(detail, depth=0):
+        if depth > 12:
+            evidence.append({"kind":"native_details","passed":False,"error":"nesting limit exceeded"})
+            return
+        summary = detail.locator(":scope > summary").first
+        if not await summary.count() or not await summary.is_visible():
+            evidence.append({"kind":"native_details","passed":False,"error":"summary absent or not visible; state requires review"})
+            return
+        label = (await summary.inner_text())[:160]
+        before = await detail.evaluate("e => e.open")
+        async def opened():
+            if not before:
+                await summary.click(timeout=3000)
+            assert await detail.evaluate("e => e.open"), "details failed to open"
+            children = detail.locator(CONTROL_SELECTOR)
+            observations = []
+            for i in range(await children.count()):
+                child = children.nth(i)
+                # Descendants of nested details are exercised recursively.
+                same = await child.evaluate("(e, d) => e.closest('details') === d", await detail.element_handle())
+                if not same or await child.evaluate("e => e.tagName==='SUMMARY'"):
+                    continue
+                entry = await child.evaluate("""e => ({label:(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||'').trim().slice(0,160),href:e.getAttribute('href'),tag:e.tagName.toLowerCase()})""")
+                if not await child.is_visible() or await child.evaluate("e => !!e.closest('[inert],[hidden],[aria-hidden=true]') || e.matches(':disabled,[aria-disabled=true]')"):
+                    entry["status"] = "deferred_not_exposed"
+                else:
+                    if not entry["label"]:
+                        entry["name_review_required"] = True
+                        try:
+                            entry["accessible_snapshot"] = (await child.aria_snapshot(timeout=1000))[:300]
+                        except Exception as exc:
+                            entry["accessible_snapshot_error"] = str(exc)[-500:]
+                    try:
+                        await child.click(trial=True, timeout=1500)
+                        entry["status"] = "actionable_behavior_unverified"
+                    except Exception as exc:
+                        entry["status"] = "actionability_failed"
+                        entry["error"] = str(exc)[-1200:]
+                observations.append(entry)
+            nested = detail.locator("details")
+            for j in range(await nested.count()):
+                child = nested.nth(j)
+                if await child.evaluate("(e,d) => e.parentElement.closest('details') === d", await detail.element_handle()):
+                    await visit_details(child, depth+1)
+            return observations
+        try:
+            await record("native_details_open", label, opened)
+        finally:
+            async def restore():
+                if await detail.evaluate("e => e.open") != before:
+                    await summary.click(timeout=3000)
+                assert await detail.evaluate("e => e.open") == before, "details did not restore"
+                return {"open":before}
+            await record("native_details_restore", label, restore)
+    roots = page.locator("details")
+    for i in range(await roots.count()):
+        detail = roots.nth(i)
+        if not await detail.evaluate("e => e.parentElement.closest('details') !== null") and await detail.evaluate("e => !e.closest('[inert],[hidden],[aria-hidden=true]')"):
+            await visit_details(detail)
+
+    if name in ("the-portal", "portal-observatory"):
+        await reset()
+        for href in ("/ai-biology", "/evidence-lab"):
+            link = page.locator(".public-links").locator("a[href='"+href+"']")
+            if not await link.count():
+                continue
+            async def nav():
+                await link.click(trial=True, timeout=3000)
+                # Actual same-origin GET navigation; no form or unknown handler.
+                async with page.expect_navigation(wait_until="domcontentloaded", timeout=10000) as navigation:
+                    await link.click(timeout=3000)
+                response = await navigation.value
+                assert response and response.status == 200, "navigation did not return HTTP 200"
+                assert urlsplit(page.url).netloc == urlsplit(url).netloc
+                assert urlsplit(page.url).path.rstrip("/") == href
+                return {"destination":page.url}
+            await record("portal_primary_navigation", href, nav)
+            await reset()
+    if name == "the-portal":
+        async def drawer():
+            opener = page.locator("#grid button[data-id]:visible").first
+            await opener.wait_for(state="visible", timeout=10000)
+            drawer = page.locator("#drawer")
+            close = page.locator("#closeDrawer")
+            assert await drawer.get_attribute("inert") is not None
+            for mode in ("click", "escape"):
+                await opener.click(timeout=3000)
+                await close.wait_for(state="visible")
+                assert await drawer.get_attribute("aria-hidden") == "false"
+                assert await drawer.get_attribute("inert") is None
+                assert await close.evaluate("e=>e===document.activeElement"), "drawer initial focus absent"
+                if mode == "click":
+                    await close.click(timeout=3000)
+                else:
+                    await page.keyboard.press("Escape")
+                assert await drawer.get_attribute("aria-hidden") == "true"
+                assert await drawer.get_attribute("inert") is not None
+                assert await opener.evaluate("e=>e===document.activeElement"), "drawer focus not restored"
+            return {"close_button":True,"escape":True,"focus_restored":True}
+        await record("portal_drawer", "public archive card", drawer)
+    return evidence
+
+
+async def wait_for_public_archive(page, name):
+    if name == "the-portal":
+        await page.wait_for_function("""() => {
+            const state = document.querySelector('#systemState')?.textContent || '';
+            return state !== 'CHECKING ARCHIVE' &&
+                document.querySelectorAll('#grid button[data-id]').length > 0;
+        }""", timeout=12000)
+
+
+async def inventory_controls(page):
+    return await page.evaluate("""() => {
+          const visible = e => !!e.getClientRects().length && getComputedStyle(e).visibility === 'visible';
+          const closedDetails = e => {
+            for (let p=e.parentElement;p;p=p.parentElement) {
+              if (p.tagName === 'DETAILS' && !p.open) {
+                const summary = [...p.children].find(x=>x.tagName==='SUMMARY');
+                if (!summary || !summary.contains(e)) return p;
+              }
+            }
+            return null;
+          };
+          const stateReason = e => {
+            if (e.closest('[inert]')) return 'inert';
+            if (e.closest('[hidden]')) return 'hidden_attribute';
+            if (e.closest('[aria-hidden=true]')) return 'aria_hidden_requires_review';
+            if (closedDetails(e)) return 'closed_details';
+            if (!visible(e)) return 'css_hidden';
+            return null;
+          };
+          return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]')].map((e, index) => {
+            const rect = e.getBoundingClientRect();
+            const href = e.getAttribute('href');
+            let fragment = null;
+            if (href && href.startsWith('#') && href.length > 1) {
+              try { fragment = !!document.getElementById(decodeURIComponent(href.slice(1))); } catch { fragment = false; }
+            }
+            const label = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.getAttribute('placeholder') || '').trim().slice(0,160);
+            return {index, id:e.id || null, tag:e.tagName.toLowerCase(), role:e.getAttribute('role'), label,
+              deferred_owner:closedDetails(e)?.querySelector(":scope > summary")?.textContent?.trim().slice(0,160) || null,
+              href, visible:visible(e), state_reason:stateReason(e),
+              keyboard_skip:e.tagName==='A' && !!href && href.startsWith('#') && (e.classList.contains('skip-link') || /^skip to /i.test(label)),
+              content_label:(e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().slice(0,160),
+              disabled:e.matches(':disabled,[aria-disabled=true]'),
+              width:Math.round(rect.width), height:Math.round(rect.height),
+              same_page_fragment_present:fragment, interaction_status:'not_exercised'};
+          });
+        }""")
+
 async def capture(browser, engine, version, name, url, width, height, axe_source, scheme):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
@@ -153,28 +457,13 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         }""")
         # Inventory actionable controls without executing unknown handlers or writes.
         # This is discovery evidence, not a claim of successful interaction.
-        controls = await page.evaluate("""() => {
-          const visible = e => !!e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
-          return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]')].map((e, index) => {
-            const rect = e.getBoundingClientRect();
-            const href = e.getAttribute('href');
-            let fragment = null;
-            if (href && href.startsWith('#') && href.length > 1) {
-              try { fragment = !!document.getElementById(decodeURIComponent(href.slice(1))); } catch { fragment = false; }
-            }
-            const label = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.getAttribute('placeholder') || '').trim().slice(0,160);
-            return {index, tag:e.tagName.toLowerCase(), role:e.getAttribute('role'), label,
-              href, visible:visible(e), disabled:e.matches(':disabled,[aria-disabled=true]'),
-              width:Math.round(rect.width), height:Math.round(rect.height),
-              same_page_fragment_present:fragment, interaction_status:'not_exercised'};
-          });
-        }""")
+        controls = await inventory_controls(page)
         inventory_name = f"{name}-{engine}-{width}-{scheme}-controls.json"
         (OUT / inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
         result["control_inventory"] = inventory_name
         result["control_count"] = len(controls)
-        result["visible_control_count"] = sum(c["visible"] for c in controls)
-        result["missing_fragment_candidates"] = sum(c["visible"] and c["same_page_fragment_present"] is False for c in controls)
+        result["visible_control_count"] = sum(c["visible"] and not c["state_reason"] for c in controls)
+        result["missing_fragment_candidates"] = sum(c["visible"] and not c["state_reason"] and c["same_page_fragment_present"] is False for c in controls)
         # Computed typography: text-bearing elements only, with effective CSS pixels.
         # Record initial DOM state, not a manual readability or zoom certification.
         typography = await page.evaluate("""() => {
@@ -284,6 +573,26 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         result["javascript_errors"] = list(errors)
         result["blocked_requests"] = len(blocked)
         result["blocked_hosts"] = sorted({item["host"] for item in blocked})
+        # Preserve original render inventory and re-inventory immediately before
+        # interacting, after the public archive has loaded. Never reuse stale indices.
+        try:
+            if journey is not None:
+                await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                await page.wait_for_timeout(1000)
+            await wait_for_public_archive(page, name)
+            controls = await inventory_controls(page)
+            interaction_inventory_name = f"{name}-{engine}-{width}-{scheme}-interaction-controls.json"
+            result["interaction_control_inventory"] = interaction_inventory_name
+            result["interaction_control_count"] = len(controls)
+            result["interaction_evidence"] = await inspect_interactions(page, context, controls, name)
+            (OUT / interaction_inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
+        except Exception as exc:
+            result["interaction_evidence"] = {"scope": "interaction stage incomplete", "error": str(exc)[-1200:], "counts": {}}
+        if not name.startswith("github-") and "interaction_control_inventory" in result and "error" not in result["interaction_evidence"]:
+            try:
+                result["stateful_interactions"] = await inspect_stateful_controls(page, name, url, controls)
+            except Exception as exc:
+                result["stateful_interaction_error"] = str(exc)[-1600:]
     except Exception as exc:
         result["passed"] = False
         result["error"] = str(exc)[:400]
@@ -312,7 +621,7 @@ async def main():
         "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports; product pages in light and dark OS preference, GitHub in light preference. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
         "excluded_coursework": EXCLUDED_COURSEWORK,
-        "control_inventory_scope": "Initial rendered DOM; records controls, target dimensions and missing fragment candidates. Not click acceptance. Dynamic states and external targets require separate verification.",
+        "control_inventory_scope": "Initial rendered DOM; records controls, dimensions, fragment candidates and individually classified safe interaction results. Dynamic states, unknown handlers and third-party links require separate verification.",
         "control_inventory_observations": sum(r.get("control_count", 0) for r in results),
         "typography_scope": "Computed CSS font sizes and line-height on initial visible direct text and text inputs; wrapper-only buttons are recorded separately, not counted as visible labels. Thresholds are review candidates, not WCAG pass/fail. No text values recorded. Dynamic states and zoom require separate tests.",
         "typography_text_observations": sum(r.get("typography_text_elements", 0) for r in results),
@@ -324,6 +633,34 @@ async def main():
         "product_accessibility_passed": sum(r.get("accessibility_passed", False) for r in results if not r["project"].startswith("github-")),
         "product_accessibility_total": sum(not r["project"].startswith("github-") for r in results),
     }
+    interaction_counts = {}
+    for result in results:
+        for key, value in result.get("interaction_evidence", {}).get("counts", {}).items():
+            interaction_counts[key] = interaction_counts.get(key, 0) + value
+    stateful = [x for r in results for x in r.get("stateful_interactions", [])]
+    children = [c for x in stateful if isinstance(x.get("details"), list) for c in x["details"]]
+    targeted = {}
+    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("native_details_open", 144), ("native_details_restore", 144)):
+        tests = [x for x in stateful if x["kind"] == kind]
+        targeted[kind] = {"passed":sum(x["passed"] for x in tests), "total":len(tests), "minimum":minimum}
+    report["stateful_summary"] = {
+        "passed":sum(x["passed"] for x in stateful), "total":len(stateful),
+        "exposed_child_actionability_failed":sum(c["status"]=="actionability_failed" for c in children),
+        "exposed_child_name_review":sum(c.get("name_review_required",False) for c in children),
+        "child_observations":len(children),
+        "incomplete_product_captures":sum("stateful_interactions" not in r for r in results if not r["project"].startswith("github-")),
+        "targeted":targeted,
+    }
+    report["targeted_stateful_acceptance"] = (
+        report["stateful_summary"]["incomplete_product_captures"] == 0 and
+        report["stateful_summary"]["exposed_child_actionability_failed"] == 0 and
+        all(t["total"] >= t["minimum"] and t["passed"] == t["total"] for t in targeted.values())
+    )
+    print("STATEFUL_INTERACTION_SUMMARY", json.dumps(report["stateful_summary"], sort_keys=True), flush=True)
+    print("TARGETED_STATEFUL_ACCEPTANCE", report["targeted_stateful_acceptance"], flush=True)
+    report["interaction_counts"] = interaction_counts
+    report["interaction_scope"] = "Diagnostic stage; distinguish actual native interactions from trial-only actionability, link HTTP status and outstanding behavior. Existing render/accessibility/journey gates unchanged."
+    print("PUBLIC_INTERACTION_SUMMARY", json.dumps(interaction_counts, sort_keys=True), flush=True)
     (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("ECOSYSTEM_SUMMARY", report["passed"], "/", report["total"], flush=True)
     print("PRODUCT_ACCESSIBILITY_SUMMARY", report["product_accessibility_passed"], "/", report["product_accessibility_total"], flush=True)
@@ -333,7 +670,8 @@ async def main():
     if (report["total"] != 152 or report["passed"] != 152
             or report["product_accessibility_total"] != 112
             or report["product_accessibility_passed"] != 112
-            or report["journey_passed"] != report["journey_total_expected"]):
+            or report["journey_passed"] != report["journey_total_expected"]
+            or not report["targeted_stateful_acceptance"]):
         raise SystemExit(1)
 
 
