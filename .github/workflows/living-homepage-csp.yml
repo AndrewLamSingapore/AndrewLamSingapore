@@ -31,11 +31,19 @@ jobs:
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium webkit
       - name: Verify actual homepage under enforced candidate CSP
-        run: python scripts/living-homepage-csp.py
+        run: |
+          python scripts/living-homepage-csp.py
+          git -C candidate diff --check
+          test "$(git -C candidate diff --name-only)" = index.html
+          git -C candidate diff --binary > living-homepage.patch
+          sha256sum living-homepage.patch > living-homepage.patch.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: living-homepage-csp-evidence
-          path: living-homepage.json
+          path: |
+            living-homepage.json
+            living-homepage.patch
+            living-homepage.patch.sha256
           retention-days: 14
           if-no-files-found: error
