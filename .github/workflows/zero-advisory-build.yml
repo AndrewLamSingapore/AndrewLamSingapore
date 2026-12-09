@@ -1,0 +1,100 @@
+name: Zero advisory candidate build qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/zero-advisory-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact zero-advisory experimental manifest and lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48208929491 --repo AndrewLamSingapore/AndrewLamSingapore --name clean-dependency-evidence --dir manifests
+          printf '%s\n' '9f9e071ed96d1977ac6be11926a122b5e2cba534ce9eb6e3761bf26cc22acd9f  manifests/studio-experimental/package.json' '1aee972087b5d69bedc8a79e04c1b06b1c57224adac2a59993cb404f0ed5c1ed  manifests/studio-experimental/package-lock.json' | sha256sum -c -
+          test "$(git -C candidate rev-parse HEAD)" = 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+          cp manifests/studio-experimental/package{,-lock}.json candidate/studio/
+      - name: Install exact candidate without lifecycle scripts
+        working-directory: candidate/studio
+        run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
+      - name: Verify matched runtime React and build under isolated fixture identity
+        working-directory: candidate/studio
+        run: |
+          node -e 'const a=require("react/package.json").version,b=require("react-dom/package.json").version;if(a!==b||a!=="19.3.1")throw Error(a+" vs "+b);console.log("Matched React",a)'
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for name in ('sanity.config.ts','sanity.cli.ts'):
+              path=Path(name)
+              content=path.read_text()
+              content, project=re.subn(r"projectId:\s*'[^']+'", "projectId: 'fixture0'",content)
+              content, dataset=re.subn(r"dataset:\s*'[^']+'", "dataset: 'fixture'",content)
+              assert project==1 and dataset==1
+              content=re.sub(r"appId:\s*'[^']+'", "appId: 'fixture0'",content)
+              path.write_text(content)
+          PY
+          mkdir -p "$RUNNER_TEMP/studio-home"
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH="$PATH" HOME="$RUNNER_TEMP/studio-home" CI=true SANITY_TELEMETRY_DISABLED=1 npm run build
+          test -s dist/index.html
+          echo 'PASS network-isolated Studio build under zero-advisory candidate'
+  velyqua:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: d7c7303b6c5110b856abfb41aef367e8a19d2eef
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify dependency evidence and stage previously accepted offline correction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48208929491 --repo AndrewLamSingapore/AndrewLamSingapore --name clean-dependency-evidence --dir manifests
+          printf '%s\n' 'fce8e6c10dc78cb019803c20491c93a15df3a9042e1162f5613f3b4dc06b6416  manifests/velyqua/package.json' '8cd4c098960f8926a9a43a0cdeb34c02eaae9492298f19cada419a003846d7bd  manifests/velyqua/package-lock.json' | sha256sum -c -
+          test "$(git -C candidate rev-parse HEAD)" = d7c7303b6c5110b856abfb41aef367e8a19d2eef
+          cp manifests/velyqua/package{,-lock}.json candidate/
+          python3 scripts/velyqua-offline-test-correction.py candidate
+          git -C candidate diff --exit-code -- vercel.json App.tsx public
+      - name: Install exact candidate and run engineering checks
+        working-directory: candidate
+        run: |
+          npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
+          npm run verify
+          npm run export:ios
+          npm run build
+      - name: Install isolated browser fixture dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/candidate-browser"
+          "$RUNNER_TEMP/candidate-browser/bin/pip" install playwright==1.62.0
+          "$RUNNER_TEMP/candidate-browser/bin/playwright" install --with-deps chromium
+      - name: Qualify guest, framing and worker-controlled offline functionality
+        working-directory: candidate
+        run: |
+          python3 scripts/csp-fixture.py &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/ -o /dev/null
+          "$RUNNER_TEMP/candidate-browser/bin/python" scripts/warning-handoff.py http://127.0.0.1:8080/
