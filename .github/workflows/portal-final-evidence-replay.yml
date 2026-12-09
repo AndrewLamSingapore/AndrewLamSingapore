@@ -1,0 +1,61 @@
+name: Final Portal evidence replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/portal-final-evidence-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          path: candidate
+          persist-credentials: false
+      - name: Retrieve only pinned qualification evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48237646244 --repo AndrewLamSingapore/AndrewLamSingapore --name portal-final-rendering-evidence --dir "$RUNNER_TEMP/original"
+      - name: Verify checksum, changed paths and original candidate tree, then reverse
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/original"
+          cd "$root"
+          test "$(wc -l < SHA256SUMS)" = 1
+          grep -Eq '^[a-f0-9]{64}  portal-final-rendering\.patch$' SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cd "$GITHUB_WORKSPACE/candidate"
+          test "$(git rev-parse HEAD)" = b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          test -z "$(git status --porcelain)"
+          original="$(git rev-parse HEAD^{tree})"
+          patch="$root/portal-final-rendering.patch"
+          git apply --check --index "$patch"
+          git apply --index "$patch"
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort | paste -sd,)" = app.js,evidence-lab.js,living.js,prime.js,v2.js
+          candidate="$(git write-tree)"
+          test "$candidate" = "$(cat "$root/candidate-tree.txt")"
+          git diff --cached --binary > "$RUNNER_TEMP/reproduced.patch"
+          cmp "$patch" "$RUNNER_TEMP/reproduced.patch"
+          git apply --reverse --check --index "$patch"
+          git apply --reverse --index "$patch"
+          test "$(git write-tree)" = "$original"
+          test -z "$(git status --porcelain)"
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p selected
+          cp "$root"/{portal-final-rendering.patch,SHA256SUMS,candidate-tree.txt} selected/
+          printf 'PORTAL_FINAL_REPLAY base=%s original_tree=%s candidate_tree=%s restored_tree=%s exact_patch=true\n' b526b929da5aea01abf7ba9f2603d9f6c31f0fd8 "$original" "$candidate" "$original"
+          cat selected/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: selected-final-portal-patch
+          path: selected/
+          retention-days: 14
+          if-no-files-found: error
