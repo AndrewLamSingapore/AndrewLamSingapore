@@ -1,0 +1,47 @@
+name: ORQEVIA independent runtime preflight
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-independent-runtime-preflight.yml'
+      - 'scripts/orqevia-independent-runtime-probe.py'
+      - 'scripts/orqevia-independent-runtime.Dockerfile'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 1dbca204f50a56010ee34d9be256d40d0925c092
+          path: archive
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: candidate
+          persist-credentials: false
+      - name: Apply durable exact candidate and build separate qualification image
+        run: |
+          set -euo pipefail
+          patch="$PWD/archive/docs/qualification/candidates/20261209/orqevia/integrated.patch"
+          echo "b4faa705877f0ef646185595b3f53db6ac8a3683d4f3865dfe42f538d5a3c7b9  $patch" | sha256sum -c -
+          test "$(git -C candidate rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          git -C candidate apply --check "$patch"
+          git -C candidate apply "$patch"
+          git -C candidate diff --check
+          test "$(git -C candidate diff --name-only | wc -l)" = 5
+          cp scripts/orqevia-independent-runtime-probe.py candidate/qualification-probe.py
+          docker build -f scripts/orqevia-independent-runtime.Dockerfile --build-arg BASE_REVISION=88ac6388a82a93efa8c4129098c3c1175bd27664 --build-arg PATCH_SHA256=b4faa705877f0ef646185595b3f53db6ac8a3683d4f3865dfe42f538d5a3c7b9 -t oq-independent:qualification candidate
+          docker image inspect oq-independent:qualification --format '{{.Id}}'
+      - name: Execute actual standalone gateway with no network or owner storage
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 768m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700 --tmpfs /run/orqevia-integration:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700 oq-independent:qualification
