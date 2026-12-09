@@ -1,0 +1,66 @@
+name: ORQEVIA integrated candidate qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-integrated-candidate.yml'
+      - 'scripts/orqevia-repeated-load.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify pin and prepare identical isolated dependencies
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          python -m venv "$RUNNER_TEMP/oq-integrated"
+          "$RUNNER_TEMP/oq-integrated/bin/python" -m pip install --only-binary=:all: -r candidate/requirements.txt pytest==9.2.0
+          mkdir -p "$RUNNER_TEMP/oq-home" "$RUNNER_TEMP/oq-data" evidence
+      - name: Baseline repeated load
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-integrated/bin/python" ../scripts/orqevia-repeated-load.py baseline
+          mv repeated-load.json ../evidence/baseline-load.json
+      - name: Combine qualified corrections and record exact diff
+        run: |
+          python scripts/orqevia-sql-hardening.py candidate
+          python scripts/orqevia-contention-candidate.py candidate
+          git -C candidate diff --check
+          test "$(git -C candidate diff --name-only | wc -l)" = 5
+          git -C candidate diff --binary > evidence/integrated.patch
+          sha256sum evidence/integrated.patch > evidence/integrated.patch.sha256
+      - name: Combined functional and affected-module regression
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" CI=true PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$RUNNER_TEMP/oq-integrated/bin/python" -m pytest -q --junitxml=../evidence/integrated-results.xml tests/test_gateway_qualification.py tests/test_gateway_receipts.py tests/test_integration_identity.py tests/test_integration_credential_lifecycle.py tests/test_integration_tenant_records.py tests/test_portal_api.py tests/test_velyqua_api.py tests/test_portfolio_relay.py tests/test_trust_fabric_v1.py tests/test_observability_health.py tests/test_agent_coaching.py tests/test_background_admission.py tests/test_job_queue.py tests/test_offline_survival.py tests/test_coaching_execution_budgets.py tests/test_coaching_observation.py tests/test_coaching_output_contract.py
+      - name: Combined candidate repeated load and recovery
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-integrated/bin/python" ../scripts/orqevia-repeated-load.py candidate
+          mv repeated-load.json ../evidence/candidate-load.json
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-integrated/bin/python" ../scripts/orqevia-recovery-performance.py
+          mv orqevia-recovery-performance.json ../evidence/integrated-recovery.json
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-integrated/bin/python" ../scripts/orqevia-multiprocess.py
+          mv multiprocess.json ../evidence/integrated-multiprocess.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: orqevia-integrated-candidate
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
