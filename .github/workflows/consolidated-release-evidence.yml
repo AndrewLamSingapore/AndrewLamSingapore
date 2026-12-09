@@ -1,0 +1,36 @@
+name: Consolidated release evidence preparation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/consolidated-release-evidence.yml'
+      - 'scripts/consolidated-release-evidence.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Retrieve pinned successful qualification artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48218571520 --name velyqua-consolidated-release-evidence --dir release-inputs/velyqua
+          gh run download 48218985783 --name portal-consolidated-release-evidence --dir release-inputs/portal
+          gh run download 48235866099 --name studio-browser-evidence --dir release-inputs/studio
+          gh run download 48235789158 --name living-homepage-csp-evidence --dir release-inputs/living
+      - name: Verify original checksums and exact expected changed paths
+        run: python3 scripts/consolidated-release-evidence.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: selected-consolidated-release-patches
+          path: release-evidence/
+          retention-days: 14
+          if-no-files-found: error
