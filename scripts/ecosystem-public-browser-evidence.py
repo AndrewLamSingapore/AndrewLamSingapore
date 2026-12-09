@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -106,6 +107,20 @@ PUBLIC_DESTINATIONS = {v.rstrip("/") for v in DESTINATIONS.values()}
 LINK_CHECKS = {}
 
 
+async def classify_accessible_name(loc, entry):
+    # DOM text is not the accessible name. Keep browser-produced evidence,
+    # and distinguish a named control from a genuinely unresolved name.
+    entry["name_review_required"] = True
+    try:
+        snapshot = await loc.aria_snapshot(timeout=1000)
+        entry["accessible_snapshot"] = snapshot[:300]
+        if re.match(r'^\s*-\s+[\w-]+\s+"(?:[^"\\]|\\.)+"', snapshot):
+            entry["accessible_name_observed"] = True
+            entry["name_review_required"] = False
+    except Exception as exc:
+        entry["accessible_snapshot_error"] = str(exc)[-500:]
+
+
 async def inspect_interactions(page, context, controls, name):
     """Exercise safe native interactions; do not activate unknown handlers or forms.
 
@@ -155,12 +170,8 @@ async def inspect_interactions(page, context, controls, name):
             continue
         c["interaction_status"] = "actionable_behavior_unverified"
         if not c["label"]:
-            c["name_review_required"] = True
-            count("exposed_name_review_required")
-            try:
-                c["accessible_snapshot"] = (await loc.aria_snapshot(timeout=1000))[:300]
-            except Exception as exc:
-                c["accessible_snapshot_error"] = str(exc)[-500:]
+            await classify_accessible_name(loc, c)
+            count("exposed_name_review_required" if c["name_review_required"] else "accessible_name_observed")
         try:
             kind = await loc.evaluate("""e => ({
                 nativeSummary:e.tagName==='SUMMARY' && e.parentElement?.tagName==='DETAILS' && !e.hasAttribute('onclick'),
@@ -260,7 +271,41 @@ async def inspect_stateful_controls(page, name, url, controls):
             return
         summary = detail.locator(":scope > summary").first
         if not await summary.count() or not await summary.is_visible():
-            evidence.append({"kind":"native_details","passed":False,"error":"summary absent or not visible; state requires review"})
+            if name == "authority-engine" and await detail.evaluate("e => e.matches('#site-navigation .v2-project-menu') && !e.getClientRects().length"):
+                # The V2 header keeps the same Projects disclosure inside a
+                # responsive navigation panel. Exercise both nested states.
+                async def mobile_menu():
+                    expected = await detail.locator("a[href]").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
+                    assert set(expected) == {"/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"}, expected
+                    toggle = page.locator("button.v2-menu-toggle[aria-controls='site-navigation']")
+                    nav = page.locator("#site-navigation")
+                    await toggle.click(timeout=3000)
+                    await nav.wait_for(state="visible", timeout=3000)
+                    assert await toggle.get_attribute("aria-expanded") == "true"
+                    await summary.click(timeout=3000)
+                    assert await detail.evaluate("e=>e.open")
+                    found = []
+                    for href in expected:
+                        link = detail.locator("a[href='"+href+"']")
+                        assert await link.count() == 1 and await link.is_visible(), href
+                        assert (await link.inner_text()).strip(), href
+                        await link.click(trial=True, timeout=3000)
+                        found.append(href)
+                    await detail.locator("a").first.focus()
+                    await page.keyboard.press("Escape")
+                    await nav.wait_for(state="hidden", timeout=3000)
+                    assert await toggle.get_attribute("aria-expanded") == "false"
+                    assert not await detail.evaluate("e=>e.open")
+                    await toggle.click(timeout=3000)
+                    await summary.click(timeout=3000)
+                    await detail.locator("a[href='/orqevia']").click(timeout=3000)
+                    await page.wait_for_url("**/orqevia", timeout=10000)
+                    await nav.wait_for(state="hidden", timeout=3000)
+                    await reset()
+                    return {"equivalent_project_links":found,"escape_closes":True,"route_activation":"/orqevia","restored":True}
+                await record("authority_mobile_navigation", "desktop Projects menu responsive replacement", mobile_menu)
+            else:
+                evidence.append({"kind":"native_details","passed":False,"error":"summary absent or not visible; state requires review"})
             return
         label = (await summary.inner_text())[:160]
         before = await detail.evaluate("e => e.open")
@@ -281,11 +326,7 @@ async def inspect_stateful_controls(page, name, url, controls):
                     entry["status"] = "deferred_not_exposed"
                 else:
                     if not entry["label"]:
-                        entry["name_review_required"] = True
-                        try:
-                            entry["accessible_snapshot"] = (await child.aria_snapshot(timeout=1000))[:300]
-                        except Exception as exc:
-                            entry["accessible_snapshot_error"] = str(exc)[-500:]
+                        await classify_accessible_name(child, entry)
                     try:
                         await child.click(trial=True, timeout=1500)
                         entry["status"] = "actionable_behavior_unverified"
@@ -640,7 +681,7 @@ async def main():
     stateful = [x for r in results for x in r.get("stateful_interactions", [])]
     children = [c for x in stateful if isinstance(x.get("details"), list) for c in x["details"]]
     targeted = {}
-    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("native_details_open", 144), ("native_details_restore", 144)):
+    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("native_details_open", 144), ("native_details_restore", 144), ("authority_mobile_navigation", 4)):
         tests = [x for x in stateful if x["kind"] == kind]
         targeted[kind] = {"passed":sum(x["passed"] for x in tests), "total":len(tests), "minimum":minimum}
     report["stateful_summary"] = {
@@ -654,6 +695,9 @@ async def main():
     report["targeted_stateful_acceptance"] = (
         report["stateful_summary"]["incomplete_product_captures"] == 0 and
         report["stateful_summary"]["exposed_child_actionability_failed"] == 0 and
+        report["stateful_summary"]["passed"] == report["stateful_summary"]["total"] and
+        report["stateful_summary"]["exposed_child_name_review"] == 0 and
+        interaction_counts.get("exposed_name_review_required", 0) == 0 and
         all(t["total"] >= t["minimum"] and t["passed"] == t["total"] for t in targeted.values())
     )
     print("STATEFUL_INTERACTION_SUMMARY", json.dumps(report["stateful_summary"], sort_keys=True), flush=True)
