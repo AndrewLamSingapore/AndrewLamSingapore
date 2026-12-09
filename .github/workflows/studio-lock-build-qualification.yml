@@ -1,0 +1,79 @@
+name: Studio critical-fix build qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/studio-lock-build-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Retrieve exact reviewed compatible candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48207424475 --repo AndrewLamSingapore/AndrewLamSingapore --name dependency-remediation-candidates --dir manifests
+          printf '%s\n' '690b0ab2b88c9c284b5baf2237fb9365fed67c363ef94787e4b0c1bf9c8636f1  manifests/authority-studio/package.json' 'e41c256b8859e03ac20a6f0f2f16f1aafc508bef165d1f3096cfd6424339776b  manifests/authority-studio/package-lock.json' | sha256sum -c -
+          test "$(git -C candidate rev-parse HEAD)" = 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+          cmp manifests/authority-studio/package.json candidate/studio/package.json
+          cp manifests/authority-studio/package-lock.json candidate/studio/package-lock.json
+      - name: Derive separately identified React-aligned candidate
+        working-directory: candidate/studio
+        run: |
+          set -euo pipefail
+          # Preserve the original candidate digests above. This is a new derivative, not the original lock.
+          npm install --package-lock-only --ignore-scripts --save-exact --registry=https://registry.npmjs.org/ --no-audit --no-fund react@19.3.1 react-dom@19.3.1
+          node -e 'const p=require("./package.json"), l=require("./package-lock.json"); for(const n of ["react","react-dom"]) {if(p.dependencies[n]!=="19.3.1" || l.packages["node_modules/"+n].version!=="19.3.1") process.exit(1)}'
+          mkdir -p ../../studio-derived-evidence
+          cp package.json package-lock.json ../../studio-derived-evidence/
+          (cd ../../studio-derived-evidence && sha256sum package.json package-lock.json > SHA256SUMS)
+          npm audit --json --registry=https://registry.npmjs.org/ > ../../studio-derived-evidence/npm-audit.json || test "$?" -eq 1
+          node -e 'const a=require("../../studio-derived-evidence/npm-audit.json"); if(a.error || !a.metadata?.vulnerabilities || a.metadata.vulnerabilities.critical !== 0) process.exit(1)'
+      - name: Install React-aligned derivative without lifecycle scripts
+        working-directory: candidate/studio
+        run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
+      - name: Build Studio against an isolated fixture identity
+        working-directory: candidate/studio
+        env:
+          SANITY_TELEMETRY_DISABLED: '1'
+          CI: 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for name in ('sanity.config.ts', 'sanity.cli.ts'):
+              path = Path(name)
+              content = path.read_text()
+              content, project = re.subn(r"projectId:\s*'[^']+'", "projectId: 'fixture0'", content)
+              content, dataset = re.subn(r"dataset:\s*'[^']+'", "dataset: 'fixture'", content)
+              assert project == 1 and dataset == 1
+              content = re.sub(r"appId:\s*'[^']+'", "appId: 'fixture0'", content)
+              path.write_text(content)
+          PY
+          # No network during actual compilation, no hosted Sanity access or deployment.
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env PATH="$PATH" HOME="$HOME" CI=true SANITY_TELEMETRY_DISABLED=1 npm run build
+          test -s dist/index.html
+          echo 'PASS isolated Studio build under separately hashed React-aligned derivative'
+
+      - name: Preserve derivative and security audit independently of build outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: studio-react-aligned-candidate
+          path: studio-derived-evidence/
+          retention-days: 14
+          if-no-files-found: warn
