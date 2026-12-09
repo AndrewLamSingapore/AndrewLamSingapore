@@ -34,6 +34,58 @@ jobs:
               "sky-tablet": "https://sky-tablet.vercel.app/",
               "maxwell": "https://maxwell-operations-toolkit.vercel.app/",
           }
+          def parse_policies(values):
+              # Each header can contain comma-separated serialized policies.
+              # First occurrence of a directive wins within each policy.
+              policies = []
+              for value in values:
+                  for raw in value.split(","):
+                      policy = {}
+                      for part in raw.split(";"):
+                          tokens = part.strip().split()
+                          if tokens:
+                              policy.setdefault(tokens[0].lower(), [x.lower() for x in tokens[1:]])
+                      if policy:
+                          policies.append(policy)
+              return policies
+
+          def policy_facts(enforced, report_only):
+              policies = parse_policies(enforced)
+              staged = parse_policies(report_only)
+              def sources(p, kind):
+                  fallback = "script-src" if kind.startswith("script-src-") else "style-src" if kind.startswith("style-src-") else kind
+                  return p.get(kind, p.get(fallback, p.get("default-src", [])))
+              def any_token(kind, token):
+                  return any(token in sources(p,kind) for p in policies)
+              return {
+                  "enforced_csp_present":bool(policies),
+                  "enforced_content_policy_present":any("default-src" in p or "script-src" in p or "script-src-elem" in p for p in policies),
+                  "report_only_csp_present":bool(staged),
+                  "csp_directive_names":sorted({key for p in policies for key in p}),
+                  "report_only_directive_names":sorted({key for p in staged for key in p}),
+                  "csp_frame_ancestors_present":any("frame-ancestors" in p for p in policies),
+                  "csp_script_inline_token":any_token("script-src","'unsafe-inline'") or any_token("script-src-elem","'unsafe-inline'") or any_token("script-src-attr","'unsafe-inline'"),
+                  "csp_script_eval_token":any_token("script-src","'unsafe-eval'"),
+                  "csp_style_inline_token":any_token("style-src","'unsafe-inline'") or any_token("style-src-elem","'unsafe-inline'") or any_token("style-src-attr","'unsafe-inline'"),
+                  "csp_multiple_policies":len(policies)>1,
+              }
+
+          # Regression fixtures: frame-only is not script protection, and
+          # inline styles are not inline scripts. Report-only is not enforcement.
+          p = policy_facts(["frame-ancestors 'self'"], ["default-src 'self'"])
+          assert p["enforced_csp_present"] and not p["enforced_content_policy_present"] and p["report_only_csp_present"]
+          p = policy_facts(["default-src 'self'; script-src 'self'; style-src 'unsafe-inline'"], [])
+          assert p["enforced_content_policy_present"] and p["csp_style_inline_token"] and not p["csp_script_inline_token"]
+          p = policy_facts(["default-src 'unsafe-inline'"], [])
+          assert p["csp_script_inline_token"]
+          p = policy_facts(["default-src 'unsafe-inline'; script-src 'self'"], [])
+          assert not p["csp_script_inline_token"]
+          p = policy_facts(["script-src 'self'; script-src-attr 'unsafe-inline'"], [])
+          assert p["csp_script_inline_token"]
+          p = policy_facts(["script-src 'self'; script-src 'unsafe-inline'"], [])
+          assert not p["csp_script_inline_token"]
+          p = policy_facts([], ["script-src 'self'"])
+          assert not p["enforced_csp_present"] and not p["enforced_content_policy_present"]
           ctx = ssl.create_default_context()
           ctx.minimum_version = ssl.TLSVersion.TLSv1_2
           results = []
@@ -67,10 +119,12 @@ jobs:
                           item["redirects"] = hop
                           item["final_url"] = current
                           h = {k.lower():v for k,v in response.getheaders()}
-                          csp = h.get("content-security-policy","")
+                          policy = policy_facts(
+                              [v for k,v in response.getheaders() if k.lower()=="content-security-policy"],
+                              [v for k,v in response.getheaders() if k.lower()=="content-security-policy-report-only"],
+                          )
                           hsts = h.get("strict-transport-security","")
                           age = re.search(r"(?:^|;)\s*max-age\s*=\s*(\d+)",hsts,re.I)
-                          directives = {part.strip().split()[0].lower() for part in csp.split(";") if part.strip()}
                           xfo = h.get("x-frame-options","").strip().upper()
                           cookie_fields = [v for k,v in response.getheaders() if k.lower()=="set-cookie"]
                           cookie_flags = [
@@ -80,12 +134,8 @@ jobs:
                           item["observations"] = {
                               "hsts_present":bool(hsts),
                               "hsts_max_age_seconds":int(age.group(1)) if age else None,
-                              "enforced_csp_present":bool(csp),
-                              "report_only_csp_present":bool(h.get("content-security-policy-report-only")),
-                              "csp_directive_names":sorted(directives),
-                              "csp_unsafe_inline_token_present":"'unsafe-inline'" in csp,
-                              "csp_unsafe_eval_token_present":"'unsafe-eval'" in csp,
-                              "frame_policy_present":"frame-ancestors" in directives or xfo in ("DENY","SAMEORIGIN"),
+                              **policy,
+                              "frame_policy_present":policy["csp_frame_ancestors_present"] or xfo in ("DENY","SAMEORIGIN"),
                               "nosniff":h.get("x-content-type-options","").strip().lower()=="nosniff",
                               "referrer_policy_present":bool(h.get("referrer-policy")),
                               "permissions_policy_present":bool(h.get("permissions-policy")),
@@ -95,12 +145,19 @@ jobs:
                               "cookies_without_samesite":sum("samesite" not in flags for flags in cookie_flags),
                           }
                           o=item["observations"]
-                          for key in ("hsts_present","enforced_csp_present","frame_policy_present","nosniff","referrer_policy_present","permissions_policy_present"):
+                          for key in ("hsts_present","enforced_content_policy_present","frame_policy_present","nosniff","referrer_policy_present","permissions_policy_present"):
                               if not o[key]:
                                   item["review"].append(key+" absent")
-                          for key in ("csp_unsafe_inline_token_present","csp_unsafe_eval_token_present","cookies_without_secure","cookies_without_httponly","cookies_without_samesite"):
+                          for key in ("csp_script_inline_token","csp_script_eval_token","cookies_without_secure","cookies_without_httponly","cookies_without_samesite"):
                               if o[key]:
                                   item["review"].append(key+" requires context review")
+                          item["informational"] = []
+                          if o["csp_style_inline_token"]:
+                              item["informational"].append("inline style token present; distinct from script policy")
+                          if o["report_only_csp_present"]:
+                              item["informational"].append("report-only policy present; no enforcement or reporting delivery inferred")
+                          if o["csp_multiple_policies"]:
+                              item["informational"].append("multiple enforced policies; token presence is not effective browser permission")
                           if age and int(age.group(1))<15552000:
                               item["review"].append("HSTS max-age below 180 days; review rollout policy")
                           item["transport_passed"] = response.status == 200 and "text/html" in h.get("content-type","").lower()
@@ -116,6 +173,8 @@ jobs:
               print("PUBLIC_SECURITY_OBSERVATION",json.dumps(item,sort_keys=True),flush=True)
           report = {
               "observed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "methodology_version":2,
+              "comparison_note":"Version 1 counted inline style tokens as generic CSP review and treated any CSP header as content policy. Version 2 distinguishes them; counts are not directly comparable.",
               "scope": "Seven allowlisted anonymous public HTML entry points; HTTPS certificate validation, same-origin GET response headers and single header timing. No authentication, writes, payload injection, dependency or source scan, vulnerability certification, physical-device test or performance SLA.",
               "transport_passed":sum(r["transport_passed"] for r in results),
               "total":len(results),
