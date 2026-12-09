@@ -39,6 +39,17 @@ jobs:
           test "$(git -C candidate rev-parse HEAD)" = 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
           cp "$root/package.json.txt" candidate/studio/package.json
           cp "$root/package-lock.json.txt" candidate/studio/package-lock.json
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('candidate/studio/sanity.cli.ts')
+          s=p.read_text()
+          assert s.count('autoUpdates: true')==1
+          p.write_text(s.replace('autoUpdates: true','autoUpdates: false'))
+          PY
+          git -C candidate diff --check
+          mkdir -p studio-evidence
+          git -C candidate diff --binary -- studio/package.json studio/package-lock.json studio/sanity.cli.ts > studio-evidence/studio-combined.patch
+          (cd studio-evidence && sha256sum studio-combined.patch > SHA256SUMS)
       - name: Install exact candidate without lifecycle scripts
         working-directory: candidate/studio
         run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
@@ -61,6 +72,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/studio-home"
           sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH="$PATH" HOME="$RUNNER_TEMP/studio-home" CI=true SANITY_TELEMETRY_DISABLED=1 npm run build
           test -s dist/index.html
+          if grep -q "sanity-cdn.com/v1/modules" dist/index.html; then echo "Remote module import map remains"; exit 1; fi
           echo 'PASS network-isolated Studio build under zero-advisory candidate'
       - name: Install independent browser tooling
         run: |
@@ -80,6 +92,7 @@ jobs:
         with:
           name: studio-browser-evidence
           path: |
+            studio-evidence/
             studio-browser.json
             studio-audit.json
             studio-audit-runtime.json
