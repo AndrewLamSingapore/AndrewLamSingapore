@@ -1,0 +1,38 @@
+name: ORQEVIA isolated operational gateway qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-isolated-gateway.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify pinned source and install test dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          python -m venv "$RUNNER_TEMP/oq-qualification"
+          "$RUNNER_TEMP/oq-qualification/bin/python" -m pip install --only-binary=:all: -r requirements.txt pytest==9.2.0
+      - name: Run offline synthetic gateway and integration tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/oq-home" "$RUNNER_TEMP/oq-data"
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" CI=true PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$RUNNER_TEMP/oq-qualification/bin/python" -m pytest -q --junitxml=orqevia-gateway-results.xml tests/test_gateway_qualification.py tests/test_gateway_receipts.py tests/test_integration_identity.py tests/test_integration_credential_lifecycle.py tests/test_integration_tenant_records.py tests/test_portal_api.py tests/test_velyqua_api.py tests/test_portfolio_relay.py tests/test_trust_fabric_v1.py tests/test_observability_health.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: orqevia-gateway-results
+          path: orqevia-gateway-results.xml
+          retention-days: 14
+          if-no-files-found: error
