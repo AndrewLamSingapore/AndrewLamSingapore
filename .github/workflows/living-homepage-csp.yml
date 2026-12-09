@@ -1,0 +1,49 @@
+name: Living Worlds homepage CSP qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/living-homepage-csp.yml'
+      - 'scripts/living-homepage-csp.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  homepage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/living-worlds
+          ref: 0167662cda79d0edf9b740a5eae31aef2e64f4aa
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify pinned candidate and install browser tooling
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = 0167662cda79d0edf9b740a5eae31aef2e64f4aa
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Verify actual homepage under enforced candidate CSP
+        run: |
+          python scripts/living-homepage-csp.py
+          git -C candidate diff --check
+          test "$(git -C candidate diff --name-only)" = index.html
+          git -C candidate diff --binary > living-homepage.patch
+          sha256sum living-homepage.patch > living-homepage.patch.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: living-homepage-csp-evidence
+          path: |
+            living-homepage.json
+            living-homepage.patch
+            living-homepage.patch.sha256
+          retention-days: 14
+          if-no-files-found: error
