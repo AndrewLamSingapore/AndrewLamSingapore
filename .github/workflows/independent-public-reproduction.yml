@@ -1,0 +1,127 @@
+name: Active ecosystem independent public reproduction and browser acceptance
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/independent-public-reproduction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  # Historical coursework is independently inspected only by the manual historical workflow.
+  # Its existing failed observations remain failed; no active browser or source gate is weakened.
+  source:
+    name: Reproduce ${{ matrix.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {"repository":"AndrewLamSingapore","revision":"75f5c1cf828c3b0c39ed6cc218ea4f3c5d9a7c4e","node":"22","kind":"profile"}
+          - {"repository":"authority-engine","revision":"1dbc3c8be8dc12e6e83e76beae4e42c419199ce3","node":"22","kind":"node"}
+          - {"repository":"orqevia","revision":"febb9b35eb0c6a610a5f6454feee7f03cc24235f","node":"22","kind":"orqevia"}
+          - {"repository":"velyqua","revision":"3031bffe5ee6f5eaf62c377a99dd7273962c932e","node":"22","kind":"node"}
+          - {"repository":"velyqua-website","revision":"6e8d60299bdf099890079158113453521305e5be","node":"22","kind":"node"}
+          - {"repository":"the-portal","revision":"c5f92494e043449de99f29271068c3b7afb42b00","node":"22","kind":"node"}
+          - {"repository":"living-worlds","revision":"23cc5f2a84f9facf86cab5368b78bdb978556e4a","node":"24","kind":"node"}
+          - {"repository":"sky-tablet","revision":"77391d290e9d0b5f1391a483af91bbe43ffd539c","node":"24","kind":"node"}
+          - {"repository":"maxwell-operations-toolkit","revision":"9c60b839cabdd2a704a27c5a850a8a4755affe43","node":"22","kind":"maxwell"}
+    env:
+      REPOSITORY: ${{ matrix.repository }}
+      REVISION: ${{ matrix.revision }}
+      KIND: ${{ matrix.kind }}
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+      ORQEVIA_LOCAL_ONLY: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Acquire public source without account credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          git -c credential.helper= clone --no-checkout "https://github.com/AndrewLamSingapore/$REPOSITORY.git" source
+          git -C source checkout --detach "$REVISION"
+          test "$(git -C source rev-parse HEAD)" = "$REVISION"
+          git -C source fsck --no-dangling
+          mkdir -p evidence
+          { git -C source rev-parse HEAD; git -C source rev-parse HEAD^{tree}; python --version; node --version; npm --version; } | tee evidence/environment.txt
+      - name: Install and exercise reviewed public entry points
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd source
+          {
+            case "$KIND" in
+              profile)
+                test -s README.md
+                test -d docs/ecosystem
+                ;;
+              node)
+                sha256sum package-lock.json
+                npm ci --no-audit --no-fund
+                case "$REPOSITORY" in
+                  authority-engine) npm run check:server && npm run test:authority && npm run build ;;
+                  velyqua) npm run verify && npm run build ;;
+                  velyqua-website) npm run lint && npm run build ;;
+                  the-portal) npm run verify ;;
+                  living-worlds) npm test ;;
+                  sky-tablet) npm run check ;;
+                  *) exit 2 ;;
+                esac
+                ;;
+              orqevia)
+                python -m venv .audit-venv
+                source .audit-venv/bin/activate
+                python -m pip install uv
+                uv --version
+                uv sync --locked
+                uv run --locked python -m unittest discover -s tests -p test_public_execution_lab.py -v
+                uv run --locked python -m unittest discover -s tests -p test_local_inference_policy.py -v
+                uv run --locked python -m scripts.public_execution_lab --quantity 800 --units 70
+                ;;
+              maxwell)
+                python -m unittest discover -s tests -v
+                python -m maxwell_toolkit --operation unstuff --size 40ft --cartons 800 --skus 20 --crew 4 --json
+                ;;
+              *) exit 2 ;;
+            esac
+          } 2>&1 | tee ../evidence/reproduction.log
+          printf '%s\n' "PASS: $REPOSITORY $REVISION (bounded source checks)" | tee ../evidence/result.txt
+      - name: Preserve receipts even when a check fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reproduction-${{ matrix.repository }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
+  active-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+          npm install --prefix /tmp/qa-axe --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+      - run: python scripts/ecosystem-public-browser-evidence.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: current-active-browser
+          path: ecosystem-public-evidence/
+          retention-days: 14
+          if-no-files-found: warn
