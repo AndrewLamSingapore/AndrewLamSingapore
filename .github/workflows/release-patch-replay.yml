@@ -1,0 +1,81 @@
+name: Exact release patch replay and reversal
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-patch-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - product: velyqua
+            repo: velyqua
+            base: d7c7303b6c5110b856abfb41aef367e8a19d2eef
+            patch: velyqua-combined.patch
+            digest: cfc8bf4ffa7897f78813e7bd8d9c36f10b44d53aeda41758a46c2df3ed895093
+            count: 5
+          - product: portal
+            repo: the-portal
+            base: b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+            patch: portal-combined.patch
+            digest: b3466b4c6b3b91511c59730e1ffe4e96220c9c3466cfc8c59ae0cc3a29aa17ea
+            count: 3
+          - product: studio
+            repo: authority-engine
+            base: 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+            patch: studio-combined.patch
+            digest: 10677a91b21ad66e240926f5fcffd6c16f5b489318c74a5ad26584e8e1cd40dd
+            count: 3
+          - product: living
+            repo: living-worlds
+            base: 0167662cda79d0edf9b740a5eae31aef2e64f4aa
+            patch: living-homepage.patch
+            digest: 614c886602141e94ab170f9198dd99a3e6afef6bc90084fb0f03b6ed3ae03476
+            count: 1
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/${{ matrix.repo }}
+          ref: ${{ matrix.base }}
+          path: candidate
+          persist-credentials: false
+      - name: Retrieve checksum-verified selected evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48236684738 --repo AndrewLamSingapore/AndrewLamSingapore --name selected-consolidated-release-patches --dir "$RUNNER_TEMP/selected"
+      - name: Replay and reverse exact candidate without executing source
+        env:
+          BASE: ${{ matrix.base }}
+          PATCH_NAME: ${{ matrix.patch }}
+          DIGEST: ${{ matrix.digest }}
+          COUNT: ${{ matrix.count }}
+          PRODUCT: ${{ matrix.product }}
+        run: |
+          set -euo pipefail
+          patch="$RUNNER_TEMP/selected/$PATCH_NAME"
+          printf '%s\n' "$DIGEST  $patch" | sha256sum -c -
+          cd candidate
+          test "$(git rev-parse HEAD)" = "$BASE"
+          test -z "$(git status --porcelain)"
+          original="$(git rev-parse HEAD^{tree})"
+          git apply --check --index "$patch"
+          git apply --index "$patch"
+          git diff --cached --check
+          test "$(git diff --cached --name-only | wc -l)" = "$COUNT"
+          candidate="$(git write-tree)"
+          test "$candidate" != "$original"
+          git diff --cached --binary > "$RUNNER_TEMP/reproduced.patch"
+          cmp "$patch" "$RUNNER_TEMP/reproduced.patch"
+          git apply --reverse --check --index "$patch"
+          git apply --reverse --index "$patch"
+          test "$(git write-tree)" = "$original"
+          test -z "$(git status --porcelain)"
+          echo "RELEASE_REPLAY product=$PRODUCT base=$BASE original_tree=$original candidate_tree=$candidate restored_tree=$(git write-tree) files=$COUNT exact_patch=true clean_reverse=true"
