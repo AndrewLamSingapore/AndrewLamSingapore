@@ -15,7 +15,7 @@ mapping={
 }
 for filename,expected in manifest["schemas"].items():
     local=(root/"contracts"/filename).read_bytes()
-    origin=(canonical/filename).read_bytes()
+    origin=(canonical/"schemas"/filename).read_bytes()
     assert json.loads(local)==json.loads(origin),(name,filename)
     normalized=(json.dumps(json.loads(local),indent=2,ensure_ascii=False)+"\n").encode()
     assert hashlib.sha256(normalized).hexdigest()==expected,(name,filename)
