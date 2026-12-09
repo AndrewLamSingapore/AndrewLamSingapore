@@ -11,6 +11,12 @@ async def check(browser,engine):
     external=[]
     errors=[]
     writes=[]
+    console_errors=[]
+    failed_requests=[]
+    responses=[]
+    page.on("console",lambda m:console_errors.append(m.text[:300]) if m.type=="error" else None)
+    page.on("requestfailed",lambda q:failed_requests.append({"host":urlsplit(q.url).netloc,"path":urlsplit(q.url).path[:180],"failure":q.failure}))
+    page.on("response",lambda r:responses.append({"host":urlsplit(r.url).netloc,"path":urlsplit(r.url).path[:180],"status":r.status}) if r.status>=400 else None)
     page.on("pageerror",lambda e:errors.append(str(e)[:240]))
     async def route(r):
         req=r.request;u=urlsplit(req.url)
@@ -30,17 +36,16 @@ async def check(browser,engine):
     await context.route("**/*",route)
     try:
         await page.goto(BASE+"/",wait_until="domcontentloaded",timeout=25000)
-        await page.wait_for_timeout(6000)
+        # Wait for visible content, not just document parsing or a short fixed delay.
+        for _ in range(30):
+            if len((await page.locator("body").inner_text()).strip())>=15:break
+            await page.wait_for_timeout(1000)
         # Sanity needs identity and API for an authenticated Studio; require
         # meaningful rendered shell/login/error state rather than a blank root.
         text=(await page.locator("body").inner_text()).strip()
-        assert len(text)>=15, "Studio rendered no meaningful visible text"
-        assert any(k in text.lower() for k in ("sanity","sign in","log in","login","project","workspace","error","connect","retry","authentication","loading")), "Unrecognized Studio state: "+text[:200]
-        assert not any("incompatible react versions" in e.lower() or "invalid hook call" in e.lower() for e in errors),errors
-        # Fail if any product request attempts a real mutation, even blocked.
-        # SDK may attempt read-style POST queries; separately classify them,
-        # but no real transmission is permitted under this route fixture.
-        result={"engine":engine,"visible_text":text[:300],"blocked_external_hosts":sorted(set(external)),"blocked_non_read_requests":writes,"page_errors":errors,"scope":"Startup and visible safe offline/auth boundary only; no authenticated CMS editing, publishing, data retrieval or full functionality claim."}
+        recognized=any(k in text.lower() for k in ("sanity","sign in","log in","login","project","workspace","error","connect","retry","authentication","loading"))
+        react_failure=any("incompatible react versions" in e.lower() or "invalid hook call" in e.lower() for e in errors)
+        result={"engine":engine,"passed":len(text)>=15 and recognized and not react_failure,"visible_text":text[:300],"blocked_external_hosts":sorted(set(external)),"blocked_non_read_requests":writes,"page_errors":errors,"console_errors":console_errors[:20],"failed_requests":failed_requests[:30],"error_responses":responses[:30],"root_child_count":await page.locator("body").evaluate("e=>e.childElementCount"),"scripts":await page.locator("script[src]").evaluate_all("nodes=>nodes.map(e=>new URL(e.src).pathname)"),"scope":"Startup and visible safe offline/auth boundary only; no authenticated CMS functionality."}
         print("STUDIO_BROWSER_SUMMARY",json.dumps(result),flush=True)
         return result
     finally:await context.close()
@@ -52,4 +57,5 @@ async def main():
             try:rows.append(await check(browser,engine))
             finally:await browser.close()
     Path("studio-browser.json").write_text(json.dumps(rows,indent=2))
+    assert all(r["passed"] for r in rows), "Studio visible offline startup gate failed; see both-engine diagnostics"
 asyncio.run(main())
