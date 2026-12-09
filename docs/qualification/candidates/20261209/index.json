@@ -1,0 +1,54 @@
+{
+  "scope": "Exact selected candidate evidence; not installable project manifests or release authorization. Prior source-only qualification, no production changes.",
+  "entries": [
+    {
+      "path": "orqevia/integrated.patch",
+      "sha256": "b4faa705877f0ef646185595b3f53db6ac8a3683d4f3865dfe42f538d5a3c7b9",
+      "bytes": 8184,
+      "run": 48215576827,
+      "artifact": 16241119864
+    },
+    {
+      "path": "the-portal/rendering.patch",
+      "sha256": "27f50cd0add8098cddbdb66073a2ddeb14d4632f58af6fcca102405e869035b7",
+      "bytes": 8358,
+      "run": 48214079815,
+      "artifact": 16242077176
+    },
+    {
+      "path": "the-portal/living-rendering.patch",
+      "sha256": "b232960bbe6c53b72389291c932a4f8d2d5410ab77cfeb36587db0bbaa2406b1",
+      "bytes": 4568,
+      "run": 48214851678,
+      "artifact": 16241309429
+    },
+    {
+      "path": "studio-experimental/package.json.txt",
+      "sha256": "9f9e071ed96d1977ac6be11926a122b5e2cba534ce9eb6e3761bf26cc22acd9f",
+      "bytes": 1079,
+      "run": 48208929491,
+      "artifact": 16240815570
+    },
+    {
+      "path": "studio-experimental/package-lock.json.txt",
+      "sha256": "1aee972087b5d69bedc8a79e04c1b06b1c57224adac2a59993cb404f0ed5c1ed",
+      "bytes": 607901,
+      "run": 48208929491,
+      "artifact": 16240815570
+    },
+    {
+      "path": "velyqua/package.json.txt",
+      "sha256": "fce8e6c10dc78cb019803c20491c93a15df3a9042e1162f5613f3b4dc06b6416",
+      "bytes": 2431,
+      "run": 48208929491,
+      "artifact": 16240815570
+    },
+    {
+      "path": "velyqua/package-lock.json.txt",
+      "sha256": "8cd4c098960f8926a9a43a0cdeb34c02eaae9492298f19cada419a003846d7bd",
+      "bytes": 272292,
+      "run": 48208929491,
+      "artifact": 16240815570
+    }
+  ]
+}

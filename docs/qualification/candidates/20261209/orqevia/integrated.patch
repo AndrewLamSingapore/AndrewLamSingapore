@@ -1,0 +1,150 @@
+diff --git a/app/agent_coaching.py b/app/agent_coaching.py
+index 29798b5..4fe6f98 100644
+--- a/app/agent_coaching.py
++++ b/app/agent_coaching.py
+@@ -395,7 +395,9 @@ class CoachingController:
+                                    'assessment_event_id=excluded.assessment_event_id,assessment_job_id=excluded.assessment_job_id,'
+                                    'source_revision=excluded.source_revision,retained_epoch=excluded.retained_epoch',
+                                    (row['agent'],topic,probability_version,method,event_id,job['id'],self.source,self.clock()))
+-                column = row['phase']+'_pass'
++                column = {'baseline':'baseline_pass','practice':'practice_pass','acceptance':'acceptance_pass'}.get(row['phase'])
++                if column is None:
++                    raise ValueError('Unexpected coaching phase')
+                 db.execute('UPDATE coaching_sessions SET '+column+'=? WHERE id=?',(int(passed),row['id']))
+                 if row['phase']=='practice' and not passed and row['attempt']<self.attempts:
+                     next_phase,next_attempt,state = 'practice',row['attempt']+1,'READY'
+diff --git a/app/background_admission.py b/app/background_admission.py
+index 9c2b093..4bd9cdd 100644
+--- a/app/background_admission.py
++++ b/app/background_admission.py
+@@ -169,7 +169,7 @@ class BackgroundAdmission:
+                 if state["status"] != "PAUSED":
+                     raise ValueError("Verification requires an explicit paused state")
+                 columns = [r["name"] for r in db.execute("PRAGMA table_info(compute_jobs)")]
+-                if not columns or any(not name.replace("_", "").isalnum() for name in columns):
++                if not columns or any(not name.isascii() or not name.replace("_", "").isalnum() for name in columns):
+                     raise ValueError("Unexpected compute schema")
+                 replacements = {"id": "?", "status": "'queued'", "priority": "10", "attempts": "0"}
+                 expressions = ",".join(replacements.get(c, c) for c in columns)
+diff --git a/app/gateway_receipts.py b/app/gateway_receipts.py
+index 22a663b..307607c 100644
+--- a/app/gateway_receipts.py
++++ b/app/gateway_receipts.py
+@@ -4,6 +4,7 @@ from contextlib import closing
+ import hashlib
+ import json
+ import sqlite3
++import threading
+ from uuid import UUID
+ 
+ from fastapi import HTTPException
+@@ -63,20 +64,37 @@ def read_calculation(store: TenantStore, request_id: UUID):
+         raise _unavailable() from None
+ 
+ 
++# Fixed-size striped locks bound memory and serialize identical request IDs
++# inside one process; no cross-process execution-exclusivity claim.
++_RECEIPT_LOCKS = tuple(threading.Lock() for _ in range(256))
++
++
++def _existing(connection, request_id, digest):
++    row = connection.execute(
++        "SELECT * FROM gateway_calculation_receipts WHERE request_id=?", (str(request_id),)
++    ).fetchone()
++    if row is None:
++        return None
++    if row["input_digest"] != digest:
++        raise HTTPException(409, "execution identifier already bound")
++    return _validate(row)
++
++
+ def record_calculation(store: TenantStore, request_id: UUID, quantity: int, units: int):
+     inputs = {"quantity": quantity, "units_per_batch": units}
+     digest = hashlib.sha256(_encode(inputs).encode()).hexdigest()
++    stripe = _RECEIPT_LOCKS[hash((str(store.path), request_id)) % len(_RECEIPT_LOCKS)]
+     try:
+-        with closing(connect_records(store)) as connection, connection:
+-            connection.execute("BEGIN IMMEDIATE")
+-            _schema(connection)
+-            row = connection.execute(
+-                "SELECT * FROM gateway_calculation_receipts WHERE request_id=?", (str(request_id),)
+-            ).fetchone()
+-            if row is not None:
+-                if row["input_digest"] != digest:
+-                    raise HTTPException(409, "execution identifier already bound")
+-                return _validate(row), True
++        with stripe:
++            # Existing records replay without acquiring a write transaction.
++            with closing(connect_records(store)) as connection, connection:
++                _schema(connection)
++                existing = _existing(connection, request_id, digest)
++                if existing is not None:
++                    return existing, True
++            # This is exclusively the synthetic deterministic SDK operation.
++            # It creates only a disposable local ledger. Never apply this
++            # pattern to provider calls or external side effects.
+             outcome = execute(str(quantity), str(units))
+             record = {
+                 "request_id": str(request_id),
+@@ -89,13 +107,21 @@ def record_calculation(store: TenantStore, request_id: UUID, quantity: int, unit
+             }
+             encoded = _encode(record)
+             checksum = hashlib.sha256(encoded.encode()).hexdigest()
+-            connection.execute(
+-                "INSERT INTO gateway_calculation_receipts VALUES (?,?,?,?)",
+-                (str(request_id), digest, encoded, checksum),
+-            )
+-            row = connection.execute(
+-                "SELECT * FROM gateway_calculation_receipts WHERE request_id=?", (str(request_id),)
+-            ).fetchone()
+-            return _validate(row), False
++            with closing(connect_records(store)) as connection, connection:
++                connection.execute("BEGIN IMMEDIATE")
++                _schema(connection)
++                # Another process may have committed while calculation ran.
++                # Never replace its receipt, even if its input differs.
++                existing = _existing(connection, request_id, digest)
++                if existing is not None:
++                    return existing, True
++                connection.execute(
++                    "INSERT INTO gateway_calculation_receipts VALUES (?,?,?,?)",
++                    (str(request_id), digest, encoded, checksum),
++                )
++                row = connection.execute(
++                    "SELECT * FROM gateway_calculation_receipts WHERE request_id=?", (str(request_id),)
++                ).fetchone()
++                return _validate(row), False
+     except (sqlite3.Error, ValueError, TypeError, KeyError):
+         raise _unavailable() from None
+diff --git a/app/job_queue.py b/app/job_queue.py
+index 79f3839..d1fe097 100644
+--- a/app/job_queue.py
++++ b/app/job_queue.py
+@@ -561,11 +561,11 @@ class JobQueue:
+             # by the random job id, so FIFO scheduling stays deterministic.
+             where = "status='queued'" if held_job_id is None else "status='held' AND id=?"
+             if self.policy.coordinated:
+-                where += " AND not_before <= " + str(claim_time)
++                where += " AND not_before <= ?"
+                 where += " AND COALESCE(lifecycle_state,'QUEUED') NOT IN ('PAUSED','BLOCKED')"
+             cursor=c.execute("""SELECT * FROM compute_jobs WHERE """ + where + """
+                 ORDER BY effective_priority(priority,created_at) DESC,
+-                         priority DESC,created_at,rowid""", () if held_job_id is None else (held_job_id,))
++                         priority DESC,created_at,rowid""", (() if held_job_id is None else (held_job_id,)) + ((claim_time,) if self.policy.coordinated else ()))
+             def candidates():
+                 while rows := cursor.fetchmany(1000):
+                     yield from rows
+diff --git a/app/offline_survival.py b/app/offline_survival.py
+index 8ffbc48..2afcabb 100644
+--- a/app/offline_survival.py
++++ b/app/offline_survival.py
+@@ -390,6 +390,9 @@ class OfflineSurvival:
+     def _update(self, operation_id: str, **fields: Any) -> None:
+         if not fields:
+             return
++        allowed = {"state", "reason", "next_retry_at", "receipt_json", "reconciled_at", "attempt_count", "last_error"}
++        if not fields.keys() <= allowed:
++            raise ValueError("Unexpected deferred-operation field")
+         columns = ", ".join(f"{name}=?" for name in fields)
+         with closing(self.connect()) as db, db:
+             db.execute(f"UPDATE deferred_operations SET {columns} WHERE id=?", (*fields.values(), operation_id))
