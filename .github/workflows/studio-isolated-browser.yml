@@ -1,0 +1,87 @@
+name: Authority Engine Studio isolated browser qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/studio-isolated-browser.yml'
+      - 'scripts/studio-isolated-browser.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 1dbca204f50a56010ee34d9be256d40d0925c092
+          path: archive
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify archived manifest and lock
+        run: |
+          set -euo pipefail
+          root=archive/docs/qualification/candidates/20261209/studio-experimental
+          printf '%s\n' "9f9e071ed96d1977ac6be11926a122b5e2cba534ce9eb6e3761bf26cc22acd9f  $root/package.json.txt" "1aee972087b5d69bedc8a79e04c1b06b1c57224adac2a59993cb404f0ed5c1ed  $root/package-lock.json.txt" | sha256sum -c -
+          test "$(git -C candidate rev-parse HEAD)" = 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+          cp "$root/package.json.txt" candidate/studio/package.json
+          cp "$root/package-lock.json.txt" candidate/studio/package-lock.json
+      - name: Install exact candidate without lifecycle scripts
+        working-directory: candidate/studio
+        run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
+      - name: Verify matched runtime React and build under isolated fixture identity
+        working-directory: candidate/studio
+        run: |
+          node -e 'const a=require("react/package.json").version,b=require("react-dom/package.json").version;if(a!==b||a!=="19.3.1")throw Error(a+" vs "+b);console.log("Matched React",a)'
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for name in ('sanity.config.ts','sanity.cli.ts'):
+              path=Path(name)
+              content=path.read_text()
+              content, project=re.subn(r"projectId:\s*'[^']+'", "projectId: 'fixture0'",content)
+              content, dataset=re.subn(r"dataset:\s*'[^']+'", "dataset: 'fixture'",content)
+              assert project==1 and dataset==1
+              content=re.sub(r"appId:\s*'[^']+'", "appId: 'fixture0'",content)
+              path.write_text(content)
+          PY
+          mkdir -p "$RUNNER_TEMP/studio-home"
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH="$PATH" HOME="$RUNNER_TEMP/studio-home" CI=true SANITY_TELEMETRY_DISABLED=1 npm run build
+          test -s dist/index.html
+          echo 'PASS network-isolated Studio build under zero-advisory candidate'
+      - name: Install independent browser tooling
+        run: |
+          python3 -m venv "$RUNNER_TEMP/studio-browser"
+          "$RUNNER_TEMP/studio-browser/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/studio-browser/bin/playwright" install --with-deps chromium webkit
+      - name: Verify isolated startup and safe offline boundary
+        run: |
+          "$RUNNER_TEMP/studio-browser/bin/python" scripts/studio-isolated-browser.py
+      - name: Recheck full and runtime advisories
+        working-directory: candidate/studio
+        run: |
+          npm audit --audit-level=low --json --registry=https://registry.npmjs.org/ > ../../studio-audit.json
+          npm audit --omit=dev --audit-level=low --json --registry=https://registry.npmjs.org/ > ../../studio-audit-runtime.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-browser-evidence
+          path: |
+            studio-browser.json
+            studio-audit.json
+            studio-audit-runtime.json
+          retention-days: 14
+          if-no-files-found: error
