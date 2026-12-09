@@ -1,0 +1,46 @@
+name: Portal living rendering boundary
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/portal-living-rendering.yml'
+      - 'scripts/portal-living-rendering.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install browser tooling
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Qualify actual script with intercepted fixture
+        run: |
+          python scripts/portal-living-rendering.py
+          git -C candidate diff --check
+          test "$(git -C candidate diff --name-only)" = living.js
+          node --check candidate/living.js
+          git -C candidate diff > candidate.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: portal-living-rendering-candidate
+          path: candidate.patch
+          retention-days: 14
+          if-no-files-found: error
