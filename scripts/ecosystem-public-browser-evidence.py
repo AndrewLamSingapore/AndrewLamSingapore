@@ -154,6 +154,13 @@ async def inspect_interactions(page, context, controls, name):
             count(c["interaction_status"])
             continue
         c["interaction_status"] = "actionable_behavior_unverified"
+        if not c["label"]:
+            c["name_review_required"] = True
+            count("exposed_name_review_required")
+            try:
+                c["accessible_snapshot"] = (await loc.aria_snapshot(timeout=1000))[:300]
+            except Exception as exc:
+                c["accessible_snapshot_error"] = str(exc)[-500:]
         try:
             kind = await loc.evaluate("""e => ({
                 nativeSummary:e.tagName==='SUMMARY' && e.parentElement?.tagName==='DETAILS' && !e.hasAttribute('onclick'),
@@ -229,7 +236,18 @@ async def inspect_stateful_controls(page, name, url, controls):
                     assert await link.evaluate("""e => {const r=e.getBoundingClientRect();return r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth}"""), "focused skip link outside viewport"
                     await page.keyboard.press("Enter")
                     await page.wait_for_function("hash => location.hash === hash", arg=c["href"], timeout=3000)
-                    return {"tabs":step+1, "hash":c["href"], "target_focus":await page.evaluate("document.activeElement?.id || null")}
+                    focus_inside = await page.evaluate("""hash => {
+                        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+                        return !!target && target.contains(document.activeElement);
+                    }""", c["href"])
+                    if not focus_inside:
+                        await page.keyboard.press("Tab")
+                        focus_inside = await page.evaluate("""hash => {
+                            const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+                            return !!target && target.contains(document.activeElement);
+                        }""", c["href"])
+                    assert focus_inside, "keyboard skip did not advance focus into destination"
+                    return {"tabs":step+1, "hash":c["href"], "target_focus":await page.evaluate("document.activeElement?.id || null"), "focus_inside_target":True}
             raise AssertionError("skip link not reachable within 40 real Tab presses")
         await record("keyboard_skip", c["content_label"], skip)
 
@@ -253,15 +271,20 @@ async def inspect_stateful_controls(page, name, url, controls):
             observations = []
             for i in range(await children.count()):
                 child = children.nth(i)
-                own = await child.evaluate("""e => e.closest('details') === e.parentElement?.closest('details') && e.closest('details') !== null""")
                 # Descendants of nested details are exercised recursively.
                 same = await child.evaluate("(e, d) => e.closest('details') === d", await detail.element_handle())
-                if not own or not same or await child.evaluate("e => e.tagName==='SUMMARY'"):
+                if not same or await child.evaluate("e => e.tagName==='SUMMARY'"):
                     continue
                 entry = await child.evaluate("""e => ({label:(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||'').trim().slice(0,160),href:e.getAttribute('href'),tag:e.tagName.toLowerCase()})""")
                 if not await child.is_visible() or await child.evaluate("e => !!e.closest('[inert],[hidden],[aria-hidden=true]') || e.matches(':disabled,[aria-disabled=true]')"):
                     entry["status"] = "deferred_not_exposed"
                 else:
+                    if not entry["label"]:
+                        entry["name_review_required"] = True
+                        try:
+                            entry["accessible_snapshot"] = (await child.aria_snapshot(timeout=1000))[:300]
+                        except Exception as exc:
+                            entry["accessible_snapshot_error"] = str(exc)[-500:]
                     try:
                         await child.click(trial=True, timeout=1500)
                         entry["status"] = "actionable_behavior_unverified"
@@ -299,8 +322,10 @@ async def inspect_stateful_controls(page, name, url, controls):
             async def nav():
                 await link.click(trial=True, timeout=3000)
                 # Actual same-origin GET navigation; no form or unknown handler.
-                await link.click(timeout=3000)
-                await page.wait_for_url("**"+href+"*", timeout=10000)
+                async with page.expect_navigation(wait_until="domcontentloaded", timeout=10000) as navigation:
+                    await link.click(timeout=3000)
+                response = await navigation.value
+                assert response and response.status == 200, "navigation did not return HTTP 200"
                 assert urlsplit(page.url).netloc == urlsplit(url).netloc
                 assert urlsplit(page.url).path.rstrip("/") == href
                 return {"destination":page.url}
@@ -308,7 +333,7 @@ async def inspect_stateful_controls(page, name, url, controls):
             await reset()
     if name == "the-portal":
         async def drawer():
-            opener = page.locator("button[data-id]:visible").first
+            opener = page.locator("#grid button[data-id]:visible").first
             await opener.wait_for(state="visible", timeout=10000)
             drawer = page.locator("#drawer")
             close = page.locator("#closeDrawer")
@@ -587,8 +612,25 @@ async def main():
         for key, value in result.get("interaction_evidence", {}).get("counts", {}).items():
             interaction_counts[key] = interaction_counts.get(key, 0) + value
     stateful = [x for r in results for x in r.get("stateful_interactions", [])]
-    report["stateful_summary"] = {"passed":sum(x["passed"] for x in stateful), "total":len(stateful), "exposed_child_actionability_failed":sum(c["status"]=="actionability_failed" for x in stateful if isinstance(x.get("details"), list) for c in x["details"]), "incomplete_product_captures":sum("stateful_interactions" not in r for r in results if not r["project"].startswith("github-"))}
+    children = [c for x in stateful if isinstance(x.get("details"), list) for c in x["details"]]
+    targeted = {}
+    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24)):
+        tests = [x for x in stateful if x["kind"] == kind]
+        targeted[kind] = {"passed":sum(x["passed"] for x in tests), "total":len(tests), "minimum":minimum}
+    report["stateful_summary"] = {
+        "passed":sum(x["passed"] for x in stateful), "total":len(stateful),
+        "exposed_child_actionability_failed":sum(c["status"]=="actionability_failed" for c in children),
+        "exposed_child_name_review":sum(c.get("name_review_required",False) for c in children),
+        "child_observations":len(children),
+        "incomplete_product_captures":sum("stateful_interactions" not in r for r in results if not r["project"].startswith("github-")),
+        "targeted":targeted,
+    }
+    report["targeted_stateful_acceptance"] = (
+        report["stateful_summary"]["incomplete_product_captures"] == 0 and
+        all(t["total"] >= t["minimum"] and t["passed"] == t["total"] for t in targeted.values())
+    )
     print("STATEFUL_INTERACTION_SUMMARY", json.dumps(report["stateful_summary"], sort_keys=True), flush=True)
+    print("TARGETED_STATEFUL_ACCEPTANCE", report["targeted_stateful_acceptance"], flush=True)
     report["interaction_counts"] = interaction_counts
     report["interaction_scope"] = "Diagnostic stage; distinguish actual native interactions from trial-only actionability, link HTTP status and outstanding behavior. Existing render/accessibility/journey gates unchanged."
     print("PUBLIC_INTERACTION_SUMMARY", json.dumps(interaction_counts, sort_keys=True), flush=True)
@@ -601,7 +643,8 @@ async def main():
     if (report["total"] != 152 or report["passed"] != 152
             or report["product_accessibility_total"] != 112
             or report["product_accessibility_passed"] != 112
-            or report["journey_passed"] != report["journey_total_expected"]):
+            or report["journey_passed"] != report["journey_total_expected"]
+            or not report["targeted_stateful_acceptance"]):
         raise SystemExit(1)
 
 
