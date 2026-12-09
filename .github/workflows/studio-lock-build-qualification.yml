@@ -31,7 +31,19 @@ jobs:
           test "$(git -C candidate rev-parse HEAD)" = 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
           cmp manifests/authority-studio/package.json candidate/studio/package.json
           cp manifests/authority-studio/package-lock.json candidate/studio/package-lock.json
-      - name: Install exact candidate without lifecycle scripts
+      - name: Derive separately identified React-aligned candidate
+        working-directory: candidate/studio
+        run: |
+          set -euo pipefail
+          # Preserve the original candidate digests above. This is a new derivative, not the original lock.
+          npm install --package-lock-only --ignore-scripts --save-exact --registry=https://registry.npmjs.org/ --no-audit --no-fund react@19.3.1 react-dom@19.3.1
+          node -e 'const p=require("./package.json"), l=require("./package-lock.json"); for(const n of ["react","react-dom"]) {if(p.dependencies[n]!=="19.3.1" || l.packages["node_modules/"+n].version!=="19.3.1") process.exit(1)}'
+          mkdir -p ../../studio-derived-evidence
+          cp package.json package-lock.json ../../studio-derived-evidence/
+          (cd ../../studio-derived-evidence && sha256sum package.json package-lock.json > SHA256SUMS)
+          npm audit --json --registry=https://registry.npmjs.org/ > ../../studio-derived-evidence/npm-audit.json || test "$?" -eq 1
+          node -e 'const a=require("../../studio-derived-evidence/npm-audit.json"); if(a.error || !a.metadata?.vulnerabilities || a.metadata.vulnerabilities.critical !== 0) process.exit(1)'
+      - name: Install React-aligned derivative without lifecycle scripts
         working-directory: candidate/studio
         run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund
       - name: Build Studio against an isolated fixture identity
@@ -55,4 +67,13 @@ jobs:
           # No network during actual compilation, no hosted Sanity access or deployment.
           sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env PATH="$PATH" HOME="$HOME" CI=true SANITY_TELEMETRY_DISABLED=1 npm run build
           test -s dist/index.html
-          echo 'PASS isolated Studio build under exact compatible lock candidate'
+          echo 'PASS isolated Studio build under separately hashed React-aligned derivative'
+
+      - name: Preserve derivative and security audit independently of build outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: studio-react-aligned-candidate
+          path: studio-derived-evidence/
+          retention-days: 14
+          if-no-files-found: warn
