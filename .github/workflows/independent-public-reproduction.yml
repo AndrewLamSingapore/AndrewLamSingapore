@@ -16,11 +16,11 @@ jobs:
       matrix:
         include:
           - {"repository":"AndrewLamSingapore","revision":"75f5c1cf828c3b0c39ed6cc218ea4f3c5d9a7c4e","node":"22","kind":"profile"}
-          - {"repository":"authority-engine","revision":"717ae1db00cd0e150fe663f7c5e6637354798b5b","node":"22","kind":"node"}
+          - {"repository":"authority-engine","revision":"1dbc3c8be8dc12e6e83e76beae4e42c419199ce3","node":"22","kind":"node"}
           - {"repository":"orqevia","revision":"febb9b35eb0c6a610a5f6454feee7f03cc24235f","node":"22","kind":"orqevia"}
           - {"repository":"velyqua","revision":"3031bffe5ee6f5eaf62c377a99dd7273962c932e","node":"22","kind":"node"}
           - {"repository":"velyqua-website","revision":"6e8d60299bdf099890079158113453521305e5be","node":"22","kind":"node"}
-          - {"repository":"the-portal","revision":"2028d3ecdd9e88bdf2d980618328f57d37de0bc0","node":"22","kind":"node"}
+          - {"repository":"the-portal","revision":"c5f92494e043449de99f29271068c3b7afb42b00","node":"22","kind":"node"}
           - {"repository":"living-worlds","revision":"23cc5f2a84f9facf86cab5368b78bdb978556e4a","node":"24","kind":"node"}
           - {"repository":"sky-tablet","revision":"77391d290e9d0b5f1391a483af91bbe43ffd539c","node":"24","kind":"node"}
           - {"repository":"maxwell-operations-toolkit","revision":"9c60b839cabdd2a704a27c5a850a8a4755affe43","node":"22","kind":"maxwell"}
