@@ -62,8 +62,8 @@ Profile documentation is not evidence of personal unaided authorship, independen
 ## Ecosystem technical assessment registry
 
 - [authority-engine](https://github.com/AndrewLamSingapore/authority-engine/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [orqevia](https://github.com/AndrewLamSingapore/orqevia/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [velyqua](https://github.com/AndrewLamSingapore/velyqua/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
+- [orqevia — PR #582](https://github.com/AndrewLamSingapore/orqevia/pull/582) — assessment guide submitted through protected-branch review; see PR for publication status.
+- [velyqua — PR #166](https://github.com/AndrewLamSingapore/velyqua/pull/166) — assessment guide submitted through protected-branch review; see PR for publication status.
 - [velyqua-website](https://github.com/AndrewLamSingapore/velyqua-website/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
 - [maxwell-operations-toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
 - [the-portal](https://github.com/AndrewLamSingapore/the-portal/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
