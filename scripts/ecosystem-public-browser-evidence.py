@@ -271,33 +271,34 @@ async def inspect_stateful_controls(page, name, url, controls):
             return
         summary = detail.locator(":scope > summary").first
         if not await summary.count() or not await summary.is_visible():
-            if name == "authority-engine" and await detail.evaluate("e => e.matches('.portfolio-desktop-nav .project-menu') && !e.getClientRects().length"):
-                # A known responsive alternative must be exercised, not simply excluded.
+            if name == "authority-engine" and await detail.evaluate("e => e.matches('#site-navigation .v2-project-menu') && !e.getClientRects().length"):
+                # The V2 header keeps the same Projects disclosure inside a
+                # responsive navigation panel. Exercise both nested states.
                 async def mobile_menu():
                     expected = await detail.locator("a[href]").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
                     assert set(expected) == {"/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"}, expected
-                    toggle = page.get_by_role("button", name="Open navigation", exact=True)
+                    toggle = page.locator("button.v2-menu-toggle[aria-controls='site-navigation']")
+                    nav = page.locator("#site-navigation")
                     await toggle.click(timeout=3000)
-                    nav = page.locator("#mobile-navigation")
                     await nav.wait_for(state="visible", timeout=3000)
-                    assert await toggle.count() == 0
-                    close = page.get_by_role("button", name="Close navigation", exact=True)
-                    assert await close.get_attribute("aria-expanded") == "true"
+                    assert await toggle.get_attribute("aria-expanded") == "true"
+                    await summary.click(timeout=3000)
+                    assert await detail.evaluate("e=>e.open")
                     found = []
                     for href in expected:
-                        link = nav.locator("a[href='"+href+"']")
+                        link = detail.locator("a[href='"+href+"']")
                         assert await link.count() == 1 and await link.is_visible(), href
                         assert (await link.inner_text()).strip(), href
                         await link.click(trial=True, timeout=3000)
                         found.append(href)
-                    # Escape must work while focus is actually inside the menu.
-                    await nav.locator("a").first.focus()
+                    await detail.locator("a").first.focus()
                     await page.keyboard.press("Escape")
                     await nav.wait_for(state="hidden", timeout=3000)
                     assert await toggle.get_attribute("aria-expanded") == "false"
-                    # Reopen and activate one known read-only internal route.
+                    assert not await detail.evaluate("e=>e.open")
                     await toggle.click(timeout=3000)
-                    await nav.locator("a[href='/orqevia']").click(timeout=3000)
+                    await summary.click(timeout=3000)
+                    await detail.locator("a[href='/orqevia']").click(timeout=3000)
                     await page.wait_for_url("**/orqevia", timeout=10000)
                     await nav.wait_for(state="hidden", timeout=3000)
                     await reset()
