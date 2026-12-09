@@ -216,3 +216,8 @@ AI-assisted projects. Source, deployment, validation and commercial outcomes are
 Each product owns its source, configuration and domain records. [Portfolio status reference](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [Historical component manifest](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json) · [Previous detailed profile and receipts](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/2dc8d195dd79b3fc974178871e7f50457cc026a4/README.md).
 
 </details>
+
+
+## Technical interview and independent reproduction
+
+[Technical assessment, reproduction exercise and reviewer criteria](TECHNICAL_ASSESSMENT.md). Independent execution and interview results are not yet certified.
