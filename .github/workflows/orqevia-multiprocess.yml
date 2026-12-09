@@ -1,0 +1,54 @@
+name: ORQEVIA multiprocess receipt qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-multiprocess.yml'
+      - 'scripts/orqevia-multiprocess.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Prepare pinned source
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          python -m venv "$RUNNER_TEMP/oq-mp"
+          "$RUNNER_TEMP/oq-mp/bin/python" -m pip install --only-binary=:all: -r candidate/requirements.txt
+          mkdir -p "$RUNNER_TEMP/oq-home" "$RUNNER_TEMP/oq-data" evidence
+      - name: Verify original multi-process behavior
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-mp/bin/python" ../scripts/orqevia-multiprocess.py
+          mv multiprocess.json ../evidence/baseline.json
+      - name: Apply previously qualified optimisation
+        run: python scripts/orqevia-contention-candidate.py candidate
+      - name: Verify optimized multi-process behavior
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-mp/bin/python" ../scripts/orqevia-multiprocess.py
+          mv multiprocess.json ../evidence/candidate.json
+      - name: Run existing service worker messaging regression
+        run: node --test candidate/clients/pwa/sw-update-tests.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: orqevia-multiprocess-evidence
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
