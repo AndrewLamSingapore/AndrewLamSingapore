@@ -1,0 +1,35 @@
+name: Clean dependency resolution evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/clean-dependency-resolution.yml'
+      - 'scripts/clean-dependency-resolution.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Retrieve pinned candidate evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48208038573 --repo AndrewLamSingapore/AndrewLamSingapore --name scoped-dependency-evidence --dir manifests
+      - name: Resolve fresh isolated locks and compare audit results
+        run: python3 scripts/clean-dependency-resolution.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: clean-dependency-evidence
+          path: clean-dependency-evidence/
+          retention-days: 14
+          if-no-files-found: error
