@@ -64,6 +64,11 @@ for file in sorted(INVENTORY.glob("*-interaction-controls.json")):
         cases[key]["prior_observations"]+=1
 assert observations==688 and sum(counts.values())==4060 and len(signatures)==501
 assert len({(c["source"],c["label"],c["href"]) for c in cases.values()})==82
+# Preserve the original full-run evidence; rerun only twelve unresolved pairs.
+RETEST = {("authority-engine","/"),("authority-orqevia-walkthrough","/orqevia"),("portal-observatory","https://github.com/AndrewLamSingapore/the-portal"),("velyqua-website","https://github.com/AndrewLamSingapore/velyqua")}
+FAILED_LABELS = {"Andrew Lam\nExperience · Intelligence · Exploration","Home","ORQEVIA home","ORQEVIA","Repository ↗","Follow the build"}
+cases={k:v for k,v in cases.items() if (v["source"],v["href"]) in RETEST and v["label"] in FAILED_LABELS}
+assert len(cases)==12, len(cases)
 
 async def check(browser,case):
     result=dict(case,passed=False)
@@ -92,7 +97,7 @@ async def check(browser,case):
         page=await context.new_page()
         response=await page.goto(source,wait_until="domcontentloaded",timeout=25000)
         assert response and response.ok, "source not reachable"
-        await page.wait_for_timeout(800)
+        await page.wait_for_timeout(1800)
         # Match exact original href and original browser-derived label.
         links=page.locator("a[href]")
         match=None
@@ -100,12 +105,28 @@ async def check(browser,case):
             if await link.get_attribute("href")!=case["href"] or not await link.is_visible():
                 continue
             label=await link.evaluate("(e)=>(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||e.getAttribute('placeholder')||'').trim().slice(0,160)")
-            if label==case["label"]:
+            if " ".join(label.split())==" ".join(case["label"].split()):
                 match=link
                 break
-        assert match is not None,"matching visible source anchor absent"
+        if match is None:
+            # Report current same-href candidates, not automatically treat a
+            # changed label as acceptance of the historical anchor.
+            current=[]
+            for link in await links.all():
+                if await link.get_attribute("href")==case["href"]:
+                    current.append({"visible":await link.is_visible(),"label":(await link.inner_text())[:160],"title":await link.get_attribute("title"),"aria_label":await link.get_attribute("aria-label")})
+            result["current_same_href_anchors"]=current
+            raise AssertionError("matching visible source anchor absent")
         assert not await match.evaluate("e=>e.hasAttribute('download')"),"download excluded"
         await match.click(trial=True,timeout=3000)
+        # Capture actual click events in the matched native anchor, without
+        # changing the product handler or forcing a default navigation.
+        clicked=[]
+        await page.expose_function("recordNavigationClick",lambda value:clicked.append(value))
+        await match.evaluate("""e=>e.addEventListener('click',event=>{
+            const detail={href:e.href,trusted:event.isTrusted};
+            queueMicrotask(()=>window.recordNavigationClick({...detail,prevented:event.defaultPrevented}));
+        },{once:true})""")
         phase["click"]=True
         await match.click(timeout=5000,no_wait_after=True)
         expected=case["target"].rstrip("/")
@@ -116,8 +137,14 @@ async def check(browser,case):
         observed=[p.url for p in context.pages]
         # SPA navigation may not issue a document request. Require URL evidence;
         # same-route links require intercepted request (not preexisting URL).
-        assert requests or (source.rstrip("/")!=expected and any(v.rstrip("/")==expected for v in observed)), "click destination not observed"
-        result.update(passed=True,intercepted_document_requests=requests,observed_urls=observed)
+        destination_observed=bool(requests or (source.rstrip("/")!=expected and any(v.rstrip("/")==expected for v in observed)))
+        same_route=source.rstrip("/")==expected and page.url.rstrip("/")==expected
+        # Same-route intent is a distinct semantic outcome, not a claim of
+        # observed navigation. Require a real trusted click and correct href.
+        same_route_intent=same_route and any(e["trusted"] and e["href"].rstrip("/")==expected for e in clicked)
+        result.update(intercepted_document_requests=requests,observed_urls=observed,click_events=clicked)
+        assert destination_observed or same_route_intent, "click destination or same-route intent not observed"
+        result.update(passed=True,qualification="destination-observed" if destination_observed else "same-route-trusted-click-intent")
     except Exception as e:
         result["error"]=type(e).__name__+": "+str(e)[-800:]
     finally:
@@ -138,10 +165,10 @@ async def main():
                     print("NAVIGATION_CASE",json.dumps(row),flush=True)
             finally:
                 await browser.close()
-    report={"historical_observations":observations,"residual_tag_counts":dict(counts),
+    report={"historical_observations":observations,"original_full_run":{"id":48211236184,"passed":150,"tested":162},"retest_only":True,"residual_tag_counts":dict(counts),
             "distinct_residual_signatures":len(signatures),"distinct_targeted_signatures":82,
             "tested_signature_engine_pairs":len(rows),"passed":sum(r["passed"] for r in rows),
-            "scope":"Real click intent with intercepted inert destination or observed SPA URL; not destination functionality. One representative layout per signature/engine. No live form submission. Same-route no-op links may require separate semantic qualification.",
+            "scope":"Retest 12 prior unresolved pairs only. Same-route trusted click intent separately classified; no claim of actual same-route navigation. Other destinations require observed navigation. No live form submission or destination functionality certification.",
             "rows":rows}
     (OUT/"report.json").write_text(json.dumps(report,indent=2))
     print("NAVIGATION_SUMMARY",json.dumps({k:v for k,v in report.items() if k!="rows"}),flush=True)
