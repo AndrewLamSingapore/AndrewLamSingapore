@@ -1,0 +1,60 @@
+name: Pinned ecosystem static source security screening
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/source-security-screening.yml'
+      - 'scripts/source-security-screening.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - repository: authority-engine
+            revision: 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
+          - repository: velyqua
+            revision: b84c5b32f8a1d3fdad18e196d1e3494cf562f711
+          - repository: velyqua-website
+            revision: 35e382a3fc79debd8f18c5450d8d0a8f2fd105f7
+          - repository: the-portal
+            revision: b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          - repository: living-worlds
+            revision: f0197c3ece60123a4fdc437f8ffc1c5d68878350
+          - repository: sky-tablet
+            revision: 8762da2346e1b963704dc9c321ea1b9e521d8cb1
+          - repository: maxwell-operations-toolkit
+            revision: 9c60b839cabdd2a704a27c5a850a8a4755affe43
+          - repository: orqevia
+            revision: 88ac6388a82a93efa8c4129098c3c1175bd27664
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/${{ matrix.repository }}
+          ref: ${{ matrix.revision }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Screen tracked source without installing or executing it
+        env:
+          TARGET_REPO: ${{ matrix.repository }}
+          TARGET_REVISION: ${{ matrix.revision }}
+        run: python scripts/source-security-screening.py candidate "$TARGET_REPO" "$TARGET_REVISION" screening/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: source-screen-${{ matrix.repository }}
+          path: screening/report.json
+          retention-days: 14
+          if-no-files-found: error
