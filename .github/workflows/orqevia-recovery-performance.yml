@@ -1,0 +1,44 @@
+name: ORQEVIA bounded receipt performance and recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-recovery-performance.yml'
+      - 'scripts/orqevia-recovery-performance.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify pinned source and prepare isolated dependencies
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          python -m venv "$RUNNER_TEMP/oq-benchmark"
+          "$RUNNER_TEMP/oq-benchmark/bin/python" -m pip install --only-binary=:all: -r candidate/requirements.txt
+          mkdir -p "$RUNNER_TEMP/oq-home" "$RUNNER_TEMP/oq-data"
+      - name: Measure and verify disposable receipts, contention, backup and restore
+        working-directory: candidate
+        run: |
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-benchmark/bin/python" ../scripts/orqevia-recovery-performance.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: orqevia-recovery-performance
+          path: candidate/orqevia-recovery-performance.json
+          retention-days: 14
+          if-no-files-found: error
