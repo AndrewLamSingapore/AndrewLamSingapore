@@ -108,15 +108,39 @@ async def check(browser,case):
             if " ".join(label.split())==" ".join(case["label"].split()):
                 match=link
                 break
+        result["historical_anchor_visible"] = match is not None
         if match is None:
-            # Report current same-href candidates, not automatically treat a
-            # changed label as acceptance of the historical anchor.
+            # These two explicit replacements were reviewed in current public source.
+            # Preserve the historical mismatch, then independently exercise the
+            # successor at the exact same destination. No arbitrary label fallback.
             current=[]
             for link in await links.all():
                 if await link.get_attribute("href")==case["href"]:
                     current.append({"visible":await link.is_visible(),"label":(await link.inner_text())[:160],"title":await link.get_attribute("title"),"aria_label":await link.get_attribute("aria-label")})
             result["current_same_href_anchors"]=current
-            raise AssertionError("matching visible source anchor absent")
+            successor = {
+                ("portal-observatory","Repository ↗","https://github.com/AndrewLamSingapore/the-portal"): ("GitHub source ↗","More"),
+                ("velyqua-website","Follow the build","https://github.com/AndrewLamSingapore/velyqua"): ("GitHub repository",None),
+            }.get((case["source"],case["label"],case["href"]))
+            assert successor, "matching visible source anchor absent"
+            successor_label, disclosure = successor
+            if disclosure:
+                opener=page.locator("details.public-more > summary").filter(has_text=re.compile(r"^More$"))
+                assert await opener.count()==1 and await opener.is_visible(), "reviewed disclosure missing"
+                await opener.click(trial=True,timeout=3000)
+                await opener.click(timeout=3000)
+                assert await page.locator("details.public-more").evaluate("e=>e.open"), "reviewed disclosure did not open"
+            candidates=[]
+            for link in await links.all():
+                if await link.get_attribute("href")!=case["href"] or not await link.is_visible():
+                    continue
+                label=await link.evaluate("(e)=>(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||'').trim().slice(0,160)")
+                if " ".join(label.split())==" ".join(successor_label.split()):
+                    candidates.append(link)
+            assert len(candidates)==1, "reviewed successor anchor missing or ambiguous"
+            match=candidates[0]
+            result.update(successor_label=successor_label,disclosure=disclosure,
+                          historical_disposition="original anchor not observed; explicitly reviewed successor tested separately")
         assert not await match.evaluate("e=>e.hasAttribute('download')"),"download excluded"
         await match.click(trial=True,timeout=3000)
         # Capture actual click events in the matched native anchor, without
@@ -144,7 +168,7 @@ async def check(browser,case):
         same_route_intent=same_route and any(e["trusted"] and e["href"].rstrip("/")==expected for e in clicked)
         result.update(intercepted_document_requests=requests,observed_urls=observed,click_events=clicked)
         assert destination_observed or same_route_intent, "click destination or same-route intent not observed"
-        result.update(passed=True,qualification="destination-observed" if destination_observed else "same-route-trusted-click-intent")
+        result.update(passed=True,qualification=("successor-destination-observed" if not result["historical_anchor_visible"] else "destination-observed") if destination_observed else "same-route-trusted-click-intent")
     except Exception as e:
         result["error"]=type(e).__name__+": "+str(e)[-800:]
     finally:
@@ -168,7 +192,9 @@ async def main():
     report={"historical_observations":observations,"original_full_run":{"id":48211236184,"passed":150,"tested":162},"retest_only":True,"residual_tag_counts":dict(counts),
             "distinct_residual_signatures":len(signatures),"distinct_targeted_signatures":82,
             "tested_signature_engine_pairs":len(rows),"passed":sum(r["passed"] for r in rows),
-            "scope":"Retest 12 prior unresolved pairs only. Same-route trusted click intent separately classified; no claim of actual same-route navigation. Other destinations require observed navigation. No live form submission or destination functionality certification.",
+            "historical_exact_anchor_passed":sum(r["passed"] and r.get("historical_anchor_visible",False) for r in rows),
+            "reviewed_successor_passed":sum(r["passed"] and r.get("qualification")=="successor-destination-observed" for r in rows),
+            "scope":"Retest 12 prior unresolved pairs only; explicitly reviewed successor results are separate from historical exact-anchor results. Same-route trusted click intent separately classified; no claim of actual same-route navigation. Other destinations require observed navigation. No live form submission or destination functionality certification.",
             "rows":rows}
     (OUT/"report.json").write_text(json.dumps(report,indent=2))
     print("NAVIGATION_SUMMARY",json.dumps({k:v for k,v in report.items() if k!="rows"}),flush=True)
