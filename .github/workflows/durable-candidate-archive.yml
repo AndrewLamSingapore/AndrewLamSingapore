@@ -1,0 +1,36 @@
+name: Durable qualified candidate archive
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/durable-candidate-archive.yml'
+      - 'scripts/durable-candidate-archive.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Retrieve only pinned evidence artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48215576827 --name orqevia-integrated-candidate --dir candidate-inputs/orqevia
+          gh run download 48214079815 --name portal-rendering-candidate --dir candidate-inputs/portal
+          gh run download 48214851678 --name portal-living-rendering-candidate --dir candidate-inputs/living
+          gh run download 48208929491 --name clean-dependency-evidence --dir candidate-inputs/dependencies
+      - name: Select and independently verify retained evidence
+        run: python scripts/durable-candidate-archive.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: selected-durable-candidate-archive
+          path: docs/qualification/candidates/20261209/
+          retention-days: 14
+          if-no-files-found: error
