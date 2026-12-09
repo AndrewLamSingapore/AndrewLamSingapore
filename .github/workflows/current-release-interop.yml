@@ -1,0 +1,114 @@
+name: Current release base synthetic interoperability
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/current-release-interop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: orqevia
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/maxwell-operations-toolkit
+          ref: 9c60b839cabdd2a704a27c5a850a8a4755affe43
+          persist-credentials: false
+          path: maxwell
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: d7c7303b6c5110b856abfb41aef367e8a19d2eef
+          persist-credentials: false
+          path: velyqua
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
+          persist-credentials: false
+          path: portal
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/living-worlds
+          ref: 0167662cda79d0edf9b740a5eae31aef2e64f4aa
+          persist-credentials: false
+          path: living-worlds
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/sky-tablet
+          ref: 8762da2346e1b963704dc9c321ea1b9e521d8cb1
+          persist-credentials: false
+          path: genesis
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26'
+      - name: Install reviewed cryptography version
+        run: python -m pip install cryptography==50.0.2
+      - name: Rebind only historical revision constants to pinned release bases
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          replacements={"50a07f7d538092b3af882f88ac42c870de801756":"9c60b839cabdd2a704a27c5a850a8a4755affe43","b676a77e46fb28f6af559175d2edd741ef6d9a08":"d7c7303b6c5110b856abfb41aef367e8a19d2eef","192be83268dc72d6f686e3570e3d400fc2df0ec8":"b526b929da5aea01abf7ba9f2603d9f6c31f0fd8","aaf25c87c81ae0b135aa0afdf089f037e53bef7b":"0167662cda79d0edf9b740a5eae31aef2e64f4aa","0282dd1166621aef59b505a3a533113fdebd0758":"8762da2346e1b963704dc9c321ea1b9e521d8cb1"}
+          root=Path("orqevia/scripts")
+          paths=[*root.glob("demo_*_receipt.py"),*root.glob("demo_*_receipt.mjs"),*root.glob("verify_*_receipt.py"),*root.glob("verify_*_receipt.mjs"),root/"verify_cross_product_ledger.py"]
+          expected={"demo_maxwell_receipt.py","demo_genesis_receipt.py","demo_velyqua_receipt.mjs","demo_portal_receipt.mjs","demo_living_worlds_receipt.mjs","verify_maxwell_receipt.mjs","verify_genesis_receipt.mjs","verify_velyqua_receipt.py","verify_portal_receipt.py","verify_living_worlds_receipt.py","verify_cross_product_ledger.py"}
+          changed=set()
+          for p in paths:
+              old=p.read_text()
+              new=old
+              for before,after in replacements.items():
+                  new=new.replace(before,after)
+              if new!=old:
+                  assert p.name in expected
+                  p.write_text(new)
+                  changed.add(p.name)
+          assert changed==expected,(changed,expected)
+          print("Rebound exact historical revision constants in",len(changed),"harness files")
+          PY
+          git -C orqevia diff --check
+          test "$(git -C orqevia diff --name-only | wc -l)" = 11
+      - name: Run unchanged synthetic expected results and signature checks with external network disabled
+        run: |
+          cat > "$RUNNER_TEMP/run-interop.sh" <<'SH'
+          set -euo pipefail
+          python -I -B orqevia/scripts/demo_maxwell_receipt.py maxwell "$RUNNER_TEMP/maxwell-demo-evidence"
+          node orqevia/scripts/verify_maxwell_receipt.mjs "$RUNNER_TEMP/maxwell-demo-evidence"
+          node orqevia/scripts/demo_velyqua_receipt.mjs velyqua "$RUNNER_TEMP/velyqua-demo-evidence"
+          python -I -B orqevia/scripts/verify_velyqua_receipt.py "$RUNNER_TEMP/velyqua-demo-evidence"
+          node orqevia/scripts/demo_portal_receipt.mjs portal "$RUNNER_TEMP/portal-demo-evidence"
+          python -I -B orqevia/scripts/verify_portal_receipt.py "$RUNNER_TEMP/portal-demo-evidence"
+          node orqevia/scripts/demo_living_worlds_receipt.mjs living-worlds "$RUNNER_TEMP/living-worlds-demo-evidence"
+          python -I -B orqevia/scripts/verify_living_worlds_receipt.py "$RUNNER_TEMP/living-worlds-demo-evidence"
+          python -I -B orqevia/scripts/demo_genesis_receipt.py genesis "$RUNNER_TEMP/genesis-demo-evidence"
+          node orqevia/scripts/verify_genesis_receipt.mjs "$RUNNER_TEMP/genesis-demo-evidence"
+          cd orqevia
+          python -B -m scripts.verify_cross_product_ledger \
+            "$RUNNER_TEMP/maxwell-demo-evidence" "$RUNNER_TEMP/velyqua-demo-evidence" \
+            "$RUNNER_TEMP/portal-demo-evidence" "$RUNNER_TEMP/living-worlds-demo-evidence" \
+            "$RUNNER_TEMP/genesis-demo-evidence"
+          SH
+          mkdir -p "$RUNNER_TEMP/interop-home"
+          sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH="$PATH" HOME="$RUNNER_TEMP/interop-home" RUNNER_TEMP="$RUNNER_TEMP" bash "$RUNNER_TEMP/run-interop.sh"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: current-release-interop-evidence
+          path: |
+            ${{ runner.temp }}/maxwell-demo-evidence/
+            ${{ runner.temp }}/velyqua-demo-evidence/
+            ${{ runner.temp }}/portal-demo-evidence/
+            ${{ runner.temp }}/living-worlds-demo-evidence/
+            ${{ runner.temp }}/genesis-demo-evidence/
+          retention-days: 14
