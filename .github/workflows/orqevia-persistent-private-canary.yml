@@ -1,0 +1,90 @@
+name: ORQEVIA persistent private canary qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/orqevia-persistent-private-canary.yml'
+      - 'scripts/orqevia-persistent-private-canary.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 1dbca204f50a56010ee34d9be256d40d0925c092
+          path: archive
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 88ac6388a82a93efa8c4129098c3c1175bd27664
+          path: candidate
+          persist-credentials: false
+      - name: Build exact archived independent gateway
+        run: |
+          set -euo pipefail
+          patch="$PWD/archive/docs/qualification/candidates/20261209/orqevia/integrated.patch"
+          echo "b4faa705877f0ef646185595b3f53db6ac8a3683d4f3865dfe42f538d5a3c7b9  $patch" | sha256sum -c -
+          test "$(git -C candidate rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
+          git -C candidate apply --check "$patch"
+          git -C candidate apply "$patch"
+          git -C candidate diff --check
+          test "$(git -C candidate diff --name-only | wc -l)" = 5
+          cp scripts/orqevia-persistent-private-canary.py candidate/qualification-probe.py
+          sed '1cFROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016' scripts/orqevia-independent-runtime.Dockerfile > "$RUNNER_TEMP/canary.Dockerfile"
+          docker build -f "$RUNNER_TEMP/canary.Dockerfile" --build-arg BASE_REVISION=88ac6388a82a93efa8c4129098c3c1175bd27664 --build-arg PATCH_SHA256=b4faa705877f0ef646185595b3f53db6ac8a3683d4f3865dfe42f538d5a3c7b9 -t oq-canary:qualification candidate
+          docker image inspect oq-canary:qualification --format '{{.Id}}'
+      - name: Provision disposable PostgreSQL and private volume, no exposed ports
+        run: |
+          set -euo pipefail
+          docker network create --internal oq-canary-private
+          docker volume create oq-canary-db
+          docker volume create oq-canary-tenant
+          docker run --rm --network none --user 0:0 -v oq-canary-tenant:/state --entrypoint sh oq-canary:qualification -c 'chown 10001:10001 /state && chmod 700 /state'
+          docker run -d --name oq-canary-pg --network oq-canary-private -v oq-canary-db:/var/lib/postgresql/data -e POSTGRES_DB=orqevia_integration_quota -e POSTGRES_USER=oq_quota_ci_admin -e POSTGRES_PASSWORD=synthetic-canary-admin-only postgres:17 -p 55432 -c listen_addresses=127.0.0.1
+          docker image inspect postgres:17 --format '{{.Id}}'
+          for i in $(seq 1 60); do
+            if docker exec oq-canary-pg pg_isready -h 127.0.0.1 -p 55432 -U oq_quota_ci_admin -d orqevia_integration_quota >/dev/null; then break; fi
+            sleep 1
+          done
+          docker exec oq-canary-pg pg_isready -h 127.0.0.1 -p 55432 -U oq_quota_ci_admin -d orqevia_integration_quota
+          for sql in integration-quota gateway-budget; do
+            docker exec -i oq-canary-pg psql -p 55432 -U oq_quota_ci_admin -d orqevia_integration_quota -v ON_ERROR_STOP=1 < "candidate/deploy/staging/$sql.sql"
+          done
+          docker exec -i oq-canary-pg psql -p 55432 -U oq_quota_ci_admin -d orqevia_integration_quota -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE oq_integration_quota_runtime LOGIN PASSWORD 'synthetic-canary-quota-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          CREATE ROLE oq_gateway_budget_runtime LOGIN PASSWORD 'synthetic-canary-budget-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          GRANT USAGE ON SCHEMA orqevia_integration_quota TO oq_integration_quota_runtime;
+          GRANT EXECUTE ON FUNCTION orqevia_integration_quota.admit(uuid) TO oq_integration_quota_runtime;
+          GRANT USAGE ON SCHEMA orqevia_gateway_budget TO oq_gateway_budget_runtime;
+          GRANT EXECUTE ON FUNCTION orqevia_gateway_budget.reserve(uuid,uuid,text) TO oq_gateway_budget_runtime;
+          SQL
+      - name: Verify actual admitted requests and persistence across replacement
+        run: |
+          set -euo pipefail
+          # Avoid a real UTC-hour boundary during the quota persistence assertion.
+          test "$(date -u +%M)" -lt 58 || { echo 'Fixture too near quota window transition; retry required'; exit 1; }
+          run_canary() {
+            docker run --rm --network container:oq-canary-pg --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 768m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700 -v oq-canary-tenant:/run/orqevia-integration -e ORQEVIA_INTEGRATION_QUOTA_PASSWORD=synthetic-canary-quota-only -e ORQEVIA_GATEWAY_BUDGET_PASSWORD=synthetic-canary-budget-only oq-canary:qualification "$1"
+          }
+          run_canary create
+          docker restart oq-canary-pg
+          for i in $(seq 1 60); do
+            if docker exec oq-canary-pg pg_isready -h 127.0.0.1 -p 55432 -U oq_quota_ci_admin -d orqevia_integration_quota >/dev/null; then break; fi
+            sleep 1
+          done
+          run_canary recover
+      - name: Clean disposable containers and volumes
+        if: always()
+        run: |
+          docker rm -f oq-canary-pg 2>/dev/null || true
+          docker volume rm oq-canary-db oq-canary-tenant 2>/dev/null || true
+          docker network rm oq-canary-private 2>/dev/null || true
