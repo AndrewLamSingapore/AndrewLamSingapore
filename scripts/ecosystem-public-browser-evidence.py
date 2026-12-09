@@ -220,6 +220,7 @@ async def inspect_stateful_controls(page, name, url, controls):
     async def reset():
         await page.goto(url, wait_until="domcontentloaded", timeout=30000)
         await page.wait_for_timeout(1000)
+        await wait_for_public_archive(page, name)
 
     for c in controls:
         if not c["keyboard_skip"] or c["state_reason"]:
@@ -356,6 +357,54 @@ async def inspect_stateful_controls(page, name, url, controls):
     return evidence
 
 
+async def wait_for_public_archive(page, name):
+    if name == "the-portal":
+        await page.wait_for_function("""() => {
+            const state = document.querySelector('#systemState')?.textContent || '';
+            return state !== 'CHECKING ARCHIVE' &&
+                document.querySelectorAll('#grid button[data-id]').length > 0;
+        }""", timeout=12000)
+
+
+async def inventory_controls(page):
+    return await page.evaluate("""() => {
+          const visible = e => !!e.getClientRects().length && getComputedStyle(e).visibility === 'visible';
+          const closedDetails = e => {
+            for (let p=e.parentElement;p;p=p.parentElement) {
+              if (p.tagName === 'DETAILS' && !p.open) {
+                const summary = [...p.children].find(x=>x.tagName==='SUMMARY');
+                if (!summary || !summary.contains(e)) return p;
+              }
+            }
+            return null;
+          };
+          const stateReason = e => {
+            if (e.closest('[inert]')) return 'inert';
+            if (e.closest('[hidden]')) return 'hidden_attribute';
+            if (e.closest('[aria-hidden=true]')) return 'aria_hidden_requires_review';
+            if (closedDetails(e)) return 'closed_details';
+            if (!visible(e)) return 'css_hidden';
+            return null;
+          };
+          return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]')].map((e, index) => {
+            const rect = e.getBoundingClientRect();
+            const href = e.getAttribute('href');
+            let fragment = null;
+            if (href && href.startsWith('#') && href.length > 1) {
+              try { fragment = !!document.getElementById(decodeURIComponent(href.slice(1))); } catch { fragment = false; }
+            }
+            const label = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.getAttribute('placeholder') || '').trim().slice(0,160);
+            return {index, id:e.id || null, tag:e.tagName.toLowerCase(), role:e.getAttribute('role'), label,
+              deferred_owner:closedDetails(e)?.querySelector(":scope > summary")?.textContent?.trim().slice(0,160) || null,
+              href, visible:visible(e), state_reason:stateReason(e),
+              keyboard_skip:e.tagName==='A' && !!href && href.startsWith('#') && (e.classList.contains('skip-link') || /^skip to /i.test(label)),
+              content_label:(e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().slice(0,160),
+              disabled:e.matches(':disabled,[aria-disabled=true]'),
+              width:Math.round(rect.width), height:Math.round(rect.height),
+              same_page_fragment_present:fragment, interaction_status:'not_exercised'};
+          });
+        }""")
+
 async def capture(browser, engine, version, name, url, width, height, axe_source, scheme):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
@@ -408,38 +457,7 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         }""")
         # Inventory actionable controls without executing unknown handlers or writes.
         # This is discovery evidence, not a claim of successful interaction.
-        controls = await page.evaluate("""() => {
-          const visible = e => !!e.getClientRects().length && getComputedStyle(e).visibility === 'visible';
-          const stateReason = e => {
-            if (e.closest('[inert]')) return 'inert';
-            if (e.closest('[hidden]')) return 'hidden_attribute';
-            if (e.closest('[aria-hidden=true]')) return 'aria_hidden_requires_review';
-            for (let p=e.parentElement;p;p=p.parentElement) {
-              if (p.tagName === 'DETAILS' && !p.open) {
-                const summary = [...p.children].find(x=>x.tagName==='SUMMARY');
-                if (!summary || !summary.contains(e)) return 'closed_details';
-              }
-            }
-            if (!visible(e)) return 'css_hidden';
-            return null;
-          };
-          return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab]')].map((e, index) => {
-            const rect = e.getBoundingClientRect();
-            const href = e.getAttribute('href');
-            let fragment = null;
-            if (href && href.startsWith('#') && href.length > 1) {
-              try { fragment = !!document.getElementById(decodeURIComponent(href.slice(1))); } catch { fragment = false; }
-            }
-            const label = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.getAttribute('placeholder') || '').trim().slice(0,160);
-            return {index, tag:e.tagName.toLowerCase(), role:e.getAttribute('role'), label,
-              href, visible:visible(e), state_reason:stateReason(e),
-              keyboard_skip:e.tagName==='A' && !!href && href.startsWith('#') && (e.classList.contains('skip-link') || /^skip to /i.test(label)),
-              content_label:(e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().slice(0,160),
-              disabled:e.matches(':disabled,[aria-disabled=true]'),
-              width:Math.round(rect.width), height:Math.round(rect.height),
-              same_page_fragment_present:fragment, interaction_status:'not_exercised'};
-          });
-        }""")
+        controls = await inventory_controls(page)
         inventory_name = f"{name}-{engine}-{width}-{scheme}-controls.json"
         (OUT / inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
         result["control_inventory"] = inventory_name
@@ -555,18 +573,26 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         result["javascript_errors"] = list(errors)
         result["blocked_requests"] = len(blocked)
         result["blocked_hosts"] = sorted({item["host"] for item in blocked})
-        # Reopen the initial page after any synthetic journey, using the same
-        # anonymous, network-restricted browser context. Preserve render evidence.
+        # Preserve original render inventory and re-inventory immediately before
+        # interacting, after the public archive has loaded. Never reuse stale indices.
         try:
             if journey is not None:
                 await page.goto(url, wait_until="domcontentloaded", timeout=30000)
                 await page.wait_for_timeout(1000)
+            await wait_for_public_archive(page, name)
+            controls = await inventory_controls(page)
+            interaction_inventory_name = f"{name}-{engine}-{width}-{scheme}-interaction-controls.json"
+            result["interaction_control_inventory"] = interaction_inventory_name
+            result["interaction_control_count"] = len(controls)
             result["interaction_evidence"] = await inspect_interactions(page, context, controls, name)
-            if not name.startswith("github-"):
-                result["stateful_interactions"] = await inspect_stateful_controls(page, name, url, controls)
-            (OUT / inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
+            (OUT / interaction_inventory_name).write_text(json.dumps(controls, indent=2), encoding="utf-8")
         except Exception as exc:
-            result["interaction_evidence"] = {"scope": "interaction stage incomplete", "error": str(exc)[:300], "counts": {}}
+            result["interaction_evidence"] = {"scope": "interaction stage incomplete", "error": str(exc)[-1200:], "counts": {}}
+        if not name.startswith("github-") and "interaction_control_inventory" in result and "error" not in result["interaction_evidence"]:
+            try:
+                result["stateful_interactions"] = await inspect_stateful_controls(page, name, url, controls)
+            except Exception as exc:
+                result["stateful_interaction_error"] = str(exc)[-1600:]
     except Exception as exc:
         result["passed"] = False
         result["error"] = str(exc)[:400]
@@ -614,7 +640,7 @@ async def main():
     stateful = [x for r in results for x in r.get("stateful_interactions", [])]
     children = [c for x in stateful if isinstance(x.get("details"), list) for c in x["details"]]
     targeted = {}
-    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24)):
+    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("native_details_open", 144), ("native_details_restore", 144)):
         tests = [x for x in stateful if x["kind"] == kind]
         targeted[kind] = {"passed":sum(x["passed"] for x in tests), "total":len(tests), "minimum":minimum}
     report["stateful_summary"] = {
@@ -627,6 +653,7 @@ async def main():
     }
     report["targeted_stateful_acceptance"] = (
         report["stateful_summary"]["incomplete_product_captures"] == 0 and
+        report["stateful_summary"]["exposed_child_actionability_failed"] == 0 and
         all(t["total"] >= t["minimum"] and t["passed"] == t["total"] for t in targeted.values())
     )
     print("STATEFUL_INTERACTION_SUMMARY", json.dumps(report["stateful_summary"], sort_keys=True), flush=True)
