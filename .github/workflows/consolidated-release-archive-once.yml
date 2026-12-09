@@ -1,0 +1,67 @@
+name: One-time consolidated release evidence archive
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/consolidated-release-archive-once.yml'
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ops/consolidated-release-archive-once-20261209'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: archive/consolidated-release-20261209
+          persist-credentials: false
+      - name: Retrieve selected evidence only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48236684738 --repo AndrewLamSingapore/AndrewLamSingapore --name selected-consolidated-release-patches --dir "$RUNNER_TEMP/selected"
+      - name: Verify exact evidence and stage only approved paths
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"selected"
+          out=Path("docs/qualification/consolidated/20261209")
+          expected={
+            "velyqua-combined.patch":"cfc8bf4ffa7897f78813e7bd8d9c36f10b44d53aeda41758a46c2df3ed895093",
+            "portal-combined.patch":"b3466b4c6b3b91511c59730e1ffe4e96220c9c3466cfc8c59ae0cc3a29aa17ea",
+            "studio-combined.patch":"10677a91b21ad66e240926f5fcffd6c16f5b489318c74a5ad26584e8e1cd40dd",
+            "living-homepage.patch":"614c886602141e94ab170f9198dd99a3e6afef6bc90084fb0f03b6ed3ae03476",
+          }
+          assert {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}==set(expected)|{"index.json"}
+          index=json.loads((root/"index.json").read_text())
+          assert len(index["entries"])==4
+          assert {e["file"]:e["sha256"] for e in index["entries"]}==expected
+          assert not out.exists()
+          out.mkdir(parents=True)
+          for name,digest in expected.items():
+              p=root/name
+              assert not p.is_symlink()
+              data=p.read_bytes()
+              assert hashlib.sha256(data).hexdigest()==digest
+              (out/name).write_bytes(data)
+          (out/"index.json").write_bytes((root/"index.json").read_bytes())
+          print("CONSOLIDATED_ARCHIVE_VERIFIED",len(expected))
+          PY
+      - name: Commit only five evidence paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = archive/consolidated-release-20261209
+          git add -- docs/qualification/consolidated/20261209
+          test "$(git diff --cached --name-only | wc -l)" = 5
+          test -z "$(git diff --cached --name-only | grep -v '^docs/qualification/consolidated/20261209/' || true)"
+          git -c user.name='Qualification evidence' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Preserve four exact consolidated release patches'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/archive/consolidated-release-20261209
+          echo "CONSOLIDATED_ARCHIVE_COMMIT $(git rev-parse HEAD)"
