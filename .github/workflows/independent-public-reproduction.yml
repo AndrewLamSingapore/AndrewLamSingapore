@@ -1,0 +1,198 @@
+name: Independent public reproduction and browser closure
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/independent-public-reproduction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    name: Reproduce ${{ matrix.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {"repository":"AndrewLamSingapore","revision":"75f5c1cf828c3b0c39ed6cc218ea4f3c5d9a7c4e","node":"22","kind":"profile"}
+          - {"repository":"authority-engine","revision":"717ae1db00cd0e150fe663f7c5e6637354798b5b","node":"22","kind":"node"}
+          - {"repository":"orqevia","revision":"febb9b35eb0c6a610a5f6454feee7f03cc24235f","node":"22","kind":"orqevia"}
+          - {"repository":"velyqua","revision":"3031bffe5ee6f5eaf62c377a99dd7273962c932e","node":"22","kind":"node"}
+          - {"repository":"velyqua-website","revision":"6e8d60299bdf099890079158113453521305e5be","node":"22","kind":"node"}
+          - {"repository":"the-portal","revision":"2028d3ecdd9e88bdf2d980618328f57d37de0bc0","node":"22","kind":"node"}
+          - {"repository":"living-worlds","revision":"23cc5f2a84f9facf86cab5368b78bdb978556e4a","node":"24","kind":"node"}
+          - {"repository":"sky-tablet","revision":"77391d290e9d0b5f1391a483af91bbe43ffd539c","node":"24","kind":"node"}
+          - {"repository":"maxwell-operations-toolkit","revision":"9c60b839cabdd2a704a27c5a850a8a4755affe43","node":"22","kind":"maxwell"}
+          - {"repository":"lam-flask-portfolio","revision":"c70af77c4a59313bce6393fd0b1ed4b49a1881f0","node":"22","kind":"flask"}
+    env:
+      REPOSITORY: ${{ matrix.repository }}
+      REVISION: ${{ matrix.revision }}
+      KIND: ${{ matrix.kind }}
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+      ORQEVIA_LOCAL_ONLY: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Acquire public source without account credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          git -c credential.helper= clone --no-checkout "https://github.com/AndrewLamSingapore/$REPOSITORY.git" source
+          git -C source checkout --detach "$REVISION"
+          test "$(git -C source rev-parse HEAD)" = "$REVISION"
+          git -C source fsck --no-dangling
+          mkdir -p evidence
+          { git -C source rev-parse HEAD; git -C source rev-parse HEAD^{tree}; python --version; node --version; npm --version; } | tee evidence/environment.txt
+      - name: Install and exercise reviewed public entry points
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd source
+          {
+            case "$KIND" in
+              profile)
+                test -s README.md
+                test -d docs/ecosystem
+                ;;
+              node)
+                sha256sum package-lock.json
+                npm ci --no-audit --no-fund
+                case "$REPOSITORY" in
+                  authority-engine) npm run check:server && npm run test:authority && npm run build ;;
+                  velyqua) npm run verify && npm run build ;;
+                  velyqua-website) npm run lint && npm run build ;;
+                  the-portal) npm run verify ;;
+                  living-worlds) npm test ;;
+                  sky-tablet) npm run check ;;
+                  *) exit 2 ;;
+                esac
+                ;;
+              orqevia)
+                python -m venv .audit-venv
+                source .audit-venv/bin/activate
+                python -m pip install uv
+                uv --version
+                uv sync --locked
+                uv run --locked python -m unittest discover -s tests -p test_public_execution_lab.py -v
+                uv run --locked python -m unittest discover -s tests -p test_local_inference_policy.py -v
+                uv run --locked python -m scripts.public_execution_lab --quantity 800 --units 70
+                ;;
+              maxwell)
+                python -m unittest discover -s tests -v
+                python -m maxwell_toolkit --operation unstuff --size 40ft --cartons 800 --skus 20 --crew 4 --json
+                ;;
+              flask)
+                python -m venv .audit-venv
+                source .audit-venv/bin/activate
+                python -m pip install -r requirements-dev.txt
+                python -m pip check
+                python -m pip freeze
+                python -m pytest -q
+                python scripts/sqlite_recovery_lab.py
+                ;;
+              *) exit 2 ;;
+            esac
+          } 2>&1 | tee ../evidence/reproduction.log
+          printf '%s\n' "PASS: $REPOSITORY $REVISION (bounded source checks)" | tee ../evidence/result.txt
+      - name: Preserve receipts even when a check fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reproduction-${{ matrix.repository }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
+  active-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+          npm install --prefix /tmp/qa-axe --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+      - run: python scripts/ecosystem-public-browser-evidence.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: current-active-browser
+          path: ecosystem-public-evidence/
+          retention-days: 14
+          if-no-files-found: warn
+  historical-flask-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+          npm install --prefix /tmp/qa-axe --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+      - name: Verify the live Flask stylesheet and four original failing observations
+        shell: bash
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          url = "https://lamportfolio.pythonanywhere.com/"
+          expected = "b858ab7bf388a5590aa66dbae40afda22b16d2dc"
+          axe = Path("/tmp/qa-axe/node_modules/axe-core/axe.min.js").read_text()
+          reports = []
+          with sync_playwright() as p:
+              for engine in ("chromium", "webkit"):
+                  browser = getattr(p, engine).launch()
+                  for width, height in ((390, 844), (1440, 900)):
+                      row = {"engine": engine, "viewport": [width, height], "expected_git_blob": expected}
+                      context = browser.new_context(viewport={"width": width, "height": height})
+                      page = context.new_page()
+                      try:
+                          styles = []
+                          page.on("response", lambda response: styles.append(response) if "/static/css/styles.css" in response.url else None)
+                          response = page.goto(url, wait_until="load", timeout=45000)
+                          assert response and response.ok, "Homepage did not return success"
+                          assert styles, "Live stylesheet was not requested"
+                          css = styles[-1].body()
+                          row["observed_git_blob"] = hashlib.sha1(f"blob {len(css)}\0".encode() + css).hexdigest()
+                          row["stylesheet_matches"] = row["observed_git_blob"] == expected
+                          page.evaluate(axe)
+                          results = page.evaluate("async () => await axe.run()")
+                          row["violations"] = [{"id": v["id"], "targets": [n["target"] for n in v["nodes"]]} for v in results["violations"]]
+                          row["incomplete_rules"] = [v["id"] for v in results["incomplete"]]
+                          row["passed"] = row["stylesheet_matches"] and not row["violations"]
+                          page.screenshot(path=f"evidence/{engine}-{width}.png", full_page=True)
+                      except Exception as exc:
+                          row.update(passed=False, error=str(exc)[:1000])
+                      finally:
+                          context.close()
+                          reports.append(row)
+                          print(json.dumps(row), flush=True)
+                  browser.close()
+          Path("evidence/flask-browser.json").write_text(json.dumps(reports, indent=2))
+          if len(reports) != 4 or not all(r["passed"] for r in reports):
+              raise SystemExit("Historical Flask browser gate failed")
+          PY
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: historical-flask-browser
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
