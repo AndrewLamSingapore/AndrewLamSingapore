@@ -8,7 +8,7 @@
 
 **经验。智能。证据。**
 
-把运营经验转化为智能、可验证的系统。我拥有 20 余年物流与供应链经验，接受过应用 AI 与数据分析培训，并正在发展云与 DevOps 能力。常驻新加坡，往返于新加坡与中国之间。我使用 Python、SQL、Power BI 与 Excel，把运营记录转化为更清晰的决策。
+我拥有 20 余年物流与供应链经验，运用 Python、SQL、Power BI 和应用 AI，将运营记录转化为可解释的决策。作品集聚焦三项实践方向：ORQEVIA 受控智能与执行、VELYQUA 水族照护决策支持、Maxwell 工业运营。我也在持续发展云与 DevOps 能力。
 
 [**专业简报**](https://authority-engine-app.vercel.app/professional-brief.html) · [**讨论职位**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**合作**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [作品集](https://authority-engine-app.vercel.app/) · [全部项目](#精选项目) · [领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
 
@@ -32,13 +32,15 @@
 
 [验证资质](https://authority-engine-app.vercel.app/about#credentials) · [云工程实验室](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md)
 
+**[2026 年 12 月 9 日发布登记册](docs/ecosystem/RELEASE-REGISTER-20261209.md)：** 七个生产目标部署记录为 READY，且与各仓库最新观察到的提交一致；此前四个受配额限制的发布面现已具备 READY 记录。独立功能验收及 ORQEVIA 独立云端网关仍待验证。以下早期记录仅作历史证据。
+
 ## 旗舰工作 —— 智能、创新与运营
 
 三项关于我方向的实用演示。每项都有各自的证据与成熟度边界。
 
 | 旗舰 | 为何重要 | 检视 |
 | --- | --- | --- |
-| **ORQEVIA · 智能** | 受控 AI、可追溯决策与可独立核验的合成回执。一次有界合成 DeepSeek 评估通过；生产启用仍保持关闭。私有执行不公开访问。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **ORQEVIA · 智能** | 受控 AI、可追溯决策与可独立核验的合成回执。一次有界合成 DeepSeek 评估通过；独立云端执行尚未通过验收。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
 | **VELYQUA · 创新** | 水族记录与可解释照护决策。物理传感与商业验证仍是研究目标。 | [产品介绍](https://velyqua-website.vercel.app/) · [打开应用](https://velyqua.vercel.app/) · [源码](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · 运营** | 真实集装箱运营记录与独立可复现的 Python 学习工具包。不声称节省、利润或生产估算器。 | [运营案例](https://authority-engine-app.vercel.app/maxwell-excel) · [工具包](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
@@ -84,7 +86,7 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 <details>
 <summary>发布状态、带日期验证与技术限制</summary>
 
-**2026 年 12 月 5 日 —— 受控生产发布：** Authority Engine 上线于 [`9fbbbad`](https://github.com/AndrewLamSingapore/authority-engine/commit/9fbbbad871067545563acbfcda74ed7da4076fa6)，[76/76 公开浏览器观察与 4/4 选定电影级播放检查](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47496429942)。[VELYQUA 应用](https://velyqua.vercel.app/) 上线于 [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb)；其[健康端点](https://velyqua.vercel.app/api/health) 确认其修订与已配置的独立云后端，而非物理传感或所有者数据验收。[Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) 上线于 [`9191ca9`](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/commit/9191ca9522199be04b88bed533c4ff163b9bc314)。在该检查点，四个 Vercel 更新仍受配额限制：VELYQUA 网站、THE PORTAL、Living Worlds 与 Sky Tablet；现有发布仍可用。[VELYQUA 网站 GitHub Pages 版](https://andrewlamsingapore.github.io/velyqua-website/) 有[成功的 main 分支部署工作流](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561)，与 Vercel 生产不同。[ORQEVIA 受控 DeepSeek 评估](https://github.com/AndrewLamSingapore/orqevia/pull/534) 通过一次有界合成调用与两次失败关闭检查，计算成本 US$0.0000072；账单对账、生产激活、其他模型商与大陆部署尚未确立。
+**历史检查点：2026 年 12 月 5 日（托管状态已由 12 月 9 日记录更新）：** Authority Engine 上线于 [`9fbbbad`](https://github.com/AndrewLamSingapore/authority-engine/commit/9fbbbad871067545563acbfcda74ed7da4076fa6)，[76/76 公开浏览器观察与 4/4 选定电影级播放检查](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47496429942)。[VELYQUA 应用](https://velyqua.vercel.app/) 上线于 [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb)；其[健康端点](https://velyqua.vercel.app/api/health) 确认其修订与已配置的独立云后端，而非物理传感或所有者数据验收。[Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) 上线于 [`9191ca9`](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/commit/9191ca9522199be04b88bed533c4ff163b9bc314)。在该检查点，四个 Vercel 更新仍受配额限制：VELYQUA 网站、THE PORTAL、Living Worlds 与 Sky Tablet；现有发布仍可用。[VELYQUA 网站 GitHub Pages 版](https://andrewlamsingapore.github.io/velyqua-website/) 有[成功的 main 分支部署工作流](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561)，与 Vercel 生产不同。[ORQEVIA 受控 DeepSeek 评估](https://github.com/AndrewLamSingapore/orqevia/pull/534) 通过一次有界合成调用与两次失败关闭检查，计算成本 US$0.0000072；账单对账、生产激活、其他模型商与大陆部署尚未确立。
 
 **[108/108 公开渲染观察 · 16/16 选定合成交互](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** —— 27 个目标、Chromium 与 WebKit、两个模拟视口、2026 年 12 月 5 日 07:48–07:52 SGT。自动化产品无障碍：**60/64**（四项 Flask 首页对比度失败）；整体工作流未通过无障碍门槛。完整视觉与手动无障碍验收仍未完成。**[70/70 合成回执测试](docs/ecosystem/VERIFICATION-REGISTER.md)** —— 源码级演示，非商业成果。
 
