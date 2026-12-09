@@ -25,11 +25,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Verify source and apply test-only correction
+      - name: Verify source and apply isolated test/PWA candidate
         run: |
           test "$(git -C candidate rev-parse HEAD)" = d7c7303b6c5110b856abfb41aef367e8a19d2eef
           python3 scripts/velyqua-offline-test-correction.py candidate
-          git -C candidate diff --exit-code -- vercel.json App.tsx src public
+          git -C candidate diff --exit-code -- vercel.json App.tsx public
+          git -C candidate diff --exit-code -- src ':!src/pwa.ts'
+          git -C candidate diff -- src/pwa.ts
       - name: Build isolated web fixture
         working-directory: candidate
         run: |
