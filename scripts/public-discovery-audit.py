@@ -144,6 +144,9 @@ def main():
     report = audit()
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("Recorded public discovery responses for", len(report["sites"]), "sites; inspect evidence for gaps.")
+    # Bounded public summary: no response bodies, redirects, headers or visitor data.
+    for site, routes in report["sites"].items():
+        print(site + ": " + json.dumps(routes, sort_keys=True))
     # A diagnostic report is not a passing production acceptance gate.
     return 0
 

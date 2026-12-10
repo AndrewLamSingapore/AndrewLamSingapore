@@ -22,7 +22,6 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/test-public-discovery-audit.py
   observe:
-    if: github.event_name == 'workflow_dispatch'
     needs: contracts
     runs-on: ubuntu-24.04
     timeout-minutes: 20
