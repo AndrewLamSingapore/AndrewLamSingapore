@@ -1,0 +1,39 @@
+name: Public navigation click intent evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/public-navigation-click-evidence.yml'
+      - 'scripts/public-navigation-click-evidence.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Retrieve pinned prior interaction inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48205118719 --repo AndrewLamSingapore/AndrewLamSingapore --name ecosystem-public-evidence --dir inventory
+      - name: Install browsers
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Qualify known public link intent
+        run: python scripts/public-navigation-click-evidence.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: public-navigation-evidence
+          path: public-navigation-evidence/
+          retention-days: 14
+          if-no-files-found: error
