@@ -22,6 +22,12 @@ class DiscoveryContracts(unittest.TestCase):
         self.assertFalse(audit.sitemap_checks("<!DOCTYPE x><x/>", "https://example.invalid")["valid"])
         result = audit.sitemap_checks('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://other.invalid/</loc></url></urlset>', "https://example.invalid")
         self.assertFalse(result["same_origin"])
+    def test_body_structured_data_and_malformed_blocks(self):
+        head = '<html><head><title>Test</title></head><body>'
+        schema = '<script type="application/ld+json">{"@type":"WebPage"}</script>'
+        self.assertTrue(audit.page_checks(head + schema + '</body></html>', "https://example.invalid/")["jsonld_parseable"])
+        self.assertFalse(audit.page_checks(head + schema + '<script type="application/ld+json">bad</script></body></html>', "https://example.invalid/")["jsonld_parseable"])
+
     def test_inventory_public_only(self):
         self.assertEqual(len(audit.SITES), 8)
         for _, paths in audit.SITES.values():
