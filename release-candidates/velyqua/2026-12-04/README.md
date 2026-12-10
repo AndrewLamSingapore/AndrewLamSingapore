@@ -1,5 +1,9 @@
 # VELYQUA qualified dependency release candidate
 
+**Historical evidence only — no longer qualified for release. Do not install, promote, or deploy.**
+
+A fresh 2026-12-10 audit reported a low-severity minimatch advisory in this archived lockfile. The original bytes and qualification record below are preserved for provenance; the previous zero-advisory observation was time-bound and is not a present security claim. The replacement is being qualified in [VELYQUA PR #170](https://github.com/AndrewLamSingapore/velyqua/pull/170). Recreate a new dated release bundle only after current dependency, application and export checks pass. The release procedure below is historical and must not be used to promote this bundle.
+
 **Not deployed.** This bundle preserves byte-identical candidate files outside the application repository to avoid triggering Vercel previews or production builds while quota is parked.
 
 - Application base: [b676a77](https://github.com/AndrewLamSingapore/velyqua/commit/b676a77e46fb28f6af559175d2edd741ef6d9a08).
