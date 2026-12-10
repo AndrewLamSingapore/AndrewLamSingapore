@@ -1,0 +1,40 @@
+name: Public discovery audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/public-discovery-audit.yml'
+      - 'scripts/public-discovery-audit.py'
+      - 'scripts/test-public-discovery-audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-discovery-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-public-discovery-audit.py
+  observe:
+    if: github.event_name == 'workflow_dispatch'
+    needs: contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: python3 scripts/public-discovery-audit.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: public-discovery-evidence
+          path: public-discovery-evidence.json
+          if-no-files-found: error
+          retention-days: 14
