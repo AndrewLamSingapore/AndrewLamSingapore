@@ -24,8 +24,29 @@ jobs:
           printf '%s\n' "e12054ed606a27ad167092cd0ffd2cfba0597c44668e40b9acb04420ada8c4cb  $app/package.json" "49871cf515d03b4fa59dbbb764bdbde6d34627286051f092e5dc072bfb93e530  $app/package-lock.json" | sha256sum -c -
           site=release-candidates/velyqua-website/2026-12-04
           printf '%s\n' "90b3eb2ff0b4fe04ab273c1b2624f158a36a42abf1d3c26cebceefd0531958d3  $site/package.json" "e02030cc9948a46654219f130224e309ed82bb581fa2532abb130365e4df4012  $site/package-lock.json" "408b9a45077a71ff0bfee9a767880afcf4bdaf983b9e5190c0b11fcee11765d2  $site/full-candidate.patch" | sha256sum -c -
-          for root in "$app" "$site"; do
-            scratch="$(mktemp -d)"
-            cp "$root/package.json" "$root/package-lock.json" "$scratch/"
-            (cd "$scratch" && npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=low)
-          done
+          # Historical VELYQUA evidence is withdrawn, not an eligible release.
+          grep -Fq 'Historical evidence only — no longer qualified for release.' "$app/README.md"
+          scratch="$(mktemp -d)"
+          cp "$app/package.json" "$app/package-lock.json" "$scratch/"
+          set +e
+          (cd "$scratch" && npm audit --json --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/) > "$RUNNER_TEMP/archived-velyqua-audit.json"
+          status=$?
+          set -e
+          test "$status" -le 1
+          node -e 'const a=require(process.env.RUNNER_TEMP+"/archived-velyqua-audit.json"); const c=a.metadata?.vulnerabilities; if(!c || !Number.isInteger(c.total)) process.exit(2); console.log("WITHDRAWN ARCHIVE",JSON.stringify(c)); const entries=Object.entries(a.vulnerabilities||{}); if(c.total!==1 || c.low!==1 || entries.length!==1 || entries[0][0]!=="minimatch" || entries[0][1].severity!=="low" || !entries[0][1].via?.some(v=>typeof v==="object" && v.url==="https://github.com/advisories/GHSA-3924-r96c-gp9w")) process.exit(1);'
+          # The other historical bundle remains strictly audited.
+          scratch="$(mktemp -d)"
+          cp "$site/package.json" "$site/package-lock.json" "$scratch/"
+          (cd "$scratch" && npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=low)
+      - name: Fetch current reviewed VELYQUA revision
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: cde5deb5177dca40784e3c69d48b3cce8c930015
+          persist-credentials: false
+          path: current-velyqua
+      - name: Verify current candidate has zero known npm advisories
+        working-directory: current-velyqua
+        run: |
+          test "$(git rev-parse HEAD)" = "cde5deb5177dca40784e3c69d48b3cce8c930015"
+          npm audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=low

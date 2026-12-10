@@ -21,17 +21,19 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           repository: AndrewLamSingapore/velyqua
-          ref: b676a77e46fb28f6af559175d2edd741ef6d9a08
+          ref: cde5deb5177dca40784e3c69d48b3cce8c930015
           persist-credentials: false
           path: target
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '22'
-      - name: Apply archived candidates to disposable checkout
+      - name: Verify current source matches archived thermal boundary evidence
         run: |
           set -euo pipefail
-          cp evidence/release-candidates/velyqua/2026-12-04/package*.json target/
-          cp evidence/release-candidates/velyqua/thermal-boundaries/thermalTwin*.ts target/src/domain/
+          test "$(git -C target rev-parse HEAD)" = "cde5deb5177dca40784e3c69d48b3cce8c930015"
+          for file in thermalTwin.ts thermalTwin.test.ts; do
+            cmp "evidence/release-candidates/velyqua/thermal-boundaries/$file" "target/src/domain/$file"
+          done
       - name: Verify all application contracts and thermal safeguards
         working-directory: target
         run: |
