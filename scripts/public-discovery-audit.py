@@ -59,6 +59,9 @@ class Head(HTMLParser):
             self.language = a.get("lang")
         if tag == "head":
             self.active = True
+        if tag == "script" and a.get("type") == "application/ld+json":
+            self.in_jsonld = True
+            self.buffer = []
         if not self.active:
             return
         if tag == "title":
@@ -69,9 +72,6 @@ class Head(HTMLParser):
             self.canonical.append(a.get("href") or "")
         if tag == "link" and a.get("rel") == "alternate" and a.get("hreflang"):
             self.languages.append(a["hreflang"])
-        if tag == "script" and a.get("type") == "application/ld+json":
-            self.in_jsonld = True
-            self.buffer = []
     def handle_data(self, data):
         if self.in_jsonld:
             self.buffer.append(data)
