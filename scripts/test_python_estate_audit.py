@@ -1,5 +1,7 @@
 import unittest
-from python_estate_audit import categorize, measure_tree, share, largest, markdown
+import os
+from unittest.mock import patch
+from python_estate_audit import git_tree, categorize, measure_tree, share, largest, markdown
 
 def entry(path, size, mode="100644", kind="blob"):
     return f"{mode} {kind} {'a'*40} {size}\t{path}\0".encode()
@@ -30,6 +32,23 @@ class EstateAuditTests(unittest.TestCase):
         r=measure_tree(entry("link.py",10,"120000")+entry("module", "-", "160000","commit"))
         self.assertEqual(r["bytes"]["all"],{})
         self.assertEqual(r["skipped_nonregular_entries"],{"symlink":1,"commit":1})
+
+    def test_git_does_not_inherit_configuration_or_credentials(self):
+        with patch.dict(os.environ, {"GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"credential.helper",
+                                     "GIT_CONFIG_VALUE_0":"unsafe","GIT_DIR":"/unexpected"}):
+            with patch("python_estate_audit.subprocess.run") as run:
+                run.side_effect = [type("Result",(),{"stdout":value})()
+                                   for value in (b"",b"",b"a"*40+b"\n",b"")]
+                self.assertEqual(git_tree("orqevia","a"*40),b"")
+                for call in run.call_args_list:
+                    command = call.args[0]
+                    env = call.kwargs["env"]
+                    self.assertNotIn("GIT_CONFIG_COUNT",env)
+                    self.assertNotIn("GIT_DIR",env)
+                    self.assertEqual(env["GIT_ALLOW_PROTOCOL"],"https")
+                    self.assertEqual(env["GIT_CONFIG_GLOBAL"],os.devnull)
+                    self.assertIn("credential.helper=",command)
+                    self.assertIn("http.followRedirects=false",command)
 
     def test_markdown_never_claims_runtime_certification(self):
         self.assertIn("Runtime certifications: 0",markdown({"repositories":[],"measurement_pass_count":0,"limitations":[]}))
