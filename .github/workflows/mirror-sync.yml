@@ -1,0 +1,58 @@
+name: Mirror sync (Gitee + AtomGit)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-profile-mirror-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - forge: gitee.com
+            username: AndrewLamSingapore
+            secret: GITEE_TOKEN
+          - forge: atomgit.com
+            username: oauth2
+            secret: ATOMGIT_TOKEN
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push public main and verify anonymous revision
+        env:
+          MIRROR_TOKEN: ${{ secrets[matrix.secret] }}
+          MIRROR_HOST: ${{ matrix.forge }}
+          MIRROR_USER: ${{ matrix.username }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://${MIRROR_HOST}/AndrewLamSingapore/AndrewLamSingapore.git"
+          expected="$(git rev-parse HEAD)"
+          current="$(git ls-remote "$url" refs/heads/main | cut -f1)"
+          if [ "$current" != "$expected" ]; then
+            if [ -z "$MIRROR_TOKEN" ]; then
+              echo "::error::Mirror credential not configured for $MIRROR_HOST"
+              exit 1
+            fi
+            askpass="$(mktemp)"
+            trap 'rm -f "$askpass"' EXIT
+            printf '%s\n' '#!/bin/sh' 'case "$1" in *Username*) printf "%s\n" "$MIRROR_USER";; *) printf "%s\n" "$MIRROR_TOKEN";; esac' > "$askpass"
+            chmod 700 "$askpass"
+            GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git push "$url" HEAD:refs/heads/main
+          fi
+          actual="$(GIT_TERMINAL_PROMPT=0 git ls-remote "$url" refs/heads/main | cut -f1)"
+          test "$actual" = "$expected"
+          echo "Verified $MIRROR_HOST main: $actual"
