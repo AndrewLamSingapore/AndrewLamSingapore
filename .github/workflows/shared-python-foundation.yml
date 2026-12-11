@@ -33,3 +33,39 @@ jobs:
           python -m pip check
       - name: Verify installed package
         run: python -m unittest discover -s tests -v
+
+  reproducible-wheel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engineering/python/lam-core
+    env:
+      SOURCE_DATE_EPOCH: '1735689600'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Pin build tools
+        run: |
+          python -m pip install 'setuptools==80.9.0' 'wheel==0.45.1'
+          python -m pip freeze
+      - name: Build two clean wheels and compare bytes
+        run: |
+          set -eu
+          python -m pip wheel --no-build-isolation --no-deps --no-cache-dir --wheel-dir "$RUNNER_TEMP/lam-wheel-a" .
+          rm -rf build src/lam_core.egg-info
+          python -m pip wheel --no-build-isolation --no-deps --no-cache-dir --wheel-dir "$RUNNER_TEMP/lam-wheel-b" .
+          a="$RUNNER_TEMP/lam-wheel-a/lam_core-0.1.0-py3-none-any.whl"
+          b="$RUNNER_TEMP/lam-wheel-b/lam_core-0.1.0-py3-none-any.whl"
+          cmp "$a" "$b"
+          digest="$(sha256sum "$a" | cut -d ' ' -f 1)"
+          printf 'lam-core==0.1.0 --hash=sha256:%s\n' "$digest" > "$RUNNER_TEMP/lam-release-requirements.txt"
+          printf 'Source commit: %s\nWheel SHA-256: %s\n' "$(git rev-parse HEAD)" "$digest" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify hash-pinned offline install
+        run: |
+          python -m venv "$RUNNER_TEMP/lam-verify"
+          "$RUNNER_TEMP/lam-verify/bin/python" -m pip install --no-index --no-deps --require-hashes --find-links "$RUNNER_TEMP/lam-wheel-a" -r "$RUNNER_TEMP/lam-release-requirements.txt"
+          "$RUNNER_TEMP/lam-verify/bin/python" -m pip check
+          "$RUNNER_TEMP/lam-verify/bin/python" -m unittest discover -s tests -v
