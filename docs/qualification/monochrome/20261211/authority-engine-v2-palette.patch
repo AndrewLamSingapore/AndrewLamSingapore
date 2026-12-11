@@ -1,0 +1,127 @@
+diff --git a/src/v2/v2.css b/src/v2/v2.css
+--- a/src/v2/v2.css
++++ b/src/v2/v2.css
+@@ -16,11 +16,11 @@
+   --ink2: #525252;
+   --line: #D4D4D4;
+   --control-line: #767676;
+-  --real: #2C5877;
++  --real: #303030;
+   --on-real: #FFFFFF;
+-  --synth: #9DB8C9;
++  --synth: #B3B3B3;
+-  --on-synth: #10202B;
++  --on-synth: #141414;
+-  --concept: #43565F;
++  --concept: #525252;
+   --accent: #141414;
+   --on-accent: #FFFFFF;
+   --band: #0B0B0B;
+@@ -33,11 +33,11 @@
+   --bk-ink: #FFFFFF;
+   --bk-ink2: #B3B3B3;
+   --bk-line: #303030;
+-  --bk-real: #4A86AD;
++  --bk-real: #E6E6E6;
+-  --bk-on-real: #06131A;
++  --bk-on-real: #141414;
+-  --bk-synth: #9DB8C9;
++  --bk-synth: #B3B3B3;
+-  --bk-on-synth: #10202B;
++  --bk-on-synth: #141414;
+-  --bk-concept: #9DB8C9;
++  --bk-concept: #B3B3B3;
+ 
+   --font-display: 'Bricolage Grotesque Variable', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+   --font-body: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+@@ -59,11 +59,11 @@
+   --ink2: #B3B3B3;
+   --line: #303030;
+   --control-line: #777777;
+-  --real: #4A86AD;
++  --real: #E6E6E6;
+-  --on-real: #06131A;
++  --on-real: #141414;
+-  --synth: #2A4557;
++  --synth: #303030;
+-  --on-synth: #E7EEF1;
++  --on-synth: #FFFFFF;
+-  --concept: #A7B7BF;
++  --concept: #B3B3B3;
+   --accent: #FFFFFF;
+   --on-accent: #000000;
+   --band: #0B0B0B;
+@@ -414,7 +414,7 @@
+ }
+ .v2-key-mark { width: 26px; height: 12px; border-radius: 2px; flex: 0 0 auto; }
+ .v2-key-real { background: var(--bk-real); }
+-.v2-key-synth { background: var(--bk-synth); }
++.v2-key-synth { background: transparent; border: 2px solid var(--bk-synth); }
+ .v2-key-concept { border: 1px dashed var(--bk-concept); background: transparent; }
+ .v2-yard-hint {
+   margin-top: 12px;
+@@ -527,7 +527,7 @@
+   border: 1px solid transparent;
+ }
+ .v2-status-real { background: var(--real); }
+-.v2-status-synth { background: var(--synth); }
++.v2-status-synth { background: transparent; border: 2px solid var(--concept); }
+ .v2-status-concept { border: 1px dashed var(--concept); background: transparent; }
+ 
+ /* ------------------------------------------------------------- think/prove */
+@@ -642,7 +642,7 @@
+   display: block;
+ }
+ .v2-swatch-real { background: var(--real); }
+-.v2-swatch-synth { background: var(--synth); }
++.v2-swatch-synth { background: transparent; border: 2px solid var(--concept); }
+ .v2-swatch-concept { border: 1px dashed var(--concept); background: transparent; }
+ 
+ .v2-body-grid { display: grid; gap: 26px; }
+diff --git a/tests/v2-design-contract.test.mjs b/tests/v2-design-contract.test.mjs
+--- a/tests/v2-design-contract.test.mjs
++++ b/tests/v2-design-contract.test.mjs
+@@ -143,11 +143,11 @@
+     '--ink: #141414',
+     '--ink2: #525252',
+     '--line: #D4D4D4',
+-    '--real: #2C5877',
++    '--real: #303030',
+     '--on-real: #FFFFFF',
+-    '--synth: #9DB8C9',
++    '--synth: #B3B3B3',
+-    '--on-synth: #10202B',
++    '--on-synth: #141414',
+-    '--concept: #43565F',
++    '--concept: #525252',
+     '--accent: #141414',
+     '--on-accent: #FFFFFF',
+     '--band: #0B0B0B',
+@@ -159,11 +159,11 @@
+     '--ink: #FFFFFF',
+     '--ink2: #B3B3B3',
+     '--line: #303030',
+-    '--real: #4A86AD',
++    '--real: #E6E6E6',
+-    '--on-real: #06131A',
++    '--on-real: #141414',
+-    '--synth: #2A4557',
++    '--synth: #303030',
+-    '--on-synth: #E7EEF1',
++    '--on-synth: #FFFFFF',
+-    '--concept: #A7B7BF',
++    '--concept: #B3B3B3',
+     '--accent: #FFFFFF',
+     '--on-accent: #000000',
+     '--band: #0B0B0B',
+@@ -171,8 +171,8 @@
+     '--band-line: #303030',
+     '--band-muted: #B3B3B3',
+     '--bk-bg: #000000',
+-    '--bk-real: #4A86AD',
++    '--bk-real: #E6E6E6',
+-    '--bk-synth: #9DB8C9',
++    '--bk-synth: #B3B3B3',
+   ];
+   for (const value of values) assert.ok(css.includes(value), `v2.css defines ${value}`);
+ });
