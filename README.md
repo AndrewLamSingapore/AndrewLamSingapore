@@ -6,25 +6,27 @@
 
 > 简体中文：[README.zh-CN.md](README.zh-CN.md)
 
-## First-time visitor
+## Open to employment — Operations Intelligence | Supply Chain Analytics | Applied AI
 
-This is the project directory for Andrew Lam's operations, applied AI and research portfolio. Start with Authority Engine for the public evidence hub; use ORQEVIA to understand governed AI. The other projects address distinct problems and have separate readiness boundaries.
+I bring **20+ years of logistics and supply-chain operations experience** to practical business analytics and applied AI. I use Python, SQL, Power BI and Excel to turn operational records into clearer decisions. My cloud and DevOps training is in progress.
 
-[Explore all projects](#selected-projects) · [Public portfolio](https://authority-engine-app.vercel.app/) · [ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia)
+**My first priority is employment.** I am seeking Singapore-based operations intelligence, supply-chain analytics, operations excellence, AI-enabled operations and cloud support opportunities. Industrial AI is my developing specialisation.
 
-**What is established:** Portfolio and project directory; it is not a shared runtime or a claim that every project is integrated.
+[**Discuss a role**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**Professional brief**](https://authority-engine-app.vercel.app/professional-brief.html) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [Technical assessment](https://github.com/AndrewLamSingapore/authority-engine/blob/main/TECHNICAL_ASSESSMENT.md)
 
-[Browse the complete portfolio](https://github.com/AndrewLamSingapore#selected-projects).
+### What I can bring to an employer
 
-**Operations intelligence · Analytics · Applied AI**
+| Business capability | Evidence |
+| --- | --- |
+| Logistics operations and performance visibility | [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-excel): 391 anonymised container jobs, 7 reporting periods, S$75,720 recorded revenue (dataset coverage, not verified savings or profit). |
+| Analytics and applied AI | [Credentials](https://authority-engine-app.vercel.app/about#credentials): RISE by BCG U, Capstone Top 2, Python Expert and Machine Learning Expert. |
+| Governed automation and software delivery | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia), [verification evidence](https://authority-engine-app.vercel.app/verification-centre.html) and [cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md). Synthetic evaluations and learning work are labelled separately from production results. |
 
-**Experience. Intelligence. Evidence.**
+## Secondary pathway — modular software technology enquiries
 
-I turn logistics and supply-chain experience into explainable operational decisions using Python, SQL, Power BI and applied AI. My portfolio connects three practical directions: governed intelligence (ORQEVIA), aquatic care decision support (VELYQUA) and industrial operations (Maxwell). I bring 20+ years of logistics experience and am developing cloud and DevOps capability.
+I also welcome scoped discussions about modular software, controlled evaluations and potential licensing, subject to ownership, distribution rights, technical readiness and agreed terms. My portfolio is evidence of my work, not an integrated production runtime or an unrestricted software catalogue.
 
-[**Professional brief**](https://authority-engine-app.vercel.app/professional-brief.html) · [**Discuss a role**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**Collaborate**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [Portfolio](https://authority-engine-app.vercel.app/) · [All projects](#selected-projects) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
-
-**391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue.** Dataset coverage, not verified profit or savings. [Inspect operating evidence](https://authority-engine-app.vercel.app/evidence?grade=real).
+[Explore software modules and projects](#selected-projects) · [Discuss modular technology](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [Public portfolio and evidence](https://authority-engine-app.vercel.app/)
 
 ## Flagship work — intelligence, innovation and operations
 
@@ -46,7 +48,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 | AI-assisted workflows with explicit controls | Scope a bounded prototype, evaluation criteria, offline precedence and cost limits | [ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Discuss AI collaboration](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) |
 | Better aquatic care records and decision support | Explore user needs and a measurable VELYQUA pilot using manual observations and water-test records | [VELYQUA](https://velyqua.vercel.app/) · [Discuss a pilot](https://authority-engine-app.vercel.app/contact?source=velyqua&intent=collaboration) |
 
-Open to employment, research and scoped collaboration in Singapore and Chinese-language contexts. Start with a problem, available data and a measurable acceptance criterion. These are enquiry and prototype-scoping opportunities, not guaranteed commercial outcomes or production-service commitments.
+Employment is my primary professional focus; scoped software technology discussions and research are secondary. Singapore remains my career focus, with Chinese-language collaboration also welcomed. Start with a problem, available data and a measurable acceptance criterion. These are enquiry and prototype-scoping opportunities, not guaranteed commercial outcomes or production-service commitments.
 
 ## Credentials & direction
 
