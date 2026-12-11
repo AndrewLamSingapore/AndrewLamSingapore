@@ -4,6 +4,19 @@
 
 # Andrew Lam
 
+> English: [README.md](README.md)
+
+## 初次访问
+
+这是 Andrew Lam 的运营、应用 AI 与研究作品集项目目录。首先通过 Authority Engine 查看公开证据，再通过 ORQEVIA 了解受控 AI。其他项目解决不同问题，具有各自的成熟度边界。
+
+[浏览全部项目](#精选项目) · [公开作品集](https://authority-engine-app.vercel.app/) · [ORQEVIA 演示](https://authority-engine-app.vercel.app/orqevia)
+
+**当前边界：** 这是作品集与项目目录，不代表共享运行时或全部项目已完成集成。
+
+[浏览完整作品集](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/main/README.zh-CN.md#精选项目)。
+
+
 **运营智能 · 数据分析 · 应用 AI**
 
 **经验。智能。证据。**
