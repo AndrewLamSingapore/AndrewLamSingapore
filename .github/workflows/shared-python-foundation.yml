@@ -1,0 +1,35 @@
+name: Shared Python foundation
+on:
+  pull_request:
+    paths:
+      - 'engineering/python/**'
+      - '.github/workflows/shared-python-foundation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'engineering/python/**'
+      - '.github/workflows/shared-python-foundation.yml'
+permissions:
+  contents: read
+jobs:
+  lam-core:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+    defaults:
+      run:
+        working-directory: engineering/python/lam-core
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and install wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m pip install --no-index --no-deps --find-links dist lam-core==0.1.0
+          python -m pip check
+      - name: Verify installed package
+        run: python -m unittest discover -s tests -v
