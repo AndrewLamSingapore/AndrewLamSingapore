@@ -22,6 +22,27 @@ I bring **20+ years of logistics and supply-chain operations experience** to pra
 | Analytics and applied AI | [Credentials](https://authority-engine-app.vercel.app/about#credentials): RISE by BCG U, Capstone Top 2, Python Expert and Machine Learning Expert. |
 | Governed automation and software delivery | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia), [verification evidence](https://authority-engine-app.vercel.app/verification-centre.html) and [cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md). Synthetic evaluations and learning work are labelled separately from production results. |
 
+## Neural Fabric — public research evidence
+
+A portfolio-wide, offline learned-activation communication experiment, **not a production LLM network**. On 11 December 2026, ten dedicated GitHub Actions workflows passed; 20 directed handoffs between separately checked-out repository processes produced 480/500 correct synthetic predictions (96%). The same 25 fictional cases per direction were repeated, not 500 independent cases. The original lab achieved 253/256 (98.83%); deterministic text and binary baselines remain exact. The raw latent vector uses eight bytes versus one byte for an unsigned binary integer; full envelope and transport costs are additional. No superiority, business benefit, native LLM interoperability or live deployment is established.
+
+[Original laboratory and full qualification](https://github.com/AndrewLamSingapore/orqevia/pull/666). The table links to dated compatibility evidence and live PR status; a successful research check does not imply all repository gates or deployment checks passed.
+
+| Repository | Research source / merge status | Dated compatibility CI |
+| --- | --- | --- |
+| ORQEVIA | [PR #667](https://github.com/AndrewLamSingapore/orqevia/pull/667) | [Passed run](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48799698599) |
+| The Portal | [PR #181](https://github.com/AndrewLamSingapore/the-portal/pull/181) | [Passed run](https://github.com/AndrewLamSingapore/the-portal/actions/runs/48799705185) |
+| VELYQUA | [PR #178](https://github.com/AndrewLamSingapore/velyqua/pull/178) | [Passed run](https://github.com/AndrewLamSingapore/velyqua/actions/runs/48799717085) |
+| Living Worlds | [PR #136](https://github.com/AndrewLamSingapore/living-worlds/pull/136) | [Passed run](https://github.com/AndrewLamSingapore/living-worlds/actions/runs/48799719759) |
+| Sky Tablet | [PR #72](https://github.com/AndrewLamSingapore/sky-tablet/pull/72) | [Passed run](https://github.com/AndrewLamSingapore/sky-tablet/actions/runs/48799727284) |
+| Maxwell Operations Toolkit | [PR #33](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/pull/33) | [Passed run](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/actions/runs/48799736292) |
+| Authority Engine | [PR #276](https://github.com/AndrewLamSingapore/authority-engine/pull/276) | [Passed run](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/48799743795) |
+| VELYQUA Website | [PR #53](https://github.com/AndrewLamSingapore/velyqua-website/pull/53) | [Passed run](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/48799751755) |
+| GitHub Profile | [PR #162](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/162) | [Passed run](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/48799757267) |
+| Flask Portfolio | [PR #25](https://github.com/AndrewLamSingapore/lam-flask-portfolio/pull/25) | [Passed run](https://github.com/AndrewLamSingapore/lam-flask-portfolio/actions/runs/48799765753) |
+
+Reproduce from the linked research commit with `python3 research/neural_fabric_peer.py`; inspect the workflow for pinned peer revisions and bidirectional tests. Protocol and model metadata are public; peer names are labels, not authentication. Only fictional inputs are permitted. Private data, credentials, physical machines, commercial rights and product execution remain outside the experiment. Employment and practical analytics evidence remain the primary portfolio pathway.
+
 ## Secondary pathway — modular software technology enquiries
 
 I also welcome scoped discussions about modular software, controlled evaluations and potential licensing, subject to ownership, distribution rights, technical readiness and agreed terms. My portfolio is evidence of my work, not an integrated production runtime or an unrestricted software catalogue.
