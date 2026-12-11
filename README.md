@@ -6,6 +6,16 @@
 
 > 简体中文：[README.zh-CN.md](README.zh-CN.md)
 
+## First-time visitor
+
+This is the project directory for Andrew Lam's operations, applied AI and research portfolio. Start with Authority Engine for the public evidence hub; use ORQEVIA to understand governed AI. The other projects address distinct problems and have separate readiness boundaries.
+
+[Explore all projects](#selected-projects) · [Public portfolio](https://authority-engine-app.vercel.app/) · [ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia)
+
+**What is established:** Portfolio and project directory; it is not a shared runtime or a claim that every project is integrated.
+
+[Browse the complete portfolio](https://github.com/AndrewLamSingapore#selected-projects).
+
 **Operations intelligence · Analytics · Applied AI**
 
 **Experience. Intelligence. Evidence.**
