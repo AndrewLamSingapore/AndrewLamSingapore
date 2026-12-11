@@ -5,6 +5,12 @@ on:
       - 'scripts/python_estate_audit.py'
       - 'scripts/test_python_estate_audit.py'
       - '.github/workflows/python-estate-measurement.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/python_estate_audit.py'
+      - 'scripts/test_python_estate_audit.py'
+      - '.github/workflows/python-estate-measurement.yml'
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * 1'
