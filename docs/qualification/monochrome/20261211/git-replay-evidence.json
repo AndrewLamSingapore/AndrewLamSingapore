@@ -1,0 +1,166 @@
+{
+  "scope": "Exact Git application and reversal only. Not visual, functional or production qualification.",
+  "source_commit": "42148bbf41177bccdbe22d24e5a1d60abcf766cc",
+  "run": 48779739767,
+  "job": 149964748164,
+  "artifact": 16518479894,
+  "artifact_digest": "sha256:9809745ac8b2af2de6170563b8fa0ef5f9453b0d36f172fdf358f6067317ea71",
+  "results": [
+    {
+      "repository": "orqevia",
+      "base": "efba570137afadf5338a3a1e3bb6fb7629d0ba19",
+      "patch_sha256": "f1e258eef8a5ee51b088a1958a13603a1b2125101d5b673314c849b7b524a34f",
+      "files": [
+        "clients/shared/tokens.css",
+        "clients/pwa/style.css",
+        "clients/public/assets/site.css"
+      ],
+      "before": {
+        "clients/shared/tokens.css": "5a11fc34c04bd7d385a42c9cc5fb955d3305b8fd15c6dab4060d70982c03b782",
+        "clients/pwa/style.css": "ef17a23b14e2697ca4b136962988831023b4d168bf580020c1aa32872a56918b",
+        "clients/public/assets/site.css": "bdfac29916c370dc7ce8cfcd8056e8d176e7bbe3b85bfd28fbaa2a6b0ce4533b"
+      },
+      "after": {
+        "clients/shared/tokens.css": "9235d6cf7f0bcfb4397920c832c1055ab757783da09b3d43da789e1902b68e3b",
+        "clients/pwa/style.css": "b5590b6d9cd7a4dbb8ed179e89e52815c3bfa99d524c5f5b067e638aa406308a",
+        "clients/public/assets/site.css": "4b3fd2f349d86b9a62c15e00a6a2bb8562255dfcc2caf159f8835dde47ec59a5"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "velyqua",
+      "base": "cde5deb5177dca40784e3c69d48b3cce8c930015",
+      "patch_sha256": "a1ce29d9685a2564cebb3bb4c544be48677c7cc2463c94483b7504ebedae7b70",
+      "files": [
+        "src/brand/tokens.ts"
+      ],
+      "before": {
+        "src/brand/tokens.ts": "69346e4e7fc843a1dfce8c45191727ffed719c7e1a09f2d5c09f57ca82f2fa44"
+      },
+      "after": {
+        "src/brand/tokens.ts": "14bb7909d8b60031518e80cf9a78f45fa241bf4e59a599c2e2007d9010001b18"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "velyqua-website",
+      "base": "d9eb7f0e42f690d43c84b9e74866f9704db40656",
+      "patch_sha256": "8195b639fb5f6d4642996934dd587de84cd9bdfbaebf0a6cc9938bcdffc8c461",
+      "files": [
+        "design/tokens.json",
+        "tailwind.config.ts",
+        "app/globals.css"
+      ],
+      "before": {
+        "design/tokens.json": "a25dc8ecdf09894225306c9b645c7e2acf12e7551c6a2f39409064e10548f3af",
+        "tailwind.config.ts": "8c8bafda53ba18d410a4a0e43d9c4141535b5da0025722c1086a485a93d23605",
+        "app/globals.css": "0d1e2568f6623382a716ce6a4d267d37e6a2753a7b45908c7306d878304e4a88"
+      },
+      "after": {
+        "design/tokens.json": "469ae81d779034aaa23dc594f7275180d8d467ebdd8e2e7fa95af1dcd6ba1c06",
+        "tailwind.config.ts": "64f5f41cf2eb8aa901c7f1b13e20166497a193115939586950f0f9c50785c8c4",
+        "app/globals.css": "bce52b92e464eb315d21421dd87fb74b331d649c3007aa6357cc6b8e1178b78d"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "authority-engine",
+      "base": "6d8a646971dc7aa7a4b37895a49b1125a20916e2",
+      "patch_sha256": "202c44dc9e8f8440f07a15d523b351b62baf529d99a28ba07ef0260d0f144a11",
+      "files": [
+        "src/v2/v2.css",
+        "tests/v2-design-contract.test.mjs"
+      ],
+      "before": {
+        "src/v2/v2.css": "dd2d2e4d651c53861e311b0113af4534ac528516592bbd00f6fb49e10f317693",
+        "tests/v2-design-contract.test.mjs": "79127fa5ec8b927e494602b7f31e1770d09a56bc3b9eee45dcf56ff3cbd2a0cd"
+      },
+      "after": {
+        "src/v2/v2.css": "947b5d2b3c2e18b28e895eb540dc70553d43d7c9ebfdd0fb9928aa167ba53103",
+        "tests/v2-design-contract.test.mjs": "8418f64d45859cb0d7f080bca674b6568a5439cb5a74dcc976ee87a1572ca6dd"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "the-portal",
+      "base": "ddfeb37b92b604df0d42c8bdb0d8b5a3ea8405b8",
+      "patch_sha256": "587728013414a4e57565d030c14701de5fbded7186e1ff540e7699438c82b597",
+      "files": [
+        "styles.css"
+      ],
+      "before": {
+        "styles.css": "8b381906b20e68b60db8d6ec5df5efffdb50bf0e983bcb293614480015646c11"
+      },
+      "after": {
+        "styles.css": "26dda3890ee2f8f1cab311135d9c0a4c10de67fd43ef476d2b8ba13f13943db8"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "living-worlds",
+      "base": "cedc750b9ff199bbd6a6675cdc4329b5b5d6be62",
+      "patch_sha256": "3f851666aec204675e96261323e0aa24b65fd414c92dc3f4424fa3b434c73bd4",
+      "files": [
+        "public-refresh.css"
+      ],
+      "before": {
+        "public-refresh.css": "d707c383df68aeb698cef2f614ea70a1ef8ba6fb6f8193712e5458d27c597343"
+      },
+      "after": {
+        "public-refresh.css": "cdb4abdc763df55aeb22c4263c585763f626c50ede495aee5a766afaac5f514c"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "sky-tablet",
+      "base": "eded3e39783fc83516d88bacb1449a01eab3d042",
+      "patch_sha256": "830dc675effbd2040ad21deca409c6c5587a8b489e7287bd537395b37e35fbc3",
+      "files": [
+        "authority-family.css"
+      ],
+      "before": {
+        "authority-family.css": "8161655c4dcb38df523daa6a95fc8eb533d7b422785ffa4139e8bdbeb5328953"
+      },
+      "after": {
+        "authority-family.css": "b1d661289f457d66180bc00ccad903197608c2810c0244af51d2f5eb62512319"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "maxwell-operations-toolkit",
+      "base": "934c42950b472ede0423a5302f7f3076a202e0b6",
+      "patch_sha256": "c99a636306fa7c98c7e968a19af72562dc2692d88e5b1bef6578b28589e81380",
+      "files": [
+        "public/workload.html",
+        "public/workload-zh.html"
+      ],
+      "before": {
+        "public/workload.html": "306734c58badedeacb29a6a07b76b2f930b11e327e99b0dec58859a859096131",
+        "public/workload-zh.html": "a22d30e406bd4b80aff90bea35fa466e61b10c51c8c4cf4ddb0eb6c2777e4678"
+      },
+      "after": {
+        "public/workload.html": "143db462403766eb67e0a553e059a589385bdee740862274361a432fe9ca7189",
+        "public/workload-zh.html": "068e1c6a987c833cfe95c8f9ec7a033e23b0f0ce5af82b5515b78b36e13b4856"
+      },
+      "git_apply_and_reverse": "pass"
+    },
+    {
+      "repository": "lam-flask-portfolio",
+      "base": "96c90dec0f6e7c1d7d1906407b2081c4035a9be5",
+      "patch_sha256": "22255be0063f189dc93dd64dbe27ddf1d1803de2c7c2571c421a2422606cfd41",
+      "files": [
+        "static/css/styles.css",
+        "templates/base.html"
+      ],
+      "before": {
+        "static/css/styles.css": "869b04b29289757dfe965a8a7ff385822b7a84832f6afeff247ae57dd2dba937",
+        "templates/base.html": "2bf3279bbe7aa9926b8da29bb1bd1579c91011c6d0f6fbd759c22ec75abda0e6"
+      },
+      "after": {
+        "static/css/styles.css": "5ff503549f5e21ec31737243e0b209d24a0b2ec027e98dc3de7dbfb437d76e88",
+        "templates/base.html": "90ec3aa9d2407fa09846989dcce2c526191bcb434777c2988d619c890dbb27b3"
+      },
+      "git_apply_and_reverse": "pass"
+    }
+  ]
+}
