@@ -213,3 +213,7 @@ AI 辅助项目。源码、部署、验证与商业成果是不同的。
 每个产品都拥有其源码、配置与领域记录。[作品集状态参考](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [历史组件清单](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json) · [此前详细主页与回执](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/2dc8d195dd79b3fc974178871e7f50457cc026a4/README.md)。
 
 </details>
+
+## Neural Fabric 神经通信研究证据（2026 年 12 月 11 日）
+
+[全连接兼容性测试](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48803768638) 已通过 90 个有向仓库组合：23,040 次合成评估中 22,770 次正确（98.83%）。相同的 256 个合成用例在独立检出的仓库模块之间重复测试，运行于同一进程，并非生产分布式网络。[当前基线 PR #669](https://github.com/AndrewLamSingapore/orqevia/pull/669) 替代 #667，合并状态与完整回归结果可独立核查。[领域集成 PR #668](https://github.com/AndrewLamSingapore/orqevia/pull/668) 已合并；[领域测试](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48802599470) 在五个产品的选定合成特征与八个阈值上取得 40/40 正确结果。确定性计算仍具有最终决策权。上述结果不证明原生大语言模型互操作、生产通信或实际业务收益。[ORQEVIA 镜像推送记录](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48803334246) 显示审计版本已推送至 Gitee 和 AtomGit，当前匿名访问与完整一致性需另行核验。
