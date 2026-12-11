@@ -24,3 +24,15 @@ ORQEVIA source base: [efba570137afadf5338a3a1e3bb6fb7629d0ba19](https://github.c
 | Profile | Banner updated in candidate; additional owned diagrams and badges still require inspection. |
 
 Counts are sampled unique six-digit hex strings in the named source file only, not a full CSS parser or defect count. RGB, shorthand, alpha, gradients, inline SVG, dynamic and inherited styles need review. No full source checkout, product patch application, actual browser/CI acceptance or production releases established. Preserve Vercel hold, ABEX parking and coursework milestone.
+
+## Third checkpoint — all ten repositories represented
+
+| Candidate | Exact base | Changed path(s) | Remaining scope |
+| --- | --- | --- | --- |
+| The Portal | ddfeb37b92b604df0d42c8bdb0d8b5a3ea8405b8 | styles.css | Root tokens/background/primary hover; 15 distinct chromatic six-digit values remain, plus dynamic and other CSS. |
+| Living Worlds | cedc750b9ff199bbd6a6675cdc4329b5b5d6be62 | public-refresh.css | Neutral public refresh, focus and card borders; other styles/game-state acceptance open. |
+| Sky Tablet | eded3e39783fc83516d88bacb1449a01eab3d042 | authority-family.css | Shared cinematic control palette; four chromatic six-digit values remain in world background, review separately from original art. |
+| Maxwell | 934c42950b472ede0423a5302f7f3076a202e0b6 | public/workload.html, public/workload-zh.html | Both style blocks neutral six-digit values; non-style content byte-identical in candidate generation. Landing, other assets and browser acceptance remain. |
+| Flask | 96c90dec0f6e7c1d7d1906407b2081c4035a9be5 | static/css/styles.css, templates/base.html | Primary tokens, focus, differentiated flash borders and metadata. 100 distinct chromatic six-digit CSS values remain. Verify flash text conveys status and visible focus on each background; coursework remains untouched. |
+
+Independent readback: fetched all nine archived product patches and their pinned source files from GitHub. A line-oriented hunk parser validated old/new counts and exact original context and reconstructed changed text for all 14 files (30 hunks). The initial Portal verifier stripped the trailing blank context line; corrected parser removed only the final newline and passed. This is text-level replay, not git apply, byte-for-byte tree verification, CSS parsing, browser, CI or deployment acceptance. Profile banner directly modified on draft branch only. No all-surface monochrome or 10/10 claim. Remaining palette usage, actual non-colour states and dark mode still require remediation and verification. No product writes or deployments; retain Vercel and ABEX holds.
