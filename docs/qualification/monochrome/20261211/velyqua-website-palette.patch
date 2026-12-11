@@ -1,0 +1,207 @@
+diff --git a/design/tokens.json b/design/tokens.json
+--- a/design/tokens.json
++++ b/design/tokens.json
+@@ -3,29 +3,29 @@
+   "version": "1.0.0",
+   "description": "Canonical cross-surface tokens for the VELYQUA marketing site and AI platform. The marketing site consumes these via tailwind.config.ts; the app maps them in src/theme.ts.",
+   "color": {
+-    "abyss": "#010A11",
++    "abyss": "#000000",
+-    "deep": "#041523",
++    "deep": "#0B0B0B",
+-    "deep2": "#061B2D",
++    "deep2": "#1A1A1A",
+-    "navy": "#062A4E",
++    "navy": "#242424",
+-    "midnight": "#0B2748",
++    "midnight": "#303030",
+-    "teal": "#007F86",
++    "teal": "#666666",
+-    "cyan": "#00BFC7",
++    "cyan": "#B3B3B3",
+-    "cyanGlow": "#4AF0E3",
++    "cyanGlow": "#FFFFFF",
+-    "cyanSoft": "#8FE8E1",
++    "cyanSoft": "#D4D4D4",
+-    "cyanPale": "#A5E9E5",
++    "cyanPale": "#E0E0E0",
+-    "aqua": "#DDF6F3",
++    "aqua": "#EEEEEE",
+-    "foam": "#F5FFFF",
++    "foam": "#FFFFFF",
+-    "mist": "#F4FBFB",
++    "mist": "#F7F7F7",
+-    "ink": "#EAF4F6",
++    "ink": "#FFFFFF",
+-    "muted": "#7A96A8",
++    "muted": "#B3B3B3",
+-    "line": "#12314B",
++    "line": "#777777",
+-    "coral": "#D8624A",
++    "coral": "#D4D4D4",
+-    "amber": "#D79A24",
++    "amber": "#B3B3B3",
+-    "mint": "#EAF8F3",
++    "mint": "#EEEEEE",
+-    "cloud": "#F4F8F8",
++    "cloud": "#F7F7F7",
+-    "inkLight": "#173042",
++    "inkLight": "#141414",
+-    "mutedLight": "#607786",
++    "mutedLight": "#525252",
+-    "lineLight": "#D8E5E8",
++    "lineLight": "#767676",
+     "white": "#FFFFFF"
+   },
+   "font": {
+diff --git a/tailwind.config.ts b/tailwind.config.ts
+--- a/tailwind.config.ts
++++ b/tailwind.config.ts
+@@ -5,26 +5,26 @@
+   theme: {
+     extend: {
+       colors: {
+-        abyss: '#010A11',
++        abyss: '#000000',
+-        deep: '#041523',
++        deep: '#0B0B0B',
+-        deep2: '#061B2D',
++        deep2: '#1A1A1A',
+-        navy: '#062A4E',
++        navy: '#242424',
+-        midnight: '#0B2748',
++        midnight: '#303030',
+-        teal: '#007F86',
++        teal: '#666666',
+         cyan: {
+-          DEFAULT: '#00BFC7',
++          DEFAULT: '#B3B3B3',
+-          glow: '#4AF0E3',
++          glow: '#FFFFFF',
+-          soft: '#8FE8E1',
++          soft: '#D4D4D4',
+-          pale: '#A5E9E5',
++          pale: '#E0E0E0',
+         },
+-        aqua: '#DDF6F3',
++        aqua: '#EEEEEE',
+-        foam: '#F5FFFF',
++        foam: '#FFFFFF',
+-        mist: '#F4FBFB',
++        mist: '#F7F7F7',
+-        ink: '#EAF4F6',
++        ink: '#FFFFFF',
+-        muted: '#7A96A8',
++        muted: '#B3B3B3',
+-        line: '#12314B',
++        line: '#777777',
+-        coral: '#D8624A',
++        coral: '#D4D4D4',
+-        amber: '#D79A24',
++        amber: '#B3B3B3',
+       },
+       fontFamily: {
+         display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+@@ -36,10 +36,10 @@
+         site: '78rem',
+       },
+       backgroundImage: {
+-        'radial-fade': 'radial-gradient(ellipse at center, transparent 0%, rgba(1,10,17,0.9) 100%)',
++        'radial-fade': 'radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.9) 100%)',
+       },
+       boxShadow: {
+-        'cyan-glow': '0 0 40px -8px rgba(74,240,227,0.35)',
++        'cyan-glow': '0 0 40px -8px rgba(255,255,255,0.35)',
+         panel: '0 24px 80px -32px rgba(0,0,0,0.8)',
+       },
+     },
+diff --git a/app/globals.css b/app/globals.css
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -8,20 +8,20 @@
+   --font-display: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+   --font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+-  --abyss: #010a11;
++  --abyss: #000000;
+-  --deep: #041523;
++  --deep: #0B0B0B;
+-  --navy: #062a4e;
++  --navy: #242424;
+-  --midnight: #0b2748;
++  --midnight: #303030;
+-  --cyan: #00bfc7;
++  --cyan: #B3B3B3;
+-  --cyan-glow: #4af0e3;
++  --cyan-glow: #FFFFFF;
+-  --cyan-soft: #8fe8e1;
++  --cyan-soft: #D4D4D4;
+-  --aqua: #ddf6f3;
++  --aqua: #EEEEEE;
+-  --foam: #f5ffff;
++  --foam: #FFFFFF;
+-  --ink: #eaf4f6;
++  --ink: #FFFFFF;
+-  --muted: #7a96a8;
++  --muted: #B3B3B3;
+-  --line: #12314b;
++  --line: #777777;
+-  --coral: #d8624a;
++  --coral: #D4D4D4;
+-  --amber: #d79a24;
++  --amber: #B3B3B3;
+ }
+ 
+ @layer base {
+@@ -35,8 +35,8 @@
+     text-rendering: optimizeLegibility;
+   }
+   ::selection {
+-    background: rgba(74, 240, 227, 0.24);
++    background: rgba(255,255,255, 0.24);
+-    color: #f5ffff;
++    color: #FFFFFF;
+   }
+   :focus-visible {
+     outline: 2px solid var(--cyan-glow);
+@@ -56,16 +56,16 @@
+     @apply font-serif font-normal italic tracking-[-0.01em];
+   }
+   .text-glow {
+-    text-shadow: 0 0 28px rgba(74, 240, 227, 0.35);
++    text-shadow: 0 0 28px rgba(255,255,255, 0.35);
+   }
+   .panel {
+     @apply relative rounded-2xl border border-line/60 bg-gradient-to-b from-white/[0.045] to-white/[0.01];
+   }
+   .gradient-cyan {
+-    background-image: linear-gradient(115deg, #8fe8e1 0%, #4af0e3 42%, #00bfc7 100%);
++    background-image: linear-gradient(115deg, #D4D4D4 0%, #FFFFFF 42%, #B3B3B3 100%);
+   }
+   .hairline {
+-    background: linear-gradient(90deg, transparent, rgba(74, 240, 227, 0.45), transparent);
++    background: linear-gradient(90deg, transparent, rgba(255,255,255, 0.45), transparent);
+     height: 1px;
+   }
+ }
+@@ -109,17 +109,17 @@
+ 
+ /* Image-led hero: no continuous WebGL context or hidden first paint. */
+ .velyqua-hero-art { position:absolute; inset:0; z-index:-2; }
+-.velyqua-hero-shade { z-index:-1; background:linear-gradient(90deg,rgba(1,10,17,.96) 0%,rgba(1,10,17,.83) 42%,rgba(1,10,17,.25) 78%,rgba(1,10,17,.16)),linear-gradient(0deg,#010a11 0%,transparent 38%); }
++.velyqua-hero-shade { z-index:-1; background:linear-gradient(90deg,rgba(0,0,0,.96) 0%,rgba(0,0,0,.83) 42%,rgba(0,0,0,.25) 78%,rgba(0,0,0,.16)),linear-gradient(0deg,#000000 0%,transparent 38%); }
+ @media(max-width:640px) {
+  .velyqua-hero-art { inset:0 0 auto; height:100%; }
+- .velyqua-hero-shade { background:linear-gradient(90deg,rgba(1,10,17,.88),rgba(1,10,17,.65)),linear-gradient(0deg,#010a11 0%,transparent 80%); }
++ .velyqua-hero-shade { background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.65)),linear-gradient(0deg,#000000 0%,transparent 80%); }
+ }
+ @media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+ }
+ 
+-/* Public shell alignment; aquatic illustration and semantic research colours stay intact. */
++/* Monochrome UI candidate; preserve original aquatic imagery and evidence. */
+ body{background:#000000;color:#FFFFFF;font-size:1.0625rem;line-height:1.65}
+ header{background:#000000;border-color:#303030}
+ header nav a, #mobile-navigation a{font-size:1rem;letter-spacing:.02em;min-height:44px;display:inline-flex;align-items:center}

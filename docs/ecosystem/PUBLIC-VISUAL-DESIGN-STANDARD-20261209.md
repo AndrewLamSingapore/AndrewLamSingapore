@@ -1,6 +1,6 @@
 # Public visual design standard — ORQEVIA monochrome
 
-Owner direction: 9 December 2026. Unify public UI around ORQEVIA's visual identity. Candidate standard; not a deployed migration or 10/10 claim. The public reference is Authority Engine's ORQEVIA monochrome product, not the separate olive/cream protected workspace. Preserve product identity, source ownership, private execution, and historical coursework.
+Owner direction: 11 December 2026 supersedes the 9 December colour policy. Black, white and neutral grayscale are the estate-wide visual identity, including ORQEVIA, God's Eye and all ten repositories' owner-controlled UI. This is a source qualification standard, not a deployed migration or 10/10 claim. Preserve product ownership, private execution, and the submitted coursework milestone.
 
 ## Reference tokens
 
@@ -15,12 +15,12 @@ Owner direction: 9 December 2026. Unify public UI around ORQEVIA's visual identi
 | Functional control boundary | #777777 | #767676 |
 | Primary button background | #FFFFFF | #141414 |
 | Primary button foreground | #000000 | #FFFFFF |
-| Success text | #86EFAC | #166534 |
-| Warning text | #FACC78 | #854D0E |
-| Error text | #FCA5A5 | #991B1B |
-| Information text | #93C5FD | #1E40AF |
+| Success text | #FFFFFF | #141414 |
+| Warning text | #FFFFFF | #141414 |
+| Error text | #FFFFFF | #141414 |
+| Information text | #FFFFFF | #141414 |
 
-Use semantic names, not global hex substitutions. Apply to public navigation, page chrome, cards, typography, forms, dialogs and interaction states. Neutral actions should not use semantic warning or success colours. Keep native photographs, cinematic scenes, product marks and meaningful chart, aquarium and game-state colours. Status must include a text label, icon or pattern, not colour alone. Focus must be clearly visible against adjacent surfaces; test actual rendered states. Retain user-selectable light/dark modes where supported; never force dark mode.
+Use semantic names, not global hex substitutions. Apply to public navigation, page chrome, cards, typography, forms, dialogs and interaction states. All UI surfaces, controls, charts, diagrams, icons and status styling must be achromatic; no chromatic gradients or accents. Distinguish success, warning, error, information, pending, disabled and stale with explicit text and iconography, patterns or line styles. Never convey status by luminance alone. Preserve native photographs, scientific source imagery, original evidence screenshots and external brand marks when recolouring would alter meaning; decorative media may be grayscale. Preserve chart values, labels, legends and domain semantics; do not apply blanket CSS grayscale filters to evidence or product views. Focus must be clearly visible against adjacent surfaces; test actual rendered states. Retain user-selectable light/dark modes where supported; never force dark mode.
 
 ## Contrast observations
 
@@ -33,10 +33,14 @@ Target body 17–18 CSS px, controls 16 px, captions and status 14 px, decorativ
 ## Migration sequence
 
 1. Authority Engine public shell and ORQEVIA public product, then shared gateway, evidence, contact and static pages.
-2. THE PORTAL, Living Worlds and Sky Tablet public chrome; preserve meaningful game/research visualisation and art.
-3. VELYQUA website and application public chrome; preserve water-quality status, charts, alert meaning and native data visualisation.
+2. THE PORTAL, Living Worlds and Sky Tablet public chrome; convert interactive visualisations with labels and patterns while preserving source art and research evidence.
+3. VELYQUA website and application together: reconcile canonical brand tokens, app theme, marketing Tailwind configuration, hard-coded colour utilities and alerts. Preserve water-quality meaning via text, icons, patterns and explicit thresholds; do not modify care logic or data.
 4. Maxwell public learning surface and workload lab.
-5. GitHub profile and repository banners/README diagrams, not GitHub-owned native chrome. Historical Flask coursework remains preserved, excluded from active release gates; prior contrast findings remain unresolved.
-6. Separate approval and qualification for protected ORQEVIA workspace palette changes, if ever required.
+5. GitHub profile and repository banners/README diagrams, not GitHub-owned native chrome. Include Flask portfolio in source and standalone UX review; preserve submitted coursework and grading access. No production coursework changes without separate authorization.
+6. Protected ORQEVIA workspace and God's Eye: prepare offline source candidates against existing tokens and qualify all states on authorized infrastructure. No change to access policy, runtime, credentials or ABEX while parked.
 
 For each owning repository: inventory existing roles; migrate tokens and styles on a review branch; inspect light/dark, narrow/wide, English/Chinese, focus/hover/active/error, enlarged text and actual task journeys; verify CI, exact production revision and anonymous browser evidence; preserve rollback. No claim of all buttons working from a DOM inventory or render-only check. Do not deploy an untested global CSS override.
+
+## Owner scope and release boundaries — 11 December 2026
+
+All ten repositories: ORQEVIA, Authority Engine, VELYQUA, The Portal, Living Worlds, Sky Tablet, VELYQUA Website, Maxwell Operations Toolkit, the GitHub profile and Flask Portfolio. Preserve existing design architecture; no duplicate runtime or global grayscale filter. Each candidate needs an inventory of actual colour usages, review of semantic labels, exact-source regression tests and visual/keyboard acceptance before promotion. Preserve Vercel hold, ABEX parking, private runtime and billing. Draft source artefacts do not establish production acceptance.
