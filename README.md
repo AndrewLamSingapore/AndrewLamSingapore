@@ -26,7 +26,7 @@ I bring **20+ years of logistics and supply-chain operations experience** to pra
 
 I also welcome scoped discussions about modular software, controlled evaluations and potential licensing, subject to ownership, distribution rights, technical readiness and agreed terms. My portfolio is evidence of my work, not an integrated production runtime or an unrestricted software catalogue.
 
-[Explore software modules and projects](#selected-projects) · [Discuss modular technology](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [Public portfolio and evidence](https://authority-engine-app.vercel.app/)
+[Explore software modules and projects](#selected-projects) · [Discuss modular technology](https://authority-engine-app.vercel.app/contact?source=github&intent=technology) · [Public portfolio and evidence](https://authority-engine-app.vercel.app/)
 
 ## Flagship work — intelligence, innovation and operations
 
