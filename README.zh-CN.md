@@ -22,7 +22,7 @@
 
 欢迎探讨模块化软件、受控技术评估、系统集成及潜在授权。任何软件分发均须确认权利、技术成熟度及双方约定的条款。作品集不代表已集成的生产运行时，也不代表无限制软件授权。
 
-[浏览项目](#精选项目) · [咨询模块化技术](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [公开作品集](https://authority-engine-app.vercel.app/)
+[浏览项目](#精选项目) · [咨询模块化技术](https://authority-engine-app.vercel.app/contact?source=github&intent=technology) · [公开作品集](https://authority-engine-app.vercel.app/)
 
 ## 我能如何帮助你
 
