@@ -36,6 +36,10 @@ jobs:
 
   reproducible-wheel:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [a, b]
     defaults:
       run:
         working-directory: engineering/python/lam-core
@@ -61,6 +65,7 @@ jobs:
           b="$RUNNER_TEMP/lam-wheel-b/lam_core-0.1.0-py3-none-any.whl"
           cmp "$a" "$b"
           digest="$(sha256sum "$a" | cut -d ' ' -f 1)"
+          test "$digest" = f3746eeb49383493fcebd6d92b85eeafb7c807892f94b7b873d5cb420b8570f6
           printf 'lam-core==0.1.0 --hash=sha256:%s\n' "$digest" > "$RUNNER_TEMP/lam-release-requirements.txt"
           printf 'Source commit: %s\nWheel SHA-256: %s\n' "$(git rev-parse HEAD)" "$digest" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Verify hash-pinned offline install
@@ -69,3 +74,15 @@ jobs:
           "$RUNNER_TEMP/lam-verify/bin/python" -m pip install --no-index --no-deps --require-hashes --find-links "$RUNNER_TEMP/lam-wheel-a" -r "$RUNNER_TEMP/lam-release-requirements.txt"
           "$RUNNER_TEMP/lam-verify/bin/python" -m pip check
           "$RUNNER_TEMP/lam-verify/bin/python" -m unittest discover -s tests -v
+      - name: Record candidate provenance
+        run: |
+          git rev-parse HEAD > "$RUNNER_TEMP/lam-wheel-a/source-commit.txt"
+          cp "$RUNNER_TEMP/lam-release-requirements.txt" "$RUNNER_TEMP/lam-wheel-a/requirements.txt"
+          (cd "$RUNNER_TEMP/lam-wheel-a" && sha256sum *.whl > SHA256SUMS)
+          python -m pip freeze > "$RUNNER_TEMP/lam-wheel-a/build-tools.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lam-core-0.1.0-candidate-${{ matrix.replica }}
+          path: ${{ runner.temp }}/lam-wheel-a/
+          if-no-files-found: error
+          retention-days: 30
