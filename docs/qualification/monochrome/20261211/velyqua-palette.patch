@@ -1,0 +1,56 @@
+diff --git a/src/brand/tokens.ts b/src/brand/tokens.ts
+--- a/src/brand/tokens.ts
++++ b/src/brand/tokens.ts
+@@ -3,30 +3,30 @@
+ // AndrewLamSingapore/velyqua-website design/tokens.json for the mirror.
+ export const brandTokens = {
+   // Brand
+-  midnight: '#0B2748',
++  midnight: '#303030',
+-  navy: '#062A4E',
++  navy: '#242424',
+-  teal: '#007F86',
++  teal: '#666666',
+-  cyan: '#00BFC7',
++  cyan: '#B3B3B3',
+-  cyanGlow: '#4AF0E3',
++  cyanGlow: '#FFFFFF',
+-  cyanSoft: '#8FE8E1',
++  cyanSoft: '#D4D4D4',
+-  cyanPale: '#A5E9E5',
++  cyanPale: '#E0E0E0',
+-  aqua: '#DDF6F3',
++  aqua: '#EEEEEE',
+   // Accents
+-  coral: '#D8624A',
++  coral: '#D4D4D4',
+-  amber: '#D79A24',
++  amber: '#B3B3B3',
+   // Light surfaces (current app theme)
+-  inkLight: '#173042',
++  inkLight: '#141414',
+-  mutedLight: '#607786',
++  mutedLight: '#525252',
+-  lineLight: '#D8E5E8',
++  lineLight: '#767676',
+-  mint: '#EAF8F3',
++  mint: '#EEEEEE',
+-  cloud: '#F4F8F8',
++  cloud: '#F7F7F7',
+   white: '#FFFFFF',
+   // Dark surfaces (marketing website)
+-  abyss: '#010A11',
++  abyss: '#000000',
+-  deep: '#041523',
++  deep: '#0B0B0B',
+-  inkDark: '#EAF4F6',
++  inkDark: '#FFFFFF',
+-  mutedDark: '#7A96A8',
++  mutedDark: '#B3B3B3',
+-  lineDark: '#12314B',
++  lineDark: '#777777',
+-  mist: '#F4FBFB',
++  mist: '#F7F7F7',
+-  foam: '#F5FFFF',
++  foam: '#FFFFFF',
+ } as const;
