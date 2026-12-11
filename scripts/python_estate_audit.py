@@ -6,6 +6,7 @@ measurement uses exact Git commits and explicit, reviewable path rules.
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
@@ -105,9 +106,15 @@ def git_tree(name, commit):
     if name not in EXPECTED or not SHA.fullmatch(commit):
         raise ValueError("Unexpected repo or commit")
     with tempfile.TemporaryDirectory() as tmp:
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                   GIT_TERMINAL_PROMPT="0", GIT_ASKPASS="", SSH_ASKPASS="",
+                   GIT_ALLOW_PROTOCOL="https")
         def git(*args):
-            return subprocess.run(["git", "-C", tmp, *args], check=True,
-                                  capture_output=True, timeout=180).stdout
+            return subprocess.run(["git", "-C", tmp, "-c", "credential.helper=",
+                                  "-c", "core.hooksPath=" + os.devnull,
+                                  "-c", "http.followRedirects=false", *args], check=True,
+                                  env=env, capture_output=True, timeout=180).stdout
         git("init","--quiet")
         git("-c","protocol.file.allow=never","fetch","--quiet","--depth=1",
             "--no-tags","--no-recurse-submodules",
