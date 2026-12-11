@@ -1,0 +1,51 @@
+diff --git a/styles.css b/styles.css
+--- a/styles.css
++++ b/styles.css
+@@ -1,16 +1,16 @@
+ :root {
+-  --paper: #eadfc9;
++  --paper: #FFFFFF;
+-  --paper-soft: #c8b89f;
++  --paper-soft: #B3B3B3;
+-  --ink: #17100c;
++  --ink: #141414;
+-  --night: #080604;
++  --night: #000000;
+-  --ember: #bd6845;
++  --ember: #D4D4D4;
+-  --fade: #92785e;
++  --fade: #B3B3B3;
+-  --line: rgba(234, 223, 201, .13);
++  --line: rgba(255, 255, 255, .13);
+-  --surface: rgba(234, 223, 201, .035);
++  --surface: rgba(255, 255, 255, .035);
+-  --teal: #86b9b2;
++  --teal: #FFFFFF;
+-  --gold: #cdb27e;
++  --gold: #D4D4D4;
+   --world-color: var(--gold);
+-  --world-glow: rgba(205, 178, 126, .12);
++  --world-glow: rgba(212, 212, 212, .12);
+ }
+ 
+ * { box-sizing: border-box; }
+@@ -19,8 +19,8 @@
+   margin: 0;
+   min-width: 280px;
+   background:
+-    radial-gradient(circle at 50% -10%, rgba(100, 57, 31, .42), transparent 36rem),
++    radial-gradient(circle at 50% -10%, rgba(40, 40, 40, .42), transparent 36rem),
+-    linear-gradient(180deg, #0d0906 0, var(--night) 42rem);
++    linear-gradient(180deg, #0B0B0B 0, var(--night) 42rem);
+   color: var(--paper);
+   font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+ }
+@@ -172,7 +172,7 @@
+ }
+ .secondary { background: transparent; color: var(--paper); border-color: var(--line); }
+ .text-button { background: transparent; border-color: var(--line); color: var(--paper-soft); padding: 9px 12px; }
+-.primary:hover, .primary:focus-visible { background: #fff6e4; }
++.primary:hover, .primary:focus-visible { background: #FFFFFF; }
+ .secondary:hover, .text-button:hover { border-color: var(--fade); color: var(--paper); }
+ button:disabled { cursor: wait; opacity: .55; }
+ 
