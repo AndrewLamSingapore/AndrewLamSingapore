@@ -6,26 +6,23 @@
 
 > English: [README.md](README.md)
 
-## 初次访问
+<a name="初次访问"></a>
 
-这是 Andrew Lam 的运营、应用 AI 与研究作品集项目目录。首先通过 Authority Engine 查看公开证据，再通过 ORQEVIA 了解受控 AI。其他项目解决不同问题，具有各自的成熟度边界。
+## 求职优先 — 运营智能｜供应链分析｜应用 AI
 
-[浏览全部项目](#精选项目) · [公开作品集](https://authority-engine-app.vercel.app/) · [ORQEVIA 演示](https://authority-engine-app.vercel.app/orqevia)
+我拥有 **20 余年物流与供应链运营经验**，运用 Python、SQL、Power BI、Excel 和应用 AI，将运营记录转化为更清晰的业务决策。云支持与 DevOps 培训正在进行中。
 
-**当前边界：** 这是作品集与项目目录，不代表共享运行时或全部项目已完成集成。
+**我的首要目标是就业。** 以新加坡为职业发展重点，寻求运营智能、供应链分析、卓越运营、AI 赋能运营及云支持相关职位，并逐步向工业 AI 方向发展。
 
-[浏览完整作品集](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/main/README.zh-CN.md#精选项目)。
+[**讨论职位**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**专业简报**](https://authority-engine-app.vercel.app/professional-brief.html) · [领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [技术评估](https://github.com/AndrewLamSingapore/authority-engine/blob/main/TECHNICAL_ASSESSMENT.md)
 
+**391 条匿名集装箱作业 · 7 个报告期 · S$75,720 记录收入。** 这是数据集覆盖，并非经验证的利润或节省。[查看运营证据](https://authority-engine-app.vercel.app/evidence?grade=real) · [验证资质](https://authority-engine-app.vercel.app/about#credentials)。
 
-**运营智能 · 数据分析 · 应用 AI**
+## 第二方向 — 模块化软件技术咨询
 
-**经验。智能。证据。**
+欢迎探讨模块化软件、受控技术评估、系统集成及潜在授权。任何软件分发均须确认权利、技术成熟度及双方约定的条款。作品集不代表已集成的生产运行时，也不代表无限制软件授权。
 
-我拥有 20 余年物流与供应链经验，运用 Python、SQL、Power BI 和应用 AI，将运营记录转化为可解释的决策。作品集聚焦三项实践方向：ORQEVIA 受控智能与执行、VELYQUA 水族照护决策支持、Maxwell 工业运营。我也在持续发展云与 DevOps 能力。
-
-[**专业简报**](https://authority-engine-app.vercel.app/professional-brief.html) · [**讨论职位**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**合作**](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [作品集](https://authority-engine-app.vercel.app/) · [全部项目](#精选项目) · [领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/)
-
-**391 条匿名集装箱作业 · 7 个报告期 · S$75,720 记录收入。** 这是数据集覆盖，并非经验证的利润或节省。[查看运营证据](https://authority-engine-app.vercel.app/evidence?grade=real)。
+[浏览项目](#精选项目) · [咨询模块化技术](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [公开作品集](https://authority-engine-app.vercel.app/)
 
 ## 我能如何帮助你
 
@@ -35,7 +32,7 @@
 | 带明确控制项的 AI 辅助工作流 | 界定一个有界原型、评估标准、离线优先与成本上限 | [ORQEVIA 演示](https://authority-engine-app.vercel.app/orqevia) · [讨论 AI 合作](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) |
 | 更好的水族照护记录与决策支持 | 用手动观察与水质测试记录探索用户需求与可测量的 VELYQUA 试点 | [VELYQUA](https://velyqua.vercel.app/) · [讨论试点](https://authority-engine-app.vercel.app/contact?source=velyqua&intent=collaboration) |
 
-对新加坡及中文场景的就业、研究与有界合作持开放态度。从一个问题、可用数据与可测量验收标准开始。这些是咨询与原型规划机会，并非有保证的商业成果或生产服务承诺。
+就业是首要目标；模块化软件技术咨询及研究合作是第二方向。以新加坡为职业重点，也欢迎中文场景的合作。从一个问题、可用数据与可测量验收标准开始。这些是咨询与原型规划机会，并非有保证的商业成果或生产服务承诺。
 
 ## 资质与方向
 
