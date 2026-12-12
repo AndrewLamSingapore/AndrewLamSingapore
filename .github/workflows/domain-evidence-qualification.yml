@@ -1,0 +1,46 @@
+name: Independent domain evidence qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/domain-evidence-qualification.yml'
+      - 'scripts/domain-evidence-qualification.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/sky-tablet
+          ref: c9c01e717d8ad6810af122ede1c220225be73436
+          path: domain_sources/sky-tablet
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/maxwell-operations-toolkit
+          ref: 95ee56031c6f08e59a8aaaf262189d5af18987a7
+          path: domain_sources/maxwell-operations-toolkit
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/lam-flask-portfolio
+          ref: 5d84cda1da6f83361da23bf247d66e4644d426b8
+          path: domain_sources/lam-flask-portfolio
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify exact source revisions and domain receipts
+        run: |
+          set -eu
+          test "$(git -C domain_sources/sky-tablet rev-parse HEAD)" = c9c01e717d8ad6810af122ede1c220225be73436
+          test "$(git -C domain_sources/maxwell-operations-toolkit rev-parse HEAD)" = 95ee56031c6f08e59a8aaaf262189d5af18987a7
+          test "$(git -C domain_sources/lam-flask-portfolio rev-parse HEAD)" = 5d84cda1da6f83361da23bf247d66e4644d426b8
+          python -B scripts/domain-evidence-qualification.py
