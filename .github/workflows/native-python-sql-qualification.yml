@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/native-python-sql-qualification.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-python-sql-qualification.yml'
   workflow_dispatch:
   schedule:
     - cron: '43 3 * * 1'
@@ -26,22 +30,22 @@ jobs:
       velyqua_website: ${{ steps.pins.outputs.velyqua_website }}
       velyqua: ${{ steps.pins.outputs.velyqua }}
       revisions: ${{ steps.pins.outputs.revisions }}
-    env:
-      EVENT: ${{ github.event_name }}
     steps:
       - name: Resolve one immutable source revision per repository
         id: pins
         run: |
           python3 - <<'PY'
           import json, os, re, subprocess
-          refs = {"maxwell":["maxwell-operations-toolkit","95ee56031c6f08e59a8aaaf262189d5af18987a7"],"flask":["lam-flask-portfolio","5d84cda1da6f83361da23bf247d66e4644d426b8"],"sky_tablet":["sky-tablet","0869821016b0935a245f6a388eedac90275b5d0d"],"portal":["the-portal","6b79ad91d72e4b7d7f0413a647497bc4f6b43569"],"authority":["authority-engine","bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a"],"living_worlds":["living-worlds","1f88ee0d69829c99c5fbcb72fb9a9f7f753eb3f2"],"velyqua_website":["velyqua-website","8a335409c5560ebbcc727856a131c943b00523ba"],"velyqua":["velyqua","aa337b644878d489cca5a1fea99a403a1c8088b3"]}
+          refs = {"maxwell":"maxwell-operations-toolkit","flask":"lam-flask-portfolio","sky_tablet":"sky-tablet","portal":"the-portal","authority":"authority-engine","living_worlds":"living-worlds","velyqua_website":"velyqua-website","velyqua":"velyqua"}
           revisions = {}
-          for key, (name, reference) in refs.items():
-              if os.environ["EVENT"] != "pull_request":
-                  result = subprocess.run(["git", "ls-remote", "--exit-code",
-                                           f"https://github.com/AndrewLamSingapore/{name}.git",
-                                           "refs/heads/main"], check=True, capture_output=True, text=True, timeout=30)
-                  reference = result.stdout.split()[0]
+          for key, name in refs.items():
+              result = subprocess.run(["git", "ls-remote", "--exit-code",
+                                       f"https://github.com/AndrewLamSingapore/{name}.git",
+                                       "refs/heads/main"], check=True, capture_output=True, text=True, timeout=30)
+              fields = result.stdout.split()
+              if len(fields) != 2 or fields[1] != "refs/heads/main":
+                  raise ValueError("Unexpected source reference")
+              reference = fields[0]
               if not re.fullmatch("[0-9a-f]{40}", reference):
                   raise ValueError("Invalid source revision")
               revisions[name] = reference
@@ -268,7 +272,7 @@ jobs:
                      "controller_sha": os.environ["SOURCE_SHA"], "trigger": os.environ["EVENT"],
                      "tested_revisions": json.loads(os.environ["TESTED_REVISIONS"] or "{}"),
                      "results": results, "all_jobs_passed": all(v == "success" for v in results.values()),
-                     "scope": "pinned native suites; PR reference pins or scheduled current-main snapshot; not production acceptance",
+                     "scope": "pinned native suites; current-main snapshot at run start for every trigger; not production acceptance",
                      "all_pins_current": os.environ["PINS_CURRENT"] == "true",
                      "production_qualified": False}
           Path("qualification-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
