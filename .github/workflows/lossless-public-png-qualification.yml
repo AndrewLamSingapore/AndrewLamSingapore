@@ -1,0 +1,105 @@
+name: Lossless public PNG qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/lossless-public-png-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install pinned compression and browser tools
+        run: |
+          python -m pip install Pillow==11.3.0 zopfli==0.2.3.post1 playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Preserve PNG format, pixels, metadata and public paths
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import hashlib, io, json, struct, urllib.request, zlib
+          from pathlib import Path
+          from PIL import Image
+          import zopfli.zlib
+          from playwright.sync_api import sync_playwright
+          targets = [
+              ("authority-engine", "bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a", "public/brands/orqevia/generated-original.png", "b3bdd53cc38b24c8be2896f1174b4d5f083be20f94f2042770224c72e2501844"),
+              ("the-portal", "6b79ad91d72e4b7d7f0413a647497bc4f6b43569", "assets/brands/orqevia/generated-original.png", "b3bdd53cc38b24c8be2896f1174b4d5f083be20f94f2042770224c72e2501844"),
+              ("velyqua-website", "38824cd2599eed7969aeabcd27a01e0a7a9da65e", "public/og.png", "172823d45861989e466d2909cb6954a263d592eb8d6afd6815393fd8378ba1cc"),
+          ]
+          signature = b"\x89PNG\r\n\x1a\n"
+          def parse(data):
+              assert data[:8] == signature
+              pos, chunks = 8, []
+              while pos < len(data):
+                  n = struct.unpack(">I", data[pos:pos+4])[0]
+                  kind = data[pos+4:pos+8]
+                  value = data[pos+8:pos+8+n]
+                  assert len(value) == n
+                  assert struct.unpack(">I", data[pos+8+n:pos+12+n])[0] == zlib.crc32(kind+value)
+                  chunks.append((kind,value))
+                  pos += n+12
+              assert pos == len(data) and chunks[-1][0] == b"IEND"
+              return chunks
+          def chunk(kind, value):
+              return struct.pack(">I",len(value))+kind+value+struct.pack(">I",zlib.crc32(kind+value))
+          def optimize(data):
+              chunks = parse(data)
+              assert not any(k in (b"acTL",b"fcTL",b"fdAT",b"dSIG") for k,v in chunks)
+              raw = zlib.decompress(b"".join(v for k,v in chunks if k == b"IDAT"))
+              candidate = zopfli.zlib.compress(raw, numiterations=8)
+              out, emitted = [signature], False
+              for kind,value in chunks:
+                  if kind == b"IDAT":
+                      if emitted: continue
+                      value, emitted = candidate, True
+                  out.append(chunk(kind,value))
+              result = b"".join(out)
+              other = parse(result)
+              assert [(k,v) for k,v in chunks if k!=b"IDAT"] == [(k,v) for k,v in other if k!=b"IDAT"]
+              assert zlib.decompress(b"".join(v for k,v in other if k==b"IDAT")) == raw
+              return result
+          records, cache = [], {}
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              for repo, rev, path, digest in targets:
+                  url = f"https://raw.githubusercontent.com/AndrewLamSingapore/{repo}/{rev}/{path}"
+                  with urllib.request.urlopen(url, timeout=45) as response:
+                      original = response.read(3000000)
+                  assert hashlib.sha256(original).hexdigest() == digest
+                  if digest not in cache: cache[digest] = optimize(original)
+                  candidate = cache[digest]
+                  if len(candidate) >= len(original): candidate = original
+                  a,b = Image.open(io.BytesIO(original)), Image.open(io.BytesIO(candidate))
+                  assert a.size == b.size and a.convert("RGBA").tobytes() == b.convert("RGBA").tobytes()
+                  import base64
+                  data = base64.b64encode(candidate).decode()
+                  page.set_content('<img id="asset" src="data:image/png;base64,'+data+'">')
+                  page.wait_for_function("document.querySelector('#asset').complete && document.querySelector('#asset').naturalWidth > 0")
+                  assert page.locator("#asset").evaluate("i => [i.naturalWidth,i.naturalHeight]") == list(a.size)
+                  page.locator("#asset").screenshot(path=f"evidence/{repo}-rendered.png")
+                  Path(f"evidence/{repo}-candidate.png").write_bytes(candidate)
+                  record = dict(repo=repo,revision=rev,path=path,source_sha256=digest,
+                                candidate_sha256=hashlib.sha256(candidate).hexdigest(),
+                                before=len(original),after=len(candidate),savings=len(original)-len(candidate),
+                                dimensions=list(a.size),same_decoded_pixels=True,same_non_idat_chunks=True,
+                                same_inflated_idat=True,browser_decode=True,production_changed=False)
+                  records.append(record)
+                  print(json.dumps(record),flush=True)
+              browser.close()
+          Path("evidence/report.json").write_text(json.dumps(records,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lossless-public-png-candidates
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn

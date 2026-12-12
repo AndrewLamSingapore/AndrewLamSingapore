@@ -1,0 +1,108 @@
+name: Public archived promotional image qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/archived-promo-image-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install pinned browser
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Verify public revision and actual rendered images
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          cases = [
+              ("velyqua", "1c666e3ce8c6f051bca2ef53c1e9ebf80d93de86",
+               "aa337b644878d489cca5a1fea99a403a1c8088b3",
+               "135ad95ca57933f3ef236c1779af3e94146fa902", 1496285,
+               "VELYQUA campaign visual", "VELYQUA 宣传视觉"),
+              ("living-worlds", "9001db0d6ce3948a8383256e6ac0b587541c6e2b",
+               "06023b152a5ce30c4e0230c4baa4fc324296efe8",
+               "9a0ed57eaa96172fbb5fbe8c2c21ec238070e381", 1591914,
+               "Living Worlds campaign visual", "Living Worlds 宣传视觉"),
+          ]
+          results = []
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              context = browser.new_context(viewport={"width": 1280, "height": 900})
+              for repo, head, ancestor, blob, size, en, zh in cases:
+                  root = f"https://github.com/AndrewLamSingapore/{repo}"
+                  raw = f"{root}/blob/{ancestor}/docs/ads/ad-1600x900.png?raw=true"
+                  for file, alt in [("README.md", en), ("README.zh-CN.md", zh)]:
+                      record = {"repo": repo, "head": head, "file": file, "passed": False}
+                      page = context.new_page()
+                      try:
+                          record["raw_attempts"] = []
+                          for attempt in range(3):
+                              try:
+                                  response = context.request.get(raw, timeout=30000)
+                                  data = response.body()
+                                  record["raw_attempts"].append({"status": response.status, "bytes": len(data)})
+                                  if response.ok or response.status not in (408, 429, 500, 502, 503, 504):
+                                      break
+                              except Exception as exc:
+                                  record["raw_attempts"].append({"transport_error": repr(exc)})
+                                  if attempt == 2:
+                                      raise
+                              if attempt < 2:
+                                  import time
+                                  time.sleep(2 * (attempt + 1))
+                          digest = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+                          assert response.ok, f"Unexpected public asset HTTP status {response.status}"
+                          assert len(data) == size and digest == blob, "Public asset bytes differ from pinned Git blob"
+                          assert data.startswith(b"\x89PNG\r\n\x1a\n")
+                          record.update(raw_status=response.status, raw_bytes=len(data), git_blob=digest,
+                                        sha256=hashlib.sha256(data).hexdigest())
+                          nav = page.goto(f"{root}/blob/{head}/{file}", wait_until="domcontentloaded", timeout=45000)
+                          assert nav and nav.ok
+                          target = page.get_by_role("img", name=alt, exact=True)
+                          target.scroll_into_view_if_needed(timeout=30000)
+                          page.wait_for_function(
+                              "(alt) => [...document.images].some(i => i.alt === alt && i.complete && i.naturalWidth === 1600 && i.naturalHeight === 900)",
+                              arg=alt, timeout=30000)
+                          assert target.count() == 1 and target.is_visible()
+                          detail = target.evaluate("(i) => ({src:i.currentSrc, width:i.naturalWidth, height:i.naturalHeight})")
+                          displayed = context.request.get(detail["src"], timeout=30000)
+                          shown = displayed.body()
+                          assert displayed.ok
+                          assert hashlib.sha1(f"blob {len(shown)}\0".encode() + shown).hexdigest() == blob
+                          target.screenshot(path=f"evidence/{repo}-{file}.png")
+                          record.update(detail, rendered_blob=blob, passed=True)
+                      except Exception as exc:
+                          record["error"] = repr(exc)
+                          try:
+                              page.screenshot(path=f"evidence/{repo}-{file}-failure.png")
+                          except Exception:
+                              pass
+                      finally:
+                          page.close()
+                          results.append(record)
+                          Path("evidence/results.json").write_text(json.dumps(results, indent=2))
+              browser.close()
+          print(json.dumps(results, indent=2))
+          assert len(results) == 4 and all(r["passed"] for r in results)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: archived-promo-image-public-browser-proof
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
