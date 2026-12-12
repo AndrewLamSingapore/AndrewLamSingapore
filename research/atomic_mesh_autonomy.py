@@ -69,11 +69,32 @@ def synthetic_suite(domains):
             key = name + ":" + status
             reports[key] = compose(domains, case)
             V.require(reports[key]["status"] == status, "composition gate " + key)
+    # Mixed outcomes must remain visible even when abstention dominates the summary.
+    # Verify every ordered pair across independently owned domains.
+    for rejected in V.NAMES:
+        for abstained in V.NAMES:
+            if rejected == abstained:
+                continue
+            case = dict(inputs)
+            case[rejected] = next(f["inputs"] for f in domains[rejected][0]["atom"]["fixtures"]
+                                  if f["expected"] is False)
+            case[abstained] = next(f["inputs"] for f in domains[abstained][0]["atom"]["fixtures"]
+                                   if f["expected"] is None)
+            result = compose(domains, case)
+            key = rejected + ":reject|" + abstained + ":abstain"
+            V.require(result["status"] == "abstained", "mixed outcome gate " + key)
+            V.require(len(result["atoms"]) == len(V.NAMES), "lost outcome " + key)
+            observed = {r["repository"]: r["result"] for r in result["atoms"]}
+            V.require(set(observed) == set(V.NAMES), "domain identity " + key)
+            V.require(all(observed[n] is (False if n == rejected else None if n == abstained else True)
+                          for n in V.NAMES), "mixed outcome preservation " + key)
+            reports[key] = result
     for key, case in (("missing", {n: inputs[n] for n in V.NAMES[1:]}),
                       ("extra", dict(inputs, unexpected=[1, 2]))):
         reports[key] = compose(domains, case)
         V.require(reports[key]["status"] == "abstained", "coverage gate " + key)
-    V.require(all(r["execution_authority"] is False and r["model_calls"] == 0 for r in reports.values()),
+    V.require(all(r["execution_authority"] is False and r["production_qualified"] is False
+                  and r["model_calls"] == 0 for r in reports.values()),
               "authority or model usage")
     return {"scope": "synthetic reference composition only", "cases_passed": len(reports),
             "production_qualified": False, "reports": reports}
