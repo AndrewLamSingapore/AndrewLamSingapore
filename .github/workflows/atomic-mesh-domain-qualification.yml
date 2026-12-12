@@ -1,0 +1,133 @@
+name: Atomic mesh pinned domain qualification
+on:
+  pull_request:
+    paths:
+      - 'research/verify_atomic_mesh_domains.py'
+      - 'research/atomic_mesh_domain_v1.json'
+      - '.github/workflows/atomic-mesh-domain-qualification.yml'
+      - 'research/ATOMIC-MESH-QUALIFICATION-20261212.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 8cd6fc2c3b28ccb7c282f35bd78c592919a6dbd5
+          path: .atomic-mesh/orqevia
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: 780fae8b9ff5275a5533510708dd47705923ca4a
+          path: .atomic-mesh/authority-engine
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: 0672aa8050682f2cdcf62f39b89c6bcf3320674c
+          path: .atomic-mesh/velyqua
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: 92401a6c1f84cbfb85b2e8abee95c4d4c48d1338
+          path: .atomic-mesh/the-portal
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/living-worlds
+          ref: 5c0f12b230afe7c14c7d78730d0e2c8acf4d8157
+          path: .atomic-mesh/living-worlds
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/sky-tablet
+          ref: d8914c0d6bd0fcc885adc156f1f71aa71a4f46e8
+          path: .atomic-mesh/sky-tablet
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/velyqua-website
+          ref: 20b7a69488e23f766c9638e68c6332ec59f1e079
+          path: .atomic-mesh/velyqua-website
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/maxwell-operations-toolkit
+          ref: ec4704f4131e778093f467406ff2c9c23332ae73
+          path: .atomic-mesh/maxwell-operations-toolkit
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/lam-flask-portfolio
+          ref: fc58d95a3e58b774c82a407f989c7690b1691dbe
+          path: .atomic-mesh/lam-flask-portfolio
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 36d017ede8ef28aba5b86defdbbb16b3c5c6b2ce
+          path: .atomic-mesh/AndrewLamSingapore
+          persist-credentials: false
+          sparse-checkout: research/atomic_mesh_domain_v1.json
+          sparse-checkout-cone-mode: false
+      - name: Verify pinned commits and manifest blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C .atomic-mesh/orqevia rev-parse HEAD)" = "8cd6fc2c3b28ccb7c282f35bd78c592919a6dbd5"
+          test "$(git -C .atomic-mesh/orqevia hash-object research/atomic_mesh_domain_v1.json)" = "93c1fab0eb263889b6a44ad0342a951f50bf2c06"
+          test "$(git -C .atomic-mesh/authority-engine rev-parse HEAD)" = "780fae8b9ff5275a5533510708dd47705923ca4a"
+          test "$(git -C .atomic-mesh/authority-engine hash-object research/atomic_mesh_domain_v1.json)" = "60a54d19bf8df425fd087fbbb77ad3aa962030ee"
+          test "$(git -C .atomic-mesh/velyqua rev-parse HEAD)" = "0672aa8050682f2cdcf62f39b89c6bcf3320674c"
+          test "$(git -C .atomic-mesh/velyqua hash-object research/atomic_mesh_domain_v1.json)" = "b349b0b2f8a3c320d90a4afaf9f4e086d0b15253"
+          test "$(git -C .atomic-mesh/the-portal rev-parse HEAD)" = "92401a6c1f84cbfb85b2e8abee95c4d4c48d1338"
+          test "$(git -C .atomic-mesh/the-portal hash-object research/atomic_mesh_domain_v1.json)" = "7f3efe6bc4aed4c75247e1e2c0d7618e0ab44840"
+          test "$(git -C .atomic-mesh/living-worlds rev-parse HEAD)" = "5c0f12b230afe7c14c7d78730d0e2c8acf4d8157"
+          test "$(git -C .atomic-mesh/living-worlds hash-object research/atomic_mesh_domain_v1.json)" = "33450cf78aca44487a6983d87ef0178516e964a5"
+          test "$(git -C .atomic-mesh/sky-tablet rev-parse HEAD)" = "d8914c0d6bd0fcc885adc156f1f71aa71a4f46e8"
+          test "$(git -C .atomic-mesh/sky-tablet hash-object research/atomic_mesh_domain_v1.json)" = "54dfd74ee15423d06de3111810893da50eebbeae"
+          test "$(git -C .atomic-mesh/velyqua-website rev-parse HEAD)" = "20b7a69488e23f766c9638e68c6332ec59f1e079"
+          test "$(git -C .atomic-mesh/velyqua-website hash-object research/atomic_mesh_domain_v1.json)" = "6d0df51ebfb391112b69c048c4d27abc24a51941"
+          test "$(git -C .atomic-mesh/maxwell-operations-toolkit rev-parse HEAD)" = "ec4704f4131e778093f467406ff2c9c23332ae73"
+          test "$(git -C .atomic-mesh/maxwell-operations-toolkit hash-object research/atomic_mesh_domain_v1.json)" = "2e48a7a333ede0fb429621e73ccf4b05167d5784"
+          test "$(git -C .atomic-mesh/lam-flask-portfolio rev-parse HEAD)" = "fc58d95a3e58b774c82a407f989c7690b1691dbe"
+          test "$(git -C .atomic-mesh/lam-flask-portfolio hash-object research/atomic_mesh_domain_v1.json)" = "22212db8eca8e2b49118026a20abeb0f45ced501"
+          test "$(git -C .atomic-mesh/AndrewLamSingapore rev-parse HEAD)" = "36d017ede8ef28aba5b86defdbbb16b3c5c6b2ce"
+          test "$(git -C .atomic-mesh/AndrewLamSingapore hash-object research/atomic_mesh_domain_v1.json)" = "b6671a056a7bdf09ead18389f3fe342e4292586e"
+      - name: Execute the shared reference verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B research/verify_atomic_mesh_domains.py .atomic-mesh | tee atomic-mesh-reference.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atomic-mesh-reference-receipt
+          path: atomic-mesh-reference.json
+          if-no-files-found: error
