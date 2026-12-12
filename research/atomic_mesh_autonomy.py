@@ -58,14 +58,15 @@ def compose(domains, inputs):
 
 
 def synthetic_suite(domains):
-    inputs = {n: next(f["inputs"] for f in d[0]["atom"]["fixtures"] if f["expected"] is True)
-              for n, d in domains.items()}
+    fixtures = {n: {f["expected"]: f["inputs"] for f in d[0]["atom"]["fixtures"]}
+                for n, d in domains.items()}
+    inputs = {n: rows[True] for n, rows in fixtures.items()}
     reports = {"all_true": compose(domains, inputs)}
     V.require(reports["all_true"]["status"] == "reference_passed", "positive composition")
-    for name, (d, _) in domains.items():
+    for name in domains:
         for expected, status in ((False, "rejected"), (None, "abstained")):
             case = dict(inputs)
-            case[name] = next(f["inputs"] for f in d["atom"]["fixtures"] if f["expected"] is expected)
+            case[name] = fixtures[name][expected]
             key = name + ":" + status
             reports[key] = compose(domains, case)
             V.require(reports[key]["status"] == status, "composition gate " + key)
@@ -76,10 +77,8 @@ def synthetic_suite(domains):
             if rejected == abstained:
                 continue
             case = dict(inputs)
-            case[rejected] = next(f["inputs"] for f in domains[rejected][0]["atom"]["fixtures"]
-                                  if f["expected"] is False)
-            case[abstained] = next(f["inputs"] for f in domains[abstained][0]["atom"]["fixtures"]
-                                   if f["expected"] is None)
+            case[rejected] = fixtures[rejected][False]
+            case[abstained] = fixtures[abstained][None]
             result = compose(domains, case)
             key = rejected + ":reject|" + abstained + ":abstain"
             V.require(result["status"] == "abstained", "mixed outcome gate " + key)
