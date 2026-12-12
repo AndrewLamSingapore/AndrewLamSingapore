@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -24,14 +24,13 @@ jobs:
             username: AndrewLamSingapore
             secret: GITEE_TOKEN
           - forge: atomgit.com
-            username: oauth2
-            secret: ATOMGIT_TOKEN
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Push public main and verify anonymous revision
+        if: matrix.forge == 'gitee.com'
         env:
           MIRROR_TOKEN: ${{ secrets[matrix.secret] }}
           MIRROR_HOST: ${{ matrix.forge }}
@@ -56,3 +55,29 @@ jobs:
           actual="$(GIT_TERMINAL_PROMPT=0 git ls-remote "$url" refs/heads/main | cut -f1)"
           test "$actual" = "$expected"
           echo "Verified $MIRROR_HOST main: $actual"
+
+      - name: Verify native AtomGit pull mirror (read-only)
+        if: matrix.forge == 'atomgit.com'
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://atomgit.com/AndrewLamSingapore/AndrewLamSingapore.git"
+          expected="$(git rev-parse HEAD)"
+          actual=""
+          # The remote is a pull mirror; direct pushes are forbidden (CH.00905403).
+          # Allow asynchronous synchronization without force-updating remote branches.
+          for attempt in $(seq 1 30); do
+            if refs="$(GIT_TERMINAL_PROMPT=0 timeout 15s git -c credential.helper= ls-remote --exit-code "$url" refs/heads/main)"; then
+              actual="$(printf '%s\n' "$refs" | cut -f1)"
+              if [ "$actual" = "$expected" ]; then
+                echo "Verified atomgit.com main: $actual"
+                exit 0
+              fi
+            else
+              actual="unavailable"
+            fi
+            echo "AtomGit pull mirror attempt $attempt: expected $expected, observed ${actual:-missing}"
+            if [ "$attempt" -lt 30 ]; then sleep 45; fi
+          done
+          echo "::error::AtomGit pull mirror is not at expected revision; inspect native Pull mirroring configuration"
+          exit 1
