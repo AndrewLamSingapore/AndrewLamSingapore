@@ -101,7 +101,7 @@ def synthetic_suite(domains):
 
 def fetch_public(url, limit):
     # No credentials, private data, or arbitrary user-provided destinations.
-    request = Request(url, headers={"User-Agent": "atomic-mesh-public-source-audit"})
+    request = Request(url, headers={"User-Agent": "atomic-mesh-public-source-audit", "Cache-Control": "no-cache"})
     for attempt in range(2):
         try:
             with urlopen(request, timeout=10) as response:
@@ -119,17 +119,23 @@ def fetch_public(url, limit):
     raise RuntimeError("unreachable")
 
 
+def observed_revision(name, fetch):
+    ref = json.loads(fetch("https://api.github.com/repos/AndrewLamSingapore/" + name +
+                           "/git/ref/heads/main", 32768))
+    sha = ref["object"]["sha"]
+    if type(sha) is not str or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("invalid commit identity")
+    return sha
+
+
 def inspect_main(domains, fetch=fetch_public):
     rows = []
     for name in V.NAMES:
-        row = {"repository": name, "main_revision": None, "manifest_sha256": None,
+        row = {"repository": name, "main_revision": None, "confirmed_revision": None,
+               "manifest_sha256": None,
                "expected_manifest_sha256": domains[name][1]}
         try:
-            ref = json.loads(fetch("https://api.github.com/repos/AndrewLamSingapore/" + name +
-                                   "/git/ref/heads/main", 32768))
-            sha = ref["object"]["sha"]
-            if type(sha) is not str or not re.fullmatch(r"[0-9a-f]{40}", sha):
-                raise ValueError("invalid commit identity")
+            sha = observed_revision(name, fetch)
             row["main_revision"] = sha
             raw = fetch("https://raw.githubusercontent.com/AndrewLamSingapore/" + name +
                         "/" + sha + "/" + MANIFEST, 16384)
@@ -142,6 +148,20 @@ def inspect_main(domains, fetch=fetch_public):
         except (OSError, ValueError, KeyError, TypeError):
             row["status"] = "unavailable_or_invalid"
         rows.append(row)
+    # Recheck matching branches after the initial sweep. A moving or inaccessible
+    # branch cannot be reported as confirmed. This is not a global atomic snapshot.
+    for row in rows:
+        if row["status"] != "matches_reference":
+            continue
+        try:
+            row["confirmed_revision"] = observed_revision(row["repository"], fetch)
+            if row["confirmed_revision"] != row["main_revision"]:
+                row["status"] = "revision_changed_during_observation"
+        except HTTPError as exc:
+            row["status"] = "confirmation_unavailable"
+            row["http_status"] = exc.code
+        except (OSError, ValueError, KeyError, TypeError):
+            row["status"] = "confirmation_unavailable_or_invalid"
     return {"scope": "public main manifest observation, not runtime verification",
             "all_match": all(r["status"] == "matches_reference" for r in rows),
             "production_qualified": False, "rows": rows}
@@ -172,7 +192,32 @@ def monitor_self_test(domains):
             return b'{"object":{"sha":"invalid"}}'
         return fake(url, limit)
     V.require(not inspect_main(fixtures, bad_ref)["all_match"], "monitor invalid identity gate")
-    return 4
+    def second_read(change):
+        calls = 0
+        def fetch(url, limit):
+            nonlocal calls
+            if "api.github.com" in url and "/orqevia/" in url:
+                calls += 1
+                if calls == 2:
+                    return change(url)
+            return fake(url, limit)
+        return fetch
+
+    moved = inspect_main(fixtures, second_read(
+        lambda url: json.dumps({"object": {"sha": "b" * 40}}).encode()))
+    V.require(not moved["all_match"] and moved["rows"][0]["status"] ==
+              "revision_changed_during_observation", "moving main gate")
+
+    def unavailable(url):
+        raise HTTPError(url, 503, "unavailable", None, None)
+
+    lost = inspect_main(fixtures, second_read(unavailable))
+    V.require(not lost["all_match"] and lost["rows"][0]["status"] ==
+              "confirmation_unavailable", "confirmation unavailable gate")
+    invalid = inspect_main(fixtures, second_read(lambda url: b'{"object":null}'))
+    V.require(not invalid["all_match"] and invalid["rows"][0]["status"] ==
+              "confirmation_unavailable_or_invalid", "confirmation invalid gate")
+    return 7
 
 
 def main():
