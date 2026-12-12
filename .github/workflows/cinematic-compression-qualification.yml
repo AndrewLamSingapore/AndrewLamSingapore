@@ -1,0 +1,71 @@
+name: Caption preserving cinematic qualification
+on:
+  push:
+    branches: [qualification/caption-preserving-cinematic-20261212]
+    paths: ['.github/workflows/cinematic-compression-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install media tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Compare pinned source against caption preserving encodes
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import hashlib,json,subprocess,urllib.request,re
+          from pathlib import Path
+          root=Path("evidence")
+          base="https://raw.githubusercontent.com/AndrewLamSingapore/authority-engine/bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a/public/cinematic-assets/living-frontier-20261210/"
+          sources={"film.mp4":"837520e4a12e54b03c1659104c39fcf86c654d35c3efd433a5d1da37c13aac78","film-480p.mp4":"50ca8afeb8feedab5b5c62e0cd0bf54a4a797f1bdd6c4d114e662f72316c9b81"}
+          def run(*args):
+              return subprocess.check_output(args,stderr=subprocess.STDOUT).decode()
+          def ff(*args):
+              return run("ffmpeg","-nostdin","-hide_banner","-y",*map(str,args))
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def probe(p):
+              return json.loads(run("ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",str(p)))
+          def packet(p,sel):
+              return json.loads(run("ffprobe","-v","error","-select_streams",sel,"-show_packets","-show_data_hash","sha256","-show_entries","packet=pts_time,dts_time,duration_time,data_hash","-of","json",str(p)))["packets"]
+          def stream(p,t): return [s for s in p["streams"] if s["codec_type"]==t]
+          records=[]
+          for name,expected in sources.items():
+              original=root/("original-"+name)
+              with urllib.request.urlopen(base+name,timeout=60) as response:
+                  original.write_bytes(response.read(10000000))
+              assert sha(original)==expected
+              source=probe(original)
+              audio=packet(original,"a:0"); subs=packet(original,"s:0")
+              assert audio and subs
+              for crf in (20,22,24,26):
+                  candidate=root/(name.replace(".mp4",f"-crf{crf}.mp4"))
+                  ff("-v","error","-i",original,"-map","0","-c","copy","-c:v","libx264","-preset","slow","-crf",crf,"-movflags","+faststart",candidate)
+                  target=probe(candidate)
+                  a,b=stream(source,"video")[0],stream(target,"video")[0]
+                  assert [(s["codec_type"],s["codec_name"]) for s in source["streams"]]==[(s["codec_type"],s["codec_name"]) for s in target["streams"]]
+                  assert all(a[k]==b[k] for k in ("width","height","r_frame_rate","nb_read_frames","pix_fmt"))
+                  assert int(b["nb_read_frames"])==2087
+                  assert abs(float(source["format"]["duration"])-float(target["format"]["duration"]))<0.01
+                  assert packet(candidate,"a:0")==audio and packet(candidate,"s:0")==subs
+                  log=ff("-i",original,"-i",candidate,"-lavfi","ssim=stats_file="+str(root/(candidate.stem+".ssim.txt")),"-an","-f","null","-")
+                  score=float(re.findall(r"All:([0-9.]+)",log)[-1])
+                  per_frame=[float(m) for m in re.findall(r"All:([0-9.]+)",(root/(candidate.stem+".ssim.txt")).read_text())]
+                  assert len(per_frame)==2087
+                  result=dict(source=name,crf=crf,before=original.stat().st_size,after=candidate.stat().st_size,sha256=sha(candidate),audio_packets_identical=True,subtitle_packets_identical=True,frames=2087,mean_ssim=score,min_ssim=min(per_frame),visual_review_required=True,production_changed=False)
+                  print(json.dumps(result),flush=True); records.append(result)
+                  if candidate.stat().st_size<original.stat().st_size and score>=0.985 and min(per_frame)>=0.94:
+                      ff("-v","error","-i",original,"-i",candidate,"-filter_complex","[0:v]fps=1/8,scale=640:-2[a];[1:v]fps=1/8,scale=640:-2[b];[a][b]hstack,tile=1x11","-frames:v","1",root/(candidate.stem+"-comparison.jpg"))
+                      break
+              else: print("No candidate meets provisional size and SSIM gate for "+name)
+          (root/"report.json").write_text(json.dumps(records,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cinematic-caption-preserving-candidates
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
