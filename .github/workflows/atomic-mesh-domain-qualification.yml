@@ -3,12 +3,25 @@ on:
   pull_request:
     paths:
       - 'research/verify_atomic_mesh_domains.py'
+      - 'research/atomic_mesh_autonomy.py'
       - 'research/atomic_mesh_domain_v1.json'
       - '.github/workflows/atomic-mesh-domain-qualification.yml'
       - 'research/ATOMIC-MESH-QUALIFICATION-20261212.md'
+  push:
+    branches: [main]
+    paths:
+      - 'research/verify_atomic_mesh_domains.py'
+      - 'research/atomic_mesh_autonomy.py'
+      - 'research/atomic_mesh_domain_v1.json'
+      - '.github/workflows/atomic-mesh-domain-qualification.yml'
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: atomic-mesh-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   pinned-reference:
     runs-on: ubuntu-latest
@@ -131,3 +144,29 @@ jobs:
           name: atomic-mesh-reference-receipt
           path: atomic-mesh-reference.json
           if-no-files-found: error
+      - name: Exercise autonomous synthetic composition and monitor failure gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B research/atomic_mesh_autonomy.py .atomic-mesh | tee atomic-mesh-composition.json
+      - name: Observe public main manifests without gating candidate review
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B research/atomic_mesh_autonomy.py .atomic-mesh --mode observe-main | tee atomic-mesh-main.json
+      - name: Require qualified manifest integrity on main
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B research/atomic_mesh_autonomy.py .atomic-mesh --mode require-main | tee atomic-mesh-main.json
+      - name: Publish composition and drift evidence even when a gate fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atomic-mesh-autonomy-receipts
+          path: |
+            atomic-mesh-composition.json
+            atomic-mesh-main.json
+          if-no-files-found: warn
