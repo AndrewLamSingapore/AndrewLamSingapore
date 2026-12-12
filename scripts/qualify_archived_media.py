@@ -7,7 +7,6 @@ import sys
 import urllib.request
 import zipfile
 import threading
-import functools
 import http.server
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
@@ -93,19 +92,85 @@ def compare(archive, out):
 
 
 def browser_checks(out, rows):
-    class Quiet(http.server.SimpleHTTPRequestHandler):
+    class RangeMedia(http.server.BaseHTTPRequestHandler):
+        """Serve only the sixteen known MP4 files with single byte-range support."""
         def log_message(self, *args):
             pass
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(out / "assets")))
+
+        def do_GET(self):
+            self.serve_media(True)
+
+        def do_HEAD(self):
+            self.serve_media(False)
+
+        def serve_media(self, body):
+            import re
+            if self.path == "/":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if not re.fullmatch(r"/[0-7]-(original|candidate)\\.mp4", self.path):
+                self.send_error(404)
+                return
+            file = out / "assets" / self.path[1:]
+            size = file.stat().st_size
+            start, end = 0, size - 1
+            header = self.headers.get("Range")
+            if header:
+                match = re.fullmatch(r"bytes=(\\d*)-(\\d*)", header)
+                if match and (match[1] or match[2]):
+                    if not match[1]:
+                        start = max(0, size - int(match[2]))
+                    else:
+                        start = int(match[1])
+                        end = min(end, int(match[2])) if match[2] else end
+                if not match or not (match[1] or match[2]) or start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+            self.send_response(206 if header else 200)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(end-start+1))
+            if header:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.end_headers()
+            if body:
+                try:
+                    with file.open("rb") as stream:
+                        stream.seek(start)
+                        remaining = end-start+1
+                        while remaining:
+                            chunk = stream.read(min(65536, remaining))
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                            remaining -= len(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RangeMedia)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             page = browser.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/")
+            base = f"http://127.0.0.1:{server.server_port}"
+            for row in rows:
+                req = urllib.request.Request(base + "/" + row["candidate"], headers={"Range": "bytes=0-15"})
+                with urllib.request.urlopen(req, timeout=5) as response:
+                    assert response.status == 206 and len(response.read()) == 16
+                    assert response.headers["Content-Range"].startswith("bytes 0-15/")
             for row in rows:
                 url = f"http://127.0.0.1:{server.server_port}/{row['candidate']}"
-                row["browser"] = page.evaluate("""async url => {
+                for variant in ("original", "candidate"):
+                    target = url.replace("-candidate.mp4", f"-{variant}.mp4")
+                    row["browser" if variant == "candidate" else "original_browser"] = page.evaluate("""async ({url, full}) => {
                     const v=document.createElement('video'); v.muted=true; v.playsInline=true; document.body.append(v);
                     const wait=(event,ms)=>new Promise((resolve,reject)=>{
                         const timer=setTimeout(()=>reject(Error(event+' timeout')),ms);
@@ -115,15 +180,17 @@ def browser_checks(out, rows):
                     try {
                         let loaded=wait('loadeddata',15000); v.src=url; await loaded;
                         let seek=wait('seeked',10000); v.currentTime=v.duration*.8; await seek;
-                        const seekOK=Math.abs(v.currentTime-v.duration*.8)<.2;
+                        const requested=v.duration*.8, actual=v.currentTime;
+                        const seekOK=Math.abs(actual-requested)<.2 && !v.seeking;
+                        if (!full) return {seek_ok:seekOK,requested,actual,pass:seekOK};
                         seek=wait('seeked',10000); v.currentTime=0; await seek;
                         const ended=wait('ended',(v.duration+35)*1000); await v.play(); await ended;
                         let covered=0; for(let i=0;i<v.played.length;i++)covered+=v.played.end(i)-v.played.start(i);
-                        return {seek_ok:seekOK,ended:v.ended,played_seconds:covered,duration:v.duration,
+                        return {seek_ok:seekOK,requested,actual,ended:v.ended,played_seconds:covered,duration:v.duration,
                                 pass:seekOK&&v.ended&&covered>=v.duration-.5};
                     }catch(e){return {pass:false,error:String(e)}}
                     finally{v.pause();v.removeAttribute('src');v.load();v.remove()}
-                }""", url)
+                }""", {"url": target, "full": variant == "candidate"})
             browser.close()
     finally:
         server.shutdown()
@@ -138,4 +205,4 @@ if __name__ == "__main__":
               "physical_device_or_cdn_verified": False, "production_modified": False, "results": rows}
     (out / "comparison-report.json").write_text(json.dumps(report, indent=2, allow_nan=False))
     print(json.dumps(report, indent=2))
-    assert all(r["structural_match"] and r["browser"]["pass"] for r in rows)
+    assert all(r["structural_match"] and r["original_browser"]["pass"] and r["browser"]["pass"] for r in rows)
