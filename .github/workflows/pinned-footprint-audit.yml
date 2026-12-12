@@ -1,0 +1,79 @@
+name: Ten repository pinned footprint audit
+on:
+  push:
+    branches: [qualification/caption-preserving-cinematic-20261212]
+    paths: ['.github/workflows/pinned-footprint-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Measure exact baseline and current Git trees without executing repository code
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import json, subprocess, tempfile
+          from pathlib import Path
+          from collections import defaultdict
+          revisions = {
+              "authority-engine": ("bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a","bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a"),
+              "AndrewLamSingapore": ("845ee369a8950a8fe59cde8596044f0c6c7aeed5","346c0e93e741155a6d9c7dd14284a4715cffa5a7"),
+              "velyqua": ("aa337b644878d489cca5a1fea99a403a1c8088b3","aa337b644878d489cca5a1fea99a403a1c8088b3"),
+              "the-portal": ("6b79ad91d72e4b7d7f0413a647497bc4f6b43569","6b79ad91d72e4b7d7f0413a647497bc4f6b43569"),
+              "orqevia": ("85a182142f74a86c13d75d99f7971e3799c7d55a","ea0e3acd2acc5a8bb57a443673f36df94f4f9132"),
+              "living-worlds": ("06023b152a5ce30c4e0230c4baa4fc324296efe8","1f88ee0d69829c99c5fbcb72fb9a9f7f753eb3f2"),
+              "sky-tablet": ("c9c01e717d8ad6810af122ede1c220225be73436","0869821016b0935a245f6a388eedac90275b5d0d"),
+              "velyqua-website": ("38824cd2599eed7969aeabcd27a01e0a7a9da65e","8a335409c5560ebbcc727856a131c943b00523ba"),
+              "maxwell-operations-toolkit": ("95ee56031c6f08e59a8aaaf262189d5af18987a7","95ee56031c6f08e59a8aaaf262189d5af18987a7"),
+              "lam-flask-portfolio": ("5d84cda1da6f83361da23bf247d66e4644d426b8","5d84cda1da6f83361da23bf247d66e4644d426b8")
+          }
+          def run(root,*args):
+              return subprocess.check_output(["git",*args],cwd=root,stderr=subprocess.PIPE,timeout=180)
+          def inventory(root,ref):
+              assert run(root,"rev-parse",ref).decode().strip()==ref
+              files={}
+              for record in run(root,"ls-tree","-r","-l","-z",ref).split(b"\0"):
+                  if not record: continue
+                  meta,path=record.split(b"\t",1)
+                  mode,kind,sha,size=meta.split()
+                  if kind==b"blob":
+                      files[path.decode("utf-8")]=dict(sha=sha.decode(),bytes=int(size),mode=mode.decode())
+              return files
+          rows=[]; duplicates=defaultdict(list)
+          with tempfile.TemporaryDirectory() as tmp:
+              for name,(old,new) in revisions.items():
+                  root=Path(tmp)/name;root.mkdir()
+                  run(root,"init","-q")
+                  for ref in sorted(set((old,new))):
+                      run(root,"fetch","--no-tags","--depth=1",f"https://github.com/AndrewLamSingapore/{name}.git",ref)
+                  before,after=inventory(root,old),inventory(root,new)
+                  changed=[]
+                  for path in sorted(before.keys()|after.keys()):
+                      a,z=before.get(path),after.get(path)
+                      if a!=z: changed.append(dict(path=path,before=a,after=z,delta=(z or {}).get("bytes",0)-(a or {}).get("bytes",0)))
+                  oldsize=sum(x["bytes"] for x in before.values());newsize=sum(x["bytes"] for x in after.values())
+                  assert sum(x["delta"] for x in changed)==newsize-oldsize
+                  for path,entry in after.items():
+                      if entry["bytes"]: duplicates[entry["sha"]].append(dict(repository=name,path=path,bytes=entry["bytes"]))
+                  row=dict(repository=name,baseline=old,current=new,baseline_files=len(before),current_files=len(after),baseline_bytes=oldsize,current_bytes=newsize,net_delta=newsize-oldsize,largest=sorted([dict(path=p,**x) for p,x in after.items()],key=lambda x:x["bytes"],reverse=True)[:20],changes=changed)
+                  rows.append(row)
+                  print(json.dumps({k:v for k,v in row.items() if k not in ("largest","changes")}),flush=True)
+          groups=sorted((g for g in duplicates.values() if len(g)>1),key=lambda g:(len(g)-1)*g[0]["bytes"],reverse=True)
+          totals=dict(baseline_bytes=sum(r["baseline_bytes"] for r in rows),current_bytes=sum(r["current_bytes"] for r in rows),net_delta=sum(r["net_delta"] for r in rows))
+          report=dict(scope="Ten pinned public Git trees; sum of tracked blob sizes, not packed Git history, deployment bytes or functional equivalence. Includes concurrent changes; duplicate groups are not deletion authorization.",production_modified=False,totals=totals,repositories=rows,duplicate_groups=groups)
+          Path("evidence/report.json").write_text(json.dumps(report,indent=2)+"\n")
+          lines=["# Ten-repository footprint audit","","| Repository | Baseline bytes | Current bytes | Net change |","|---|---:|---:|---:|"]
+          lines += [f'| {r["repository"]} | {r["baseline_bytes"]:,} | {r["current_bytes"]:,} | {r["net_delta"]:+,} |' for r in rows]
+          lines += ["",f'Total: {totals["baseline_bytes"]:,} → {totals["current_bytes"]:,} bytes; net change {totals["net_delta"]:+,} bytes.']
+          Path("evidence/summary.md").write_text("\n".join(lines)+"\n")
+          print("\n".join(lines),flush=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pinned-ten-repository-footprint
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
