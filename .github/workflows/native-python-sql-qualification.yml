@@ -85,3 +85,78 @@ jobs:
           test "$(git rev-parse HEAD)" = 6b79ad91d72e4b7d7f0413a647497bc4f6b43569
           node --version
           /usr/bin/time -v node --test tests/local-discovery.test.js
+  authority:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Verify deterministic policy kernel
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a
+          node --version
+          /usr/bin/time -v npm run test:decision-kernel
+  living-worlds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/living-worlds
+          ref: 1f88ee0d69829c99c5fbcb72fb9a9f7f753eb3f2
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - name: Verify world simulation and character intelligence
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 1f88ee0d69829c99c5fbcb72fb9a9f7f753eb3f2
+          node --version
+          /usr/bin/time -v node --test tests/world-simulation.test.mjs tests/character-memory.test.mjs tests/character-adaptation.test.mjs tests/character-knowledge.test.mjs tests/character-decisions.test.mjs
+  velyqua-website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua-website
+          ref: 8a335409c5560ebbcc727856a131c943b00523ba
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify fictional measurement examples and generated fixtures
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 8a335409c5560ebbcc727856a131c943b00523ba
+          python --version
+          /usr/bin/time -v python -m unittest discover -s scripts -p test_measurement_agreement.py -v
+          python scripts/generate_measurement_agreement.py --check
+  velyqua:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: aa337b644878d489cca5a1fea99a403a1c8088b3
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Install owning locked dependencies
+        run: npm ci
+      - name: Verify native water-care and tank context suites
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = aa337b644878d489cca5a1fea99a403a1c8088b3
+          node --version
+          /usr/bin/time -v ./node_modules/.bin/vitest run src/domain src/os/tankContext.test.ts src/sync/merge.test.ts
