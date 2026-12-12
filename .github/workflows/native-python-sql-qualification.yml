@@ -1,0 +1,301 @@
+name: Native Python and SQL domain qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-python-sql-qualification.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-python-sql-qualification.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '43 3 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: native-domain-qualification-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      maxwell: ${{ steps.pins.outputs.maxwell }}
+      flask: ${{ steps.pins.outputs.flask }}
+      sky_tablet: ${{ steps.pins.outputs.sky_tablet }}
+      portal: ${{ steps.pins.outputs.portal }}
+      authority: ${{ steps.pins.outputs.authority }}
+      living_worlds: ${{ steps.pins.outputs.living_worlds }}
+      velyqua_website: ${{ steps.pins.outputs.velyqua_website }}
+      velyqua: ${{ steps.pins.outputs.velyqua }}
+      revisions: ${{ steps.pins.outputs.revisions }}
+    steps:
+      - name: Resolve one immutable source revision per repository
+        id: pins
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          refs = {"maxwell":"maxwell-operations-toolkit","flask":"lam-flask-portfolio","sky_tablet":"sky-tablet","portal":"the-portal","authority":"authority-engine","living_worlds":"living-worlds","velyqua_website":"velyqua-website","velyqua":"velyqua"}
+          revisions = {}
+          for key, name in refs.items():
+              result = subprocess.run(["git", "ls-remote", "--exit-code",
+                                       f"https://github.com/AndrewLamSingapore/{name}.git",
+                                       "refs/heads/main"], check=True, capture_output=True, text=True, timeout=30)
+              fields = result.stdout.split()
+              if len(fields) != 2 or fields[1] != "refs/heads/main":
+                  raise ValueError("Unexpected source reference")
+              reference = fields[0]
+              if not re.fullmatch("[0-9a-f]{40}", reference):
+                  raise ValueError("Invalid source revision")
+              revisions[name] = reference
+              with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                  out.write(f"{key}={reference}\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("revisions=" + json.dumps(revisions, separators=(",", ":")) + "\n")
+          print(json.dumps(revisions, indent=2))
+          PY
+  maxwell:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/maxwell-operations-toolkit
+          ref: ${{ needs.resolve.outputs.maxwell }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify source and native deterministic tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.maxwell }}"
+          python --version
+          node --version
+          /usr/bin/time -v python -m unittest discover -s tests -v
+  flask:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/lam-flask-portfolio
+          ref: ${{ needs.resolve.outputs.flask }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install owning test requirements and record resolved versions
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          python -m pip freeze
+      - name: Verify source and native disposable SQL tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.flask }}"
+          python --version
+          /usr/bin/time -v python -m pytest -q
+  sky-tablet:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/sky-tablet
+          ref: ${{ needs.resolve.outputs.sky_tablet }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify pinned native research suite
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.sky_tablet }}"
+          python --version
+          /usr/bin/time -v npm run test:research
+  portal:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: ${{ needs.resolve.outputs.portal }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Verify deterministic bilingual local discovery
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.portal }}"
+          node --version
+          /usr/bin/time -v node --test tests/local-discovery.test.js
+  authority:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: ${{ needs.resolve.outputs.authority }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Verify deterministic policy kernel
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.authority }}"
+          node --version
+          /usr/bin/time -v npm run test:decision-kernel
+  living-worlds:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/living-worlds
+          ref: ${{ needs.resolve.outputs.living_worlds }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - name: Verify world simulation and character intelligence
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.living_worlds }}"
+          node --version
+          /usr/bin/time -v node --test tests/world-simulation.test.mjs tests/character-memory.test.mjs tests/character-adaptation.test.mjs tests/character-knowledge.test.mjs tests/character-decisions.test.mjs
+  velyqua-website:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua-website
+          ref: ${{ needs.resolve.outputs.velyqua_website }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify fictional measurement examples and generated fixtures
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.velyqua_website }}"
+          python --version
+          /usr/bin/time -v python -m unittest discover -s scripts -p test_measurement_agreement.py -v
+          python scripts/generate_measurement_agreement.py --check
+  velyqua:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: ${{ needs.resolve.outputs.velyqua }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Install owning locked dependencies
+        run: npm ci
+      - name: Verify native water-care and tank context suites
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ needs.resolve.outputs.velyqua }}"
+          node --version
+          /usr/bin/time -v ./node_modules/.bin/vitest run src/domain src/os/tankContext.test.ts src/sync/merge.test.ts
+  source-freshness:
+    needs: resolve
+    outputs:
+      all_pins_current: ${{ steps.freshness.outputs.all_pins_current }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare immutable qualification pins to current public main
+        id: freshness
+        run: |
+          set -euo pipefail
+          stale=0
+          printf '### Qualification revision freshness\n\n| Repository | Tested pin | Current main | Result |\n|---|---|---|---|\n' >> "$GITHUB_STEP_SUMMARY"
+          while read -r repo pin; do
+            current="$(git ls-remote --exit-code "https://github.com/AndrewLamSingapore/$repo.git" refs/heads/main | cut -f1)"
+            if [[ "$current" == "$pin" ]]; then state=current; else state=stale; stale=1; fi
+            printf '| %s | %s | %s | %s |\n' "$repo" "$pin" "$current" "$state" >> "$GITHUB_STEP_SUMMARY"
+          done <<'PINS'
+          maxwell-operations-toolkit ${{ needs.resolve.outputs.maxwell }}
+          lam-flask-portfolio ${{ needs.resolve.outputs.flask }}
+          sky-tablet ${{ needs.resolve.outputs.sky_tablet }}
+          the-portal ${{ needs.resolve.outputs.portal }}
+          authority-engine ${{ needs.resolve.outputs.authority }}
+          living-worlds ${{ needs.resolve.outputs.living_worlds }}
+          velyqua-website ${{ needs.resolve.outputs.velyqua_website }}
+          velyqua ${{ needs.resolve.outputs.velyqua }}
+          PINS
+          if [[ "$stale" == 1 ]]; then
+            echo "all_pins_current=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::One or more reference pins differ from main; passing reference tests do not qualify the newer revision."
+          else
+            echo "all_pins_current=true" >> "$GITHUB_OUTPUT"
+          fi
+  receipt:
+    if: always()
+    needs: [resolve, maxwell, flask, sky-tablet, portal, authority, living-worlds, velyqua-website, velyqua, source-freshness]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      JOB_RESULTS: ${{ toJSON(needs) }}
+      RUN_ID: ${{ github.run_id }}
+      SOURCE_SHA: ${{ github.sha }}
+      EVENT: ${{ github.event_name }}
+      TESTED_REVISIONS: ${{ needs.resolve.outputs.revisions }}
+      PINS_CURRENT: ${{ needs.source-freshness.outputs.all_pins_current }}
+    steps:
+      - name: Write fail-closed qualification receipt
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          results = {k: v["result"] for k, v in json.loads(os.environ["JOB_RESULTS"]).items()}
+          receipt = {"schema": "native-domain-ci-receipt.v1", "run_id": os.environ["RUN_ID"],
+                     "controller_sha": os.environ["SOURCE_SHA"], "trigger": os.environ["EVENT"],
+                     "tested_revisions": json.loads(os.environ["TESTED_REVISIONS"] or "{}"),
+                     "results": results, "all_jobs_passed": all(v == "success" for v in results.values()),
+                     "scope": "pinned native suites; current-main snapshot at run start for every trigger; not production acceptance",
+                     "all_pins_current": os.environ["PINS_CURRENT"] == "true",
+                     "production_qualified": False}
+          Path("qualification-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("### Qualification receipt\n\n")
+              out.write(f"All pins current: {receipt['all_pins_current']}\n\n")
+              for name, result in results.items():
+                  out.write(f"- {name}: {result}\n")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-domain-qualification-receipt
+          path: qualification-receipt.json
+          retention-days: 30
+      - name: Reject failed, incomplete or stale qualification
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          receipt = json.loads(Path("qualification-receipt.json").read_text())
+          if receipt["all_jobs_passed"] is not True:
+              raise SystemExit("Native qualification failed or incomplete")
+          if receipt["all_pins_current"] is not True:
+              raise SystemExit("Native qualification is stale; requalify current main")
+          PY
