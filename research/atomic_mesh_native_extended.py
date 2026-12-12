@@ -126,8 +126,14 @@ def main(root):
             envelope = json.loads(raw)
             if not p.validate_verification(envelope)["valid"]:
                 return "invalid_contract"
+            # The shared verification schema permits an empty reference list.
+            # A complete fictional receipt needs at least one evidence reference.
+            if not envelope["evidence_refs"]:
+                return "insufficient_evidence"
             if envelope["correlation_id"] != expected_correlation:
                 return "correlation_mismatch"
+            # These mappings are stipulated teaching fixtures, not proof of CI,
+            # deployment, authenticity or independently observed outcomes.
             states = {
                 "source": "matching_pass",
                 "ci": "matching_pass" if envelope["command_status"] == "accepted" else "missing",
@@ -157,7 +163,7 @@ def main(root):
     ]
     for change, expected in (
         ({"schema_version": "2.0.0"}, "invalid_contract"),
-        ({"evidence_refs": []}, "invalid_contract"),
+        ({"evidence_refs": []}, "insufficient_evidence"),
         ({"command_status": "rejected"}, "fictional_incomplete"),
         ({"execution_status": "failed"}, "fictional_incomplete"),
         ({"outcome_status": "pending"}, "fictional_incomplete"),
@@ -166,8 +172,10 @@ def main(root):
         cases.append((candidate, hashlib.sha256(candidate).hexdigest(), correlation, expected))
     for candidate in (b'{"x":1,"x":2}', b'{"x":NaN}'):
         cases.append((candidate, hashlib.sha256(candidate).hexdigest(), correlation, "invalid_input"))
-    for candidate, expected_sha, expected_id, expected in cases:
-        check(compose_receipt(candidate, expected_sha, expected_id) == expected)
+    for index, (candidate, expected_sha, expected_id, expected) in enumerate(cases):
+        observed = compose_receipt(candidate, expected_sha, expected_id)
+        if observed != expected:
+            raise AssertionError(f"native composition case {index}: expected {expected}, got {observed}")
     check(ops.metrics["model_calls"] == 0)
     composition = {"scope": "fictional in-process native composition; no authenticated receipt or release",
                    "repositories": ["orqevia", "AndrewLamSingapore", "authority-engine"],
