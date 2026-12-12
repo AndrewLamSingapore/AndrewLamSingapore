@@ -49,10 +49,24 @@ jobs:
                       record = {"repo": repo, "head": head, "file": file, "passed": False}
                       page = context.new_page()
                       try:
-                          response = context.request.get(raw, timeout=30000)
-                          data = response.body()
+                          record["raw_attempts"] = []
+                          for attempt in range(3):
+                              try:
+                                  response = context.request.get(raw, timeout=30000)
+                                  data = response.body()
+                                  record["raw_attempts"].append({"status": response.status, "bytes": len(data)})
+                                  if response.ok or response.status not in (408, 429, 500, 502, 503, 504):
+                                      break
+                              except Exception as exc:
+                                  record["raw_attempts"].append({"transport_error": repr(exc)})
+                                  if attempt == 2:
+                                      raise
+                              if attempt < 2:
+                                  import time
+                                  time.sleep(2 * (attempt + 1))
                           digest = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
-                          assert response.ok and len(data) == size and digest == blob
+                          assert response.ok, f"Unexpected public asset HTTP status {response.status}"
+                          assert len(data) == size and digest == blob, "Public asset bytes differ from pinned Git blob"
                           assert data.startswith(b"\x89PNG\r\n\x1a\n")
                           record.update(raw_status=response.status, raw_bytes=len(data), git_blob=digest,
                                         sha256=hashlib.sha256(data).hexdigest())
@@ -72,7 +86,7 @@ jobs:
                           target.screenshot(path=f"evidence/{repo}-{file}.png")
                           record.update(detail, rendered_blob=blob, passed=True)
                       except Exception as exc:
-                          record["error"] = str(exc)
+                          record["error"] = repr(exc)
                           try:
                               page.screenshot(path=f"evidence/{repo}-{file}-failure.png")
                           except Exception:
