@@ -4,8 +4,14 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/native-python-sql-qualification.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '43 3 * * 1'
 permissions:
   contents: read
+concurrency:
+  group: native-domain-qualification-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   maxwell:
     runs-on: ubuntu-24.04
@@ -160,3 +166,65 @@ jobs:
           test "$(git rev-parse HEAD)" = aa337b644878d489cca5a1fea99a403a1c8088b3
           node --version
           /usr/bin/time -v ./node_modules/.bin/vitest run src/domain src/os/tankContext.test.ts src/sync/merge.test.ts
+  source-freshness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare immutable qualification pins to current public main
+        run: |
+          set -euo pipefail
+          stale=0
+          printf '### Qualification revision freshness\n\n| Repository | Tested pin | Current main | Result |\n|---|---|---|---|\n' >> "$GITHUB_STEP_SUMMARY"
+          while read -r repo pin; do
+            current="$(git ls-remote --exit-code "https://github.com/AndrewLamSingapore/$repo.git" refs/heads/main | cut -f1)"
+            if [[ "$current" == "$pin" ]]; then state=current; else state=stale; stale=1; fi
+            printf '| %s | %s | %s | %s |\n' "$repo" "$pin" "$current" "$state" >> "$GITHUB_STEP_SUMMARY"
+          done <<'PINS'
+          maxwell-operations-toolkit 95ee56031c6f08e59a8aaaf262189d5af18987a7
+          lam-flask-portfolio 5d84cda1da6f83361da23bf247d66e4644d426b8
+          sky-tablet 0869821016b0935a245f6a388eedac90275b5d0d
+          the-portal 6b79ad91d72e4b7d7f0413a647497bc4f6b43569
+          authority-engine bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a
+          living-worlds 1f88ee0d69829c99c5fbcb72fb9a9f7f753eb3f2
+          velyqua-website 8a335409c5560ebbcc727856a131c943b00523ba
+          velyqua aa337b644878d489cca5a1fea99a403a1c8088b3
+          PINS
+          if [[ "$stale" == 1 ]]; then
+            echo "::warning::One or more reference pins differ from main; passing reference tests do not qualify the newer revision."
+          fi
+  receipt:
+    if: always()
+    needs: [maxwell, flask, sky-tablet, portal, authority, living-worlds, velyqua-website, velyqua, source-freshness]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      JOB_RESULTS: ${{ toJSON(needs) }}
+      RUN_ID: ${{ github.run_id }}
+      SOURCE_SHA: ${{ github.sha }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - name: Write fail-closed qualification receipt
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          results = {k: v["result"] for k, v in json.loads(os.environ["JOB_RESULTS"]).items()}
+          receipt = {"schema": "native-domain-ci-receipt.v1", "run_id": os.environ["RUN_ID"],
+                     "controller_sha": os.environ["SOURCE_SHA"], "trigger": os.environ["EVENT"],
+                     "results": results, "all_jobs_passed": all(v == "success" for v in results.values()),
+                     "scope": "pinned reference suites; freshness is reported separately; not production acceptance",
+                     "production_qualified": False}
+          Path("qualification-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("### Qualification receipt\n\n")
+              for name, result in results.items():
+                  out.write(f"- {name}: {result}\n")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-domain-qualification-receipt
+          path: qualification-receipt.json
+          retention-days: 30
+      - name: Reject failed or incomplete qualification
+        run: python3 -c 'import json; assert json.load(open("qualification-receipt.json"))["all_jobs_passed"]'
