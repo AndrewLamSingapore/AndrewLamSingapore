@@ -1,0 +1,48 @@
+name: Archived video comparative qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/qualify_archived_media.py'
+      - '.github/workflows/archived-video-qualification.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install media and browser tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install Pillow==11.3.0 playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Retrieve immutable original candidate archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/AndrewLamSingapore/AndrewLamSingapore/actions/artifacts/16610434573/zip \
+            -o "$RUNNER_TEMP/candidates.zip"
+          echo "7300e1aeb576af1e662692f643e24e0559220d7f3cf6f754668369bc5470c587  $RUNNER_TEMP/candidates.zip" | sha256sum -c -
+      - name: Compare source frames and audio, then play candidates at normal speed
+        run: python scripts/qualify_archived_media.py "$RUNNER_TEMP/candidates.zip" "$RUNNER_TEMP/comparison"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: archived-video-comparison
+          path: |
+            ${{ runner.temp }}/comparison/comparison-report.json
+            ${{ runner.temp }}/comparison/*-comparison.jpg
+            ${{ runner.temp }}/comparison/*-ssim.txt
+          retention-days: 14
