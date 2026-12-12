@@ -167,10 +167,13 @@ jobs:
           node --version
           /usr/bin/time -v ./node_modules/.bin/vitest run src/domain src/os/tankContext.test.ts src/sync/merge.test.ts
   source-freshness:
+    outputs:
+      all_pins_current: ${{ steps.freshness.outputs.all_pins_current }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Compare immutable qualification pins to current public main
+        id: freshness
         run: |
           set -euo pipefail
           stale=0
@@ -190,7 +193,10 @@ jobs:
           velyqua aa337b644878d489cca5a1fea99a403a1c8088b3
           PINS
           if [[ "$stale" == 1 ]]; then
+            echo "all_pins_current=false" >> "$GITHUB_OUTPUT"
             echo "::warning::One or more reference pins differ from main; passing reference tests do not qualify the newer revision."
+          else
+            echo "all_pins_current=true" >> "$GITHUB_OUTPUT"
           fi
   receipt:
     if: always()
@@ -202,6 +208,7 @@ jobs:
       RUN_ID: ${{ github.run_id }}
       SOURCE_SHA: ${{ github.sha }}
       EVENT: ${{ github.event_name }}
+      PINS_CURRENT: ${{ needs.source-freshness.outputs.all_pins_current }}
     steps:
       - name: Write fail-closed qualification receipt
         run: |
@@ -213,10 +220,12 @@ jobs:
                      "controller_sha": os.environ["SOURCE_SHA"], "trigger": os.environ["EVENT"],
                      "results": results, "all_jobs_passed": all(v == "success" for v in results.values()),
                      "scope": "pinned reference suites; freshness is reported separately; not production acceptance",
+                     "all_pins_current": os.environ["PINS_CURRENT"] == "true",
                      "production_qualified": False}
           Path("qualification-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
               out.write("### Qualification receipt\n\n")
+              out.write(f"All pins current: {receipt['all_pins_current']}\n\n")
               for name, result in results.items():
                   out.write(f"- {name}: {result}\n")
           PY
