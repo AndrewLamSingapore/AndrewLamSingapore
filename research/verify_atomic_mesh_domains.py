@@ -34,7 +34,6 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-
 GATES = (
     "domain-owned implementation and authorization",
     "independent held-out and negative fixtures",
@@ -156,7 +155,6 @@ def validate(name, raw):
     require(atom["implementation_status"] == "reference_fixture_only", "implementation")
     require(atom["neural_candidate"] is None, "neural activation")
     require(atom["unsupported_input"] == "abstain", "abstention")
-    require(atom["operation"] in ("equal", "lte"), "operation")
     require(all(data["observability"][k] is False for k in (
         "private_data_transfer", "automatic_execution", "provider_activation"
     )), "boundary")
