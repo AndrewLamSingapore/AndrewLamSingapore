@@ -1,0 +1,94 @@
+name: Gameplay media fidelity qualification
+on:
+  push:
+    branches: [qualification/caption-preserving-cinematic-20261212]
+    paths: ['.github/workflows/gameplay-media-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: living-worlds
+            revision: 1f88ee0d69829c99c5fbcb72fb9a9f7f753eb3f2
+            prefix: game
+          - repo: sky-tablet
+            revision: 0869821016b0935a245f6a388eedac90275b5d0d
+            prefix: sky
+    steps:
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Qualify all streams and each decoded video frame
+        env:
+          REPO: ${{ matrix.repo }}
+          REVISION: ${{ matrix.revision }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import hashlib,json,os,re,subprocess,urllib.request
+          from pathlib import Path
+          repo,rev,prefix=(os.environ[k] for k in ("REPO","REVISION","PREFIX"))
+          expected={
+            "game-trailer-60s-v2.mp4":"4f888c65a21224593fdfd5543de3ed85c93243f642287b339b2ca24b024490c0",
+            "game-technical-demo-30s-v2.mp4":"38f9dbad1f746f6b4741bcc1aeb25022a1d66cbb85aecff1ad57f40ff36a61e1",
+            "game-teaser-15s-v2.mp4":"cae15ae6ce9b0bc425567c6b860bb0d5bf9773124fb8b741dca1b10d24177c64",
+            "sky-trailer-60s-v2.mp4":"df2a1de49cd5f35adb34e1cd5da04069d6076824c9f333d433814992d5e8e30e",
+            "sky-technical-demo-30s-v2.mp4":"701ed94d6f480a9521c6665d717116bd814a3be9c2bec5001f81317d3229812b",
+            "sky-teaser-15s-v2.mp4":"46885ebcb958e9a7f624b6687b8f51068487276da52000f71830ff3003bbb3b4"}
+          root=Path("evidence")
+          def run(*args):
+              return subprocess.check_output(list(map(str,args)),stderr=subprocess.STDOUT,timeout=180).decode()
+          def ff(*args): return run("ffmpeg","-nostdin","-hide_banner","-y",*args)
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def probe(p):
+              return json.loads(run("ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",p))
+          def packets(p,index):
+              return json.loads(run("ffprobe","-v","error","-select_streams",index,"-show_packets","-show_data_hash","sha256","-show_entries","packet=pts_time,dts_time,duration_time,data_hash","-of","json",p))["packets"]
+          rows=[]
+          for name,h in expected.items():
+              if not name.startswith(prefix+"-"): continue
+              original=Path(name)
+              url=f"https://raw.githubusercontent.com/AndrewLamSingapore/{repo}/{rev}/assets/previews/live-capture-v2-20261024-45a79efc/{name}"
+              with urllib.request.urlopen(url,timeout=60) as resp:
+                  original.write_bytes(resp.read(10000000))
+              assert sha(original)==h
+              source=probe(original)
+              video=[s for s in source["streams"] if s["codec_type"]=="video"]
+              assert len(video)==1
+              nonvideo={s["index"]:packets(original,s["index"]) for s in source["streams"] if s["codec_type"]!="video"}
+              selected=None
+              for crf in (20,22,24,26):
+                  candidate=root/(original.stem+f"-crf{crf}.mp4")
+                  ff("-v","error","-i",original,"-map","0","-c","copy","-c:v","libx264","-preset","slow","-crf",crf,"-movflags","+faststart",candidate)
+                  target=probe(candidate)
+                  assert [(s["codec_type"],s["codec_name"]) for s in source["streams"]]==[(s["codec_type"],s["codec_name"]) for s in target["streams"]]
+                  a,b=video[0],next(s for s in target["streams"] if s["codec_type"]=="video")
+                  assert all(a[k]==b[k] for k in ("width","height","r_frame_rate","nb_read_frames","pix_fmt"))
+                  assert abs(float(source["format"]["duration"])-float(target["format"]["duration"]))<0.01
+                  assert all(packets(candidate,i)==p for i,p in nonvideo.items())
+                  stats=root/(candidate.stem+".ssim.txt")
+                  log=ff("-i",original,"-i",candidate,"-lavfi","ssim=stats_file="+str(stats),"-an","-f","null","-")
+                  score=float(re.findall(r"All:([0-9.]+)",log)[-1])
+                  frames=[float(v) for v in re.findall(r"All:([0-9.]+)",stats.read_text())]
+                  assert len(frames)==int(a["nb_read_frames"])
+                  row=dict(repository=repo,revision=rev,source=name,source_sha256=h,candidate_sha256=sha(candidate),crf=crf,before=original.stat().st_size,after=candidate.stat().st_size,frames=len(frames),mean_ssim=score,min_ssim=min(frames),nonvideo_packets_identical=True,production_changed=False)
+                  rows.append(row);print(json.dumps(row),flush=True)
+                  if row["after"]<row["before"] and score>=0.985 and min(frames)>=0.94:
+                      selected=row
+                      ff("-v","error","-i",original,"-i",candidate,"-filter_complex","[0:v]fps=1/5,scale=640:-2[a];[1:v]fps=1/5,scale=640:-2[b];[a][b]hstack,tile=1x12","-frames:v","1",root/(candidate.stem+"-comparison.jpg"))
+                      break
+                  candidate.unlink()
+              if selected is None: print("No qualifying candidate: "+name,flush=True)
+          (root/"report.json").write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: gameplay-qualification-${{ matrix.repo }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
