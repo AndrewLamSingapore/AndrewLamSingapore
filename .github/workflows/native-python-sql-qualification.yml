@@ -288,5 +288,14 @@ jobs:
           name: native-domain-qualification-receipt
           path: qualification-receipt.json
           retention-days: 30
-      - name: Reject failed or incomplete qualification
-        run: python3 -c 'import json; assert json.load(open("qualification-receipt.json"))["all_jobs_passed"]'
+      - name: Reject failed, incomplete or stale qualification
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          receipt = json.loads(Path("qualification-receipt.json").read_text())
+          if receipt["all_jobs_passed"] is not True:
+              raise SystemExit("Native qualification failed or incomplete")
+          if receipt["all_pins_current"] is not True:
+              raise SystemExit("Native qualification is stale; requalify current main")
+          PY
