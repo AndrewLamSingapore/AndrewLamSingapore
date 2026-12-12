@@ -1,0 +1,77 @@
+name: Native atomic capability qualification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/atomic-mesh-native-qualification.yml'
+      - 'research/atomic_mesh_native.py'
+      - 'research/atomic_mesh_native.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/atomic-mesh-native-qualification.yml'
+      - 'research/atomic_mesh_native.py'
+      - 'research/atomic_mesh_native.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/maxwell-operations-toolkit
+          ref: 95ee56031c6f08e59a8aaaf262189d5af18987a7
+          path: .native/maxwell-operations-toolkit
+          persist-credentials: false
+          sparse-checkout: |
+            maxwell_toolkit/estimator.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/lam-flask-portfolio
+          ref: 5d84cda1da6f83361da23bf247d66e4644d426b8
+          path: .native/lam-flask-portfolio
+          persist-credentials: false
+          sparse-checkout: |
+            sqlite_lab.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: 6b79ad91d72e4b7d7f0413a647497bc4f6b43569
+          path: .native/the-portal
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            lib/hypothesis-review.js
+            lib/evolution.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/living-worlds
+          ref: 1f88ee0d69829c99c5fbcb72fb9a9f7f753eb3f2
+          path: .native/living-worlds
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            src/faction-evolution.js
+            src/game-systems.js
+          sparse-checkout-cone-mode: false
+      - name: Execute actual pinned Python domain code
+        run: python3 -I -B research/atomic_mesh_native.py .native > native-python.json
+      - name: Execute actual pinned JavaScript domain code
+        run: node research/atomic_mesh_native.mjs .native > native-js.json
+      - name: Publish native qualification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-atomic-fixtures
+          path: |
+            native-python.json
+            native-js.json
+          if-no-files-found: warn
