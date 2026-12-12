@@ -49,3 +49,39 @@ jobs:
           test "$(git rev-parse HEAD)" = 5d84cda1da6f83361da23bf247d66e4644d426b8
           python --version
           /usr/bin/time -v python -m pytest -q
+  sky-tablet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/sky-tablet
+          ref: 0869821016b0935a245f6a388eedac90275b5d0d
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify pinned native research suite
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 0869821016b0935a245f6a388eedac90275b5d0d
+          python --version
+          /usr/bin/time -v npm run test:research
+  portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/the-portal
+          ref: 6b79ad91d72e4b7d7f0413a647497bc4f6b43569
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Verify deterministic bilingual local discovery
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 6b79ad91d72e4b7d7f0413a647497bc4f6b43569
+          node --version
+          /usr/bin/time -v node --test tests/local-discovery.test.js
