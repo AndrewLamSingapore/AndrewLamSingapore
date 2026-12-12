@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           repository: AndrewLamSingapore/sky-tablet
-          ref: c9c01e717d8ad6810af122ede1c220225be73436
+          ref: 0869821016b0935a245f6a388eedac90275b5d0d
           path: domain_sources/sky-tablet
           persist-credentials: false
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -40,7 +40,7 @@ jobs:
       - name: Verify exact source revisions and domain receipts
         run: |
           set -eu
-          test "$(git -C domain_sources/sky-tablet rev-parse HEAD)" = c9c01e717d8ad6810af122ede1c220225be73436
+          test "$(git -C domain_sources/sky-tablet rev-parse HEAD)" = 0869821016b0935a245f6a388eedac90275b5d0d
           test "$(git -C domain_sources/maxwell-operations-toolkit rev-parse HEAD)" = 95ee56031c6f08e59a8aaaf262189d5af18987a7
           test "$(git -C domain_sources/lam-flask-portfolio rev-parse HEAD)" = 5d84cda1da6f83361da23bf247d66e4644d426b8
           python -B scripts/domain-evidence-qualification.py
