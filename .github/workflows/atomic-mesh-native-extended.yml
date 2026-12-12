@@ -1,0 +1,88 @@
+name: Extended native atomic qualification
+on:
+  pull_request:
+    paths:
+      - 'research/atomic_mesh_native_extended.py'
+      - '.github/workflows/atomic-mesh-native-extended.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/atomic_mesh_native_extended.py'
+      - '.github/workflows/atomic-mesh-native-extended.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-extended:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/orqevia
+          ref: 35adb41ea4d55b12e204bd413599e583acb4b17d
+          path: .native-extended/orqevia
+          persist-credentials: false
+          sparse-checkout: |
+            app/deterministic_ops.py
+            app/sink_guard.py
+            app/open_access.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/authority-engine
+          ref: bd7ad5d6797b483d29853591d5f3f0f1cfadbb0a
+          path: .native-extended/authority-engine
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/evidence_boundary_lab.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/velyqua
+          ref: aa337b644878d489cca5a1fea99a403a1c8088b3
+          path: .native-extended/velyqua
+          persist-credentials: false
+          sparse-checkout: |
+            aquatic_core/laboratory.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/sky-tablet
+          ref: 0869821016b0935a245f6a388eedac90275b5d0d
+          path: .native-extended/sky-tablet
+          persist-credentials: false
+          sparse-checkout: |
+            labs/evidence/registry.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/velyqua-website
+          ref: 8a335409c5560ebbcc727856a131c943b00523ba
+          path: .native-extended/velyqua-website
+          persist-credentials: false
+          sparse-checkout: |
+            website_core/measurement_agreement.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 5337725e0f45bfcc21980d19573d533606f2024e
+          path: .native-extended/AndrewLamSingapore
+          persist-credentials: false
+          sparse-checkout: |
+            portfolio-contracts/generated/python/portfolio_contracts.py
+          sparse-checkout-cone-mode: false
+      - name: Qualify pinned native domain operations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B research/atomic_mesh_native_extended.py .native-extended | tee native-extended.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-extended-qualification
+          path: native-extended.json
+          if-no-files-found: error
