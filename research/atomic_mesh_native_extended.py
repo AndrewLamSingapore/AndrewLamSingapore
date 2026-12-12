@@ -115,9 +115,68 @@ def main(root):
     check(not p.validate_action_envelope(dict(valid, unexpected=True))["valid"])
     report("AndrewLamSingapore", 4, "generated action contract validation; not authorization")
 
+
+    # Compose three existing native implementations on fictional evidence only.
+    # A checksum is integrity, not authentication; schema validity is not authority.
+    def compose_receipt(raw, expected_digest, expected_correlation):
+        try:
+            ops.execute("json_validate", raw)
+            if ops.execute("sha256", raw) != expected_digest:
+                return "integrity_mismatch"
+            envelope = json.loads(raw)
+            if not p.validate_verification(envelope)["valid"]:
+                return "invalid_contract"
+            if envelope["correlation_id"] != expected_correlation:
+                return "correlation_mismatch"
+            states = {
+                "source": "matching_pass",
+                "ci": "matching_pass" if envelope["command_status"] == "accepted" else "missing",
+                "deployment": "matching_pass" if envelope["execution_status"] == "verified" else "missing",
+                "outcome": "matching_pass" if envelope["outcome_status"] == "observed" else "missing",
+            }
+            diagnostic = a.diagnose(states)
+            check(diagnostic["synthetic_only"] is True)
+            return "fictional_complete" if not diagnostic["unresolved_stages"] else "fictional_incomplete"
+        except (ValueError, TypeError, KeyError, RecursionError):
+            return "invalid_input"
+
+    envelope = dict(correlation_id="fixture-verification", command_status="accepted",
+                    execution_status="verified", outcome_status="observed",
+                    evidence_refs=["synthetic:fixture"], verified_at="2026-01-01T00:00:00Z",
+                    schema_version="1.0.0")
+    def encoded(value):
+        return json.dumps(value, sort_keys=True, allow_nan=False).encode()
+
+    raw = encoded(envelope)
+    sha = hashlib.sha256(raw).hexdigest()
+    correlation = envelope["correlation_id"]
+    cases = [
+        (raw, sha, correlation, "fictional_complete"),
+        (raw, "0" * 64, correlation, "integrity_mismatch"),
+        (raw, sha, "other", "correlation_mismatch"),
+    ]
+    for change, expected in (
+        ({"schema_version": "2.0.0"}, "invalid_contract"),
+        ({"evidence_refs": []}, "invalid_contract"),
+        ({"command_status": "rejected"}, "fictional_incomplete"),
+        ({"execution_status": "failed"}, "fictional_incomplete"),
+        ({"outcome_status": "pending"}, "fictional_incomplete"),
+    ):
+        candidate = encoded(dict(envelope, **change))
+        cases.append((candidate, hashlib.sha256(candidate).hexdigest(), correlation, expected))
+    for candidate in (b'{"x":1,"x":2}', b'{"x":NaN}'):
+        cases.append((candidate, hashlib.sha256(candidate).hexdigest(), correlation, "invalid_input"))
+    for candidate, expected_sha, expected_id, expected in cases:
+        check(compose_receipt(candidate, expected_sha, expected_id) == expected)
+    check(ops.metrics["model_calls"] == 0)
+    composition = {"scope": "fictional in-process native composition; no authenticated receipt or release",
+                   "repositories": ["orqevia", "AndrewLamSingapore", "authority-engine"],
+                   "cases_passed": len(cases), "model_calls": 0,
+                   "production_qualified": False, "execution_authority": False}
+
     print(json.dumps({"scope": "pinned native fictional qualification only",
                       "production_qualified": False, "execution_authority": False,
-                      "model_calls": 0, "domains": reports}, sort_keys=True))
+                      "model_calls": 0, "domains": reports, "native_composition": composition}, sort_keys=True))
 
 
 if __name__ == "__main__":
