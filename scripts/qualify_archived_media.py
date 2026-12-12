@@ -111,7 +111,7 @@ def browser_checks(out, rows):
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
-            if not re.fullmatch(r"/[0-7]-(original|candidate)\\.mp4", self.path):
+            if not re.fullmatch(r"/[0-7]-(original|candidate)[.]mp4", self.path):
                 self.send_error(404)
                 return
             file = out / "assets" / self.path[1:]
@@ -119,7 +119,7 @@ def browser_checks(out, rows):
             start, end = 0, size - 1
             header = self.headers.get("Range")
             if header:
-                match = re.fullmatch(r"bytes=(\\d*)-(\\d*)", header)
+                match = re.fullmatch(r"bytes=([0-9]*)-([0-9]*)", header)
                 if match and (match[1] or match[2]):
                     if not match[1]:
                         start = max(0, size - int(match[2]))
