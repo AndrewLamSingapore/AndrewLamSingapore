@@ -1,0 +1,51 @@
+name: Native Python and SQL domain qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-python-sql-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  maxwell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/maxwell-operations-toolkit
+          ref: 95ee56031c6f08e59a8aaaf262189d5af18987a7
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify source and native deterministic tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 95ee56031c6f08e59a8aaaf262189d5af18987a7
+          python --version
+          node --version
+          /usr/bin/time -v python -m unittest discover -s tests -v
+  flask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/lam-flask-portfolio
+          ref: 5d84cda1da6f83361da23bf247d66e4644d426b8
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install owning test requirements and record resolved versions
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          python -m pip freeze
+      - name: Verify source and native disposable SQL tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 5d84cda1da6f83361da23bf247d66e4644d426b8
+          python --version
+          /usr/bin/time -v python -m pytest -q
