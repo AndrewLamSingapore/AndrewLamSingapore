@@ -18,6 +18,12 @@
 
 **391 条匿名集装箱作业 · 7 个报告期 · S$75,720 记录收入。** 这是数据集覆盖，并非经验证的利润或节省。[查看运营证据](https://authority-engine-app.vercel.app/evidence?grade=real) · [验证资质](https://authority-engine-app.vercel.app/about#credentials)。
 
+## 工程精选 — ORQEVIA 用户体验
+
+**以 10/10 UX（用户体验）与 10/10 UI（用户界面）为设计目标，并非已认证评分。** 2026 年 12 月 13 日，六项连续 PWA 改进（v51–v56）已合并，浏览器、质量及工具治理检查通过。改进涵盖任务审阅与草稿恢复、证据范围、键盘导航、响应式任务记录与资源清理。真实生产环境认证访问、实体设备验收及性能实测仍待完成。
+
+[ORQEVIA 公开演示](https://authority-engine-app.vercel.app/orqevia) · [六项发布证据与验收登记](https://github.com/AndrewLamSingapore/orqevia/issues/773#issuecomment-7672579639) · [最新通过的 CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/49112009452) · [Authority Engine 展示更新](https://github.com/AndrewLamSingapore/authority-engine/pull/286)
+
 ## 第二方向 — 模块化软件技术咨询
 
 欢迎探讨模块化软件、受控技术评估、系统集成及潜在授权。任何软件分发均须确认权利、技术成熟度及双方约定的条款。作品集不代表已集成的生产运行时，也不代表无限制软件授权。
