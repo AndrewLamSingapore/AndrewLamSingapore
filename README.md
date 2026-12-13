@@ -24,7 +24,7 @@ I bring **20+ years of logistics and supply-chain operations experience** to pra
 
 ## Featured engineering — ORQEVIA user experience
 
-**Designed for 10/10 UX and 10/10 UI — an engineering target, not a certified rating.** Six consecutive PWA improvements (v51–v56) merged on 13 December 2026, with browser assurance, quality and governance checks passing. They improve mission review and draft recovery, evidence scope, keyboard navigation, responsive task records and efficient resource cleanup. Authenticated production acceptance, physical-device testing and measured performance remain open.
+Six consecutive PWA improvements (v51–v56) merged on 13 December 2026, with browser assurance, quality and governance checks passing. They improve mission review and draft recovery, evidence scope, keyboard navigation, responsive task records and efficient resource cleanup. Authenticated production acceptance, physical-device testing and measured performance remain open.
 
 [Public ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Six-release evidence and acceptance register](https://github.com/AndrewLamSingapore/orqevia/issues/773#issuecomment-7672579639) · [Latest passed CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/49112009452) · [Authority Engine showcase update](https://github.com/AndrewLamSingapore/authority-engine/pull/286)
 
