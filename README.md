@@ -233,7 +233,7 @@ The initial 32/36 production observation encountered four test-harness CSP failu
 
 Five synthetic domain receipts are independently tested and published. Live shared runtime, production trust roots, blockchain anchoring and autonomous financial settlement are not established.
 
-[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). Five bounded cross-product synthetic demonstrations are merged and independently tested. Live operational Trust Fabric integration remains proposed. Inspect the dated [verification register](docs/ecosystem/VERIFICATION-REGISTER.md) for individual publication status.
+[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). Inspect the dated [verification register](docs/ecosystem/VERIFICATION-REGISTER.md) for individual publication status.
 
 </details>
 
