@@ -1,6 +1,6 @@
-# Ecosystem assessment and canary standard — candidate v1
+# Ecosystem assessment and canary standard — v1
 
-Status: proposed, not activated. Scope: all ten owned repositories, including historical coursework for read-only assessment only. Date: 2026-12-13 (SGT). This document neither releases software nor authorizes production writes, traffic, spending or credential access.
+Status: published engineering standard; partial reference enforcement only, not estate-wide activation. Scope: all ten owned repositories, including historical coursework for read-only assessment only. Date: 2026-12-13 (SGT). This document neither releases software nor authorizes production writes, traffic, spending or credential access.
 
 ## Single ownership, no additional runtime service
 
@@ -38,7 +38,7 @@ Before authorized live promotion require exact reviewed build, required checks, 
 
 ## Audit findings and ordered remediation
 
-1. Direct default-branch retrieval on 2026-12-13 found TECHNICAL_ASSESSMENT.md in nine of ten repositories. [VELYQUA #166](https://github.com/AndrewLamSingapore/velyqua/pull/166) is open and reported not mergeable; reconcile current base, preserve its assessment and require normal checks. Do not open a competing assessment or bypass protection.
+1. Direct default-branch retrieval on 2026-12-13 found TECHNICAL_ASSESSMENT.md in nine of ten repositories. [VELYQUA #166](https://github.com/AndrewLamSingapore/velyqua/pull/166) is open; the subsequent 2026-12-13 review reported mergeable source and successful Quality/STATUS checks, but a failing Vercel build-rate status. Preserve its assessment and require normal checks. Do not open a competing assessment or bypass protection.
 2. ORQEVIA already implements [operational canary interpretation](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/observability_health.py), [host collector](https://github.com/AndrewLamSingapore/orqevia/blob/main/scripts/collect_operational_health.py), [Lens probe](https://github.com/AndrewLamSingapore/orqevia/blob/main/scripts/lens_live_canary.py) and [canonical CI](https://github.com/AndrewLamSingapore/orqevia/blob/main/.github/workflows/ci.yml). The host collector is Windows-specific; preserve edge support and qualify a portable adapter through the existing cloud work. The existing canary reader uses 1200-second freshness; that is a scoped policy, not a universal TTL.
 3. The profile already owns [persistent private canary qualification](../../.github/workflows/orqevia-persistent-private-canary.yml) for an archived pinned ORQEVIA candidate; a historical run cannot establish current main or private runtime health.
 4. Reconcile each owning CI job against the matrix; reuse equivalent existing tests even where the word canary is absent. Add only the missing atomic negative or positive probe and bind it to the existing required CI/release gate. Do not copy ORQEVIA runtime code across products. Current per-repository coverage and execution are not established by keyword search.
@@ -46,3 +46,24 @@ Before authorized live promotion require exact reviewed build, required checks, 
 6. Close only with exact revision-linked receipts for every applicable check, independent isolated reproduction, scoped runtime evidence where authorized, and verified recovery. If runtime access or checks are unavailable, record UNKNOWN/HOLD; no claim of ecosystem-wide live qualification.
 
 Related: [technical assessment registry](../../TECHNICAL_ASSESSMENT.md), [dated independent qualification](INDEPENDENT-QUALIFICATION-20261209.md), [controlled release register](../qualification/controlled-release-register-20261209.md), [ORQEVIA operational acceptance #557](https://github.com/AndrewLamSingapore/orqevia/issues/557), [portfolio qualification #100](https://github.com/AndrewLamSingapore/AndrewLamSingapore/issues/100). Existing release hold is preserved until explicit release authorization or documented recovery per the owning policy.
+
+## Existing workflow reuse — 2026-12-13 audit
+
+The following owning workflow files were directly inspected. These are source-level mappings, not new execution receipts, independently authenticated branch-protection inventories or proof of every required negative case. Do not add a second workflow solely to rename these checks as canaries.
+
+| Repository | Existing candidate qualification entry point | Remaining boundary |
+| --- | --- | --- |
+| orqevia | [Canonical CI](https://github.com/AndrewLamSingapore/orqevia/blob/main/.github/workflows/ci.yml): portfolio contracts, offline security, recovery, PWA, tooling, browser assurance | [PR #802](https://github.com/AndrewLamSingapore/orqevia/pull/802) merged; reference policy still consumes normalized evidence; private runtime and cloud portability separate |
+| velyqua | [Quality](https://github.com/AndrewLamSingapore/velyqua/blob/main/.github/workflows/quality.yml): verify, aquatic CLI, local warning handoff and persistence | Assessment PR #166 blocked by Vercel rate limit; current live sensor and decision acceptance separate |
+| authority-engine | [Quality](https://github.com/AndrewLamSingapore/authority-engine/blob/main/.github/workflows/quality.yml): security audit, policy tests, synthetic evidence boundary, build | Independently bind published-only browser evidence to candidate and production revisions |
+| the-portal | [Quality](https://github.com/AndrewLamSingapore/the-portal/blob/main/.github/workflows/quality.yml): verify, disposable PostgreSQL, PRIME authorization, retired endpoint denial and browser tests | Verify exact candidate evidence; production smoke is not candidate proof |
+| living-worlds | [Quality](https://github.com/AndrewLamSingapore/living-worlds/blob/main/.github/workflows/quality.yml): policy, fresh commissioning, restore, isolated auth and gameplay | Verify revision and recovery target; hosted acceptance separate |
+| sky-tablet | [Genesis engineering](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/.github/workflows/genesis-engineering.yml): lab regressions, recovery receipt, static and isolated container tests | Workflow is PR/manual scoped; hosted and scientific claims remain separate |
+| velyqua-website | [CI](https://github.com/AndrewLamSingapore/velyqua-website/blob/main/.github/workflows/ci.yml) and [E2E](https://github.com/AndrewLamSingapore/velyqua-website/blob/main/.github/workflows/e2e.yml): build-controller, static export, browser tests | Both build static export: candidate consolidation only after required-check ownership and equivalent coverage proven |
+| maxwell-operations-toolkit | [Python tests](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/blob/main/.github/workflows/tests.yml), [public UI](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/blob/main/.github/workflows/public-ui-acceptance.yml) | Browser workflow is path scoped; CLI and UI evidence remain distinct |
+| lam-flask-portfolio | [Docker smoke](https://github.com/AndrewLamSingapore/lam-flask-portfolio/blob/main/.github/workflows/docker-smoke.yml): isolated wheels, pytest, SQLite recovery, non-root runtime and persistent fixtures | Historical coursework preservation; no live writes or modifications |
+| AndrewLamSingapore | [CI](../../.github/workflows/ci.yml) and [independent reproduction](../../.github/workflows/independent-public-reproduction.yml) | Independent reproduction uses pinned historical commits; do not attribute its results to current main |
+
+Confirmed redundancy candidate: VELYQUA Website builds a static export in both CI and E2E. Keep both checks until the required-status policy, exact revision, environments and distinct assertions have been compared. No source deletion is justified merely by repeated commands: independent reproduction and owning CI are separate trust boundaries.
+
+The ORQEVIA [freshness remediation PR #803](https://github.com/AndrewLamSingapore/orqevia/pull/803) proposes preserving original provider completion time and rejecting stale, missing or future-dated checks. Until merged and independently qualified, treat this as candidate source only. The current reference never grants publication authority.
