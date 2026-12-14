@@ -20,9 +20,9 @@
 
 ## 工程精选 — ORQEVIA 用户体验
 
-**以 10/10 UX（用户体验）与 10/10 UI（用户界面）为设计目标，并非已认证评分。** 2026 年 12 月 13 日，六项连续 PWA 改进（v51–v56）已合并，浏览器、质量及工具治理检查通过。改进涵盖任务审阅与草稿恢复、证据范围、键盘导航、响应式任务记录与资源清理。真实生产环境认证访问、实体设备验收及性能实测仍待完成。
+2026 年 12 月 13 日，六项连续 PWA 改进（v51–v56）已合并，浏览器、质量及工具治理检查通过。改进涵盖任务审阅与草稿恢复、证据范围、键盘导航、响应式任务记录与资源清理。真实生产环境认证访问、实体设备验收及性能实测仍待完成。
 
-[ORQEVIA 公开演示](https://authority-engine-app.vercel.app/orqevia) · [六项发布证据与验收登记](https://github.com/AndrewLamSingapore/orqevia/issues/773#issuecomment-7672579639) · [最新通过的 CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/49112009452) · [Authority Engine 展示更新](https://github.com/AndrewLamSingapore/authority-engine/pull/286)
+[ORQEVIA 公开演示](https://authority-engine-app.vercel.app/orqevia) · [六项发布证据与验收登记](https://github.com/AndrewLamSingapore/orqevia/issues/773#issuecomment-7672579639) · [12 月 13 日 CI 证据](https://github.com/AndrewLamSingapore/orqevia/actions/runs/49112009452) · [Authority Engine 展示更新](https://github.com/AndrewLamSingapore/authority-engine/pull/286)
 
 ## 第二方向 — 模块化软件技术咨询
 
@@ -56,7 +56,7 @@
 
 | 旗舰 | 为何重要 | 检视 |
 | --- | --- | --- |
-| **ORQEVIA · 智能** | 受控 AI、可追溯决策与可独立核验的合成回执。一次有界合成 DeepSeek 评估通过；独立云端执行尚未通过验收。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **ORQEVIA · 智能** | **智能付诸行动，成果经得起验证。** 受控 AI 编排与可验证执行。拟议的成果即服务（RaaS）模式按验收成果付费。一次有界合成 DeepSeek 评估通过；独立云端执行与商业运营尚未确立。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
 | **VELYQUA · 创新** | 水族记录与可解释照护决策。物理传感与商业验证仍是研究目标。 | [产品介绍](https://velyqua-website.vercel.app/) · [打开应用](https://velyqua.vercel.app/) · [源码](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · 运营** | 真实集装箱运营记录与独立可复现的 Python 学习工具包。不声称节省、利润或生产估算器。 | [运营案例](https://authority-engine-app.vercel.app/maxwell-excel) · [工具包](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
@@ -84,7 +84,7 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 | --- | --- | --- |
 | [VELYQUA 应用](https://velyqua.vercel.app/) | 水族记录与照护；传感研究 | [源码](https://github.com/AndrewLamSingapore/velyqua) |
 | [VELYQUA 网站](https://velyqua-website.vercel.app/) | 产品介绍与试点研究 | [源码](https://github.com/AndrewLamSingapore/velyqua-website) |
-| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | 受控 AI；示例性公开演示 | [源码](https://github.com/AndrewLamSingapore/orqevia) |
+| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI 编排、执行回执与示例性公开演示 | [源码](https://github.com/AndrewLamSingapore/orqevia) |
 | [THE PORTAL](https://the-portal-ten.vercel.app/) | 引导式发现与证据感知研究 | [源码](https://github.com/AndrewLamSingapore/the-portal) |
 | [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | 叙事访客预览与桌游练习 | [源码](https://github.com/AndrewLamSingapore/living-worlds) |
 | [Project Genesis](https://sky-tablet.vercel.app/) | 研究与电影级教育；宇宙地址实验室：合成贝叶斯研究已合并源码；网站发布待定 | [源码](https://github.com/AndrewLamSingapore/sky-tablet) · [研究 PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
