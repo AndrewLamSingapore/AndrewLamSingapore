@@ -11,14 +11,15 @@ from pathlib import Path
 
 # Current source snapshot, not a claim that every revision is live.
 PINS = {
-    "authority-engine": ("67e0930e2ec99dea3f4b72a07939aa6c58b9d00d", ["", "studio"]),
-    "velyqua": ("b84c5b32f8a1d3fdad18e196d1e3494cf562f711", [""]),
-    "velyqua-website": ("35e382a3fc79debd8f18c5450d8d0a8f2fd105f7", [""]),
-    "the-portal": ("b526b929da5aea01abf7ba9f2603d9f6c31f0fd8", [""]),
-    "living-worlds": ("f0197c3ece60123a4fdc437f8ffc1c5d68878350", [""]),
-    "sky-tablet": ("8762da2346e1b963704dc9c321ea1b9e521d8cb1", [""]),
-    "maxwell-operations-toolkit": ("9c60b839cabdd2a704a27c5a850a8a4755affe43", []),
-    "orqevia": ("88ac6388a82a93efa8c4129098c3c1175bd27664", []),
+    "authority-engine": ("00d9e9a666ec615beb2b2b2b045475d553f9b3ad", ["", "studio"]),
+    "velyqua": ("b018f066af9fc12c9357348d74a1531cdd55b66a", [""]),
+    "velyqua-website": ("be78f4d2fc0662c3471e13c17baaac9a6a2ecfed", [""]),
+    "the-portal": ("798d7a5e391a73c4889ba582a63e747a321c76c5", [""]),
+    "living-worlds": ("bdf22bc1a32be12dd05237a076e7cfde0dcc3baa", [""]),
+    "sky-tablet": ("fdff9b3b5fd6562a940b3aa8ab8f0773882275cf", [""]),
+    "maxwell-operations-toolkit": ("7dd2c76f23bca42319462e32928e867fac58fdf6", []),
+    "orqevia": ("a1771437840d7df881d33be3104ebfaa0b975c1f", []),
+    "lam-flask-portfolio": ("443cd4f6b2fca52315434d8486415ba8e181a39e", []),
 }
 ORQEVIA_REQUIREMENTS = [
     "requirements-local-intelligence-onnx-export.txt",
@@ -131,14 +132,33 @@ def maxwell(row):
     row["declared_runtime_dependencies"] = 0
     row["qualification"] = "No declared Python runtime dependencies; unpinned build tooling, Python standard library and environment outside this check."
 
+def flask_coursework(row):
+    pins = set()
+    unresolved = []
+    for path in ("requirements.txt", "requirements-container.txt", "requirements-dev.txt"):
+        for line in get("lam-flask-portfolio",path,row).decode().splitlines():
+            line = line.split("#",1)[0].strip()
+            if not line or line == "-r requirements.txt":
+                continue
+            match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9_.+!-]+)",line)
+            if match:
+                pins.add(match.groups())
+            else:
+                unresolved.append({"file":path,"kind":"range/option/other unexpanded"})
+    row["requirements_exact_pins"] = osv(pins)
+    row["requirements_unresolved_count"] = len(unresolved)
+    row["requirements_unresolved"] = unresolved
+    row["qualification"] = "Partial: ranges and transitive dependencies require a resolved environment inventory."
+
 for repo,(_,roots) in PINS.items():
     for root in roots:
         observe(repo, (root+"/" if root else "")+"package-lock.json", lambda row,repo=repo,root=root:npm(repo,root,row))
 observe("orqevia","uv.lock and requirements manifests",orqevia)
 observe("maxwell-operations-toolkit","pyproject.toml",maxwell)
+observe("lam-flask-portfolio","requirements manifests",flask_coursework)
 report = {
     "observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-    "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Historical coursework excluded.",
+    "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Coursework ranges are explicitly unresolved.",
     "targets":len(rows),
     "observed":sum(row["status"]=="observed" for row in rows),
     "rows":rows,
@@ -146,5 +166,5 @@ report = {
 Path("current-dependency-evidence.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print("DEPENDENCY_EVIDENCE_SUMMARY",json.dumps({k:report[k] for k in ("targets","observed")}),flush=True)
 # A successful workflow means the advisory observation completed, not zero findings.
-if report["targets"] != 9 or report["observed"] != 9:
+if report["targets"] != 10 or report["observed"] != 10:
     raise SystemExit("Incomplete dependency evidence")
