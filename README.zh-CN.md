@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam —— 经验。智能。证据。运营智能与应用 AI。" width="100%" /></a>
+  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam —— 运营智能与应用 AI" width="100%" /></a>
 </p>
 
 # Andrew Lam
@@ -87,7 +87,7 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 | <img src="assets/identity-candidates/orqevia.svg" width="28" height="28" alt="" /> [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI 编排、执行回执与示例性公开演示 | [源码](https://github.com/AndrewLamSingapore/orqevia) |
 | <img src="assets/identity-candidates/the-portal.svg" width="28" height="28" alt="" /> [THE PORTAL](https://the-portal-ten.vercel.app/) | **让想法成为问题，让问题成为实验。** 引导式发现与证据感知研究 | [源码](https://github.com/AndrewLamSingapore/the-portal) |
 | <img src="assets/identity-candidates/living-worlds.svg" width="28" height="28" alt="" /> [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | **你的选择，塑造世界。** 叙事访客预览与桌游练习 | [源码](https://github.com/AndrewLamSingapore/living-worlds) |
-| <img src="assets/identity-candidates/sky-tablet.svg" width="28" height="28" alt="" /> [Project Genesis](https://sky-tablet.vercel.app/) | **探索文明，以证据检验假设。** 研究与电影级教育；宇宙地址实验室：合成贝叶斯研究已合并源码；网站发布待定 | [源码](https://github.com/AndrewLamSingapore/sky-tablet) · [研究 PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| <img src="assets/identity-candidates/sky-tablet.svg" width="28" height="28" alt="" /> [Project Genesis](https://sky-tablet.vercel.app/) | **探索文明，以证据检验假设。** 研究与电影级教育；宇宙地址实验室：合成贝叶斯研究已合并源码；当前生产部署记录为 READY；具体实验室功能仍待独立验证 | [源码](https://github.com/AndrewLamSingapore/sky-tablet) · [研究 PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
 | <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> [Authority Engine](https://authority-engine-app.vercel.app/) | 作品集与证据中心 | [源码](https://github.com/AndrewLamSingapore/authority-engine) |
 | <img src="assets/identity-candidates/maxwell.svg" width="28" height="28" alt="" /> [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | **让集装箱作业量可衡量，让估算有据可循。** Python 作业量学习原型；非报价 | [源码](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 | <img src="assets/identity-candidates/lam-flask-portfolio.svg" width="28" height="28" alt="" /> [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | **构建、认证、持久化、验证。** 认证与 SQLite 课程作业 | [源码](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
