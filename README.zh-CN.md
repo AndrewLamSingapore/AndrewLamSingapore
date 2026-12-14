@@ -82,15 +82,15 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 
 | 项目 | 用途 | 源码 |
 | --- | --- | --- |
-| [VELYQUA 应用](https://velyqua.vercel.app/) | 水族记录与照护；传感研究 | [源码](https://github.com/AndrewLamSingapore/velyqua) |
-| [VELYQUA 网站](https://velyqua-website.vercel.app/) | 产品介绍与试点研究 | [源码](https://github.com/AndrewLamSingapore/velyqua-website) |
+| [VELYQUA 应用](https://velyqua.vercel.app/) | **活水智能。** 水族记录与照护；传感研究 | [源码](https://github.com/AndrewLamSingapore/velyqua) |
+| [VELYQUA 网站](https://velyqua-website.vercel.app/) | **活水智能。** 产品介绍与试点研究 | [源码](https://github.com/AndrewLamSingapore/velyqua-website) |
 | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI 编排、执行回执与示例性公开演示 | [源码](https://github.com/AndrewLamSingapore/orqevia) |
-| [THE PORTAL](https://the-portal-ten.vercel.app/) | 引导式发现与证据感知研究 | [源码](https://github.com/AndrewLamSingapore/the-portal) |
-| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | 叙事访客预览与桌游练习 | [源码](https://github.com/AndrewLamSingapore/living-worlds) |
-| [Project Genesis](https://sky-tablet.vercel.app/) | 研究与电影级教育；宇宙地址实验室：合成贝叶斯研究已合并源码；网站发布待定 | [源码](https://github.com/AndrewLamSingapore/sky-tablet) · [研究 PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| [THE PORTAL](https://the-portal-ten.vercel.app/) | **让想法成为问题，让问题成为实验。** 引导式发现与证据感知研究 | [源码](https://github.com/AndrewLamSingapore/the-portal) |
+| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | **你的选择，塑造世界。** 叙事访客预览与桌游练习 | [源码](https://github.com/AndrewLamSingapore/living-worlds) |
+| [Project Genesis](https://sky-tablet.vercel.app/) | **探索文明，以证据检验假设。** 研究与电影级教育；宇宙地址实验室：合成贝叶斯研究已合并源码；网站发布待定 | [源码](https://github.com/AndrewLamSingapore/sky-tablet) · [研究 PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
 | [Authority Engine](https://authority-engine-app.vercel.app/) | 作品集与证据中心 | [源码](https://github.com/AndrewLamSingapore/authority-engine) |
-| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python 作业量学习原型；非报价 | [源码](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
-| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | 认证与 SQLite 课程作业 | [源码](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
+| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | **让集装箱作业量可衡量，让估算有据可循。** Python 作业量学习原型；非报价 | [源码](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | **构建、认证、持久化、验证。** 认证与 SQLite 课程作业 | [源码](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
 | GitHub 主页 | 专业介绍与项目目录 | [源码](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
 [公开 UI 验收标准](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [全部十个仓库](https://github.com/AndrewLamSingapore?tab=repositories) · [项目证据与引擎目录](https://authority-engine-app.vercel.app/#repositories)
