@@ -138,46 +138,15 @@ Reproduce from the linked research commit with `python3 research/neural_fabric_p
 
 ## Public proof — inspect and verify
 
-**[Current release register — 9 December 2026](docs/ecosystem/RELEASE-REGISTER-20261209.md):** seven production-target READY records match their latest observed GitHub revisions, including the four previously quota-restricted surfaces. Current independent functional acceptance remains open; ORQEVIA's independent gateway is not accepted. Earlier checkpoints below are historical.
+[Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Deployment health](https://authority-engine-app.vercel.app/api/health) · [Dated release register, 9 December 2026](docs/ecosystem/RELEASE-REGISTER-20261209.md)
 
-[Current production health](https://authority-engine-app.vercel.app/api/health) · [Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [DeepSeek governed evaluation](https://github.com/AndrewLamSingapore/orqevia/blob/321349224e6c1bdb2e548241d98a6ea0cd3cafa9/docs/evidence/deepseek-governed-evaluation-20261205.md)
+<a name="five-domain-verification-evidence"></a>
 
-<details>
-<summary>Release status, dated verification and technical limitations</summary>
+[Five-domain synthetic receipt evidence](docs/ecosystem/VERIFICATION-REGISTER.md) · [Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [Independent installation and recovery](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/ECOSYSTEM-INDEPENDENT-INSTALL.md).
 
-**Historical checkpoint — 5 December 2026 (superseded for hosting status by the 9 December register):** Authority Engine is live at [`9fbbbad`](https://github.com/AndrewLamSingapore/authority-engine/commit/9fbbbad871067545563acbfcda74ed7da4076fa6), with [76/76 public browser observations and 4/4 selected cinematic playback checks](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47496429942). [VELYQUA application](https://velyqua.vercel.app/) is live at [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb); its [health endpoint](https://velyqua.vercel.app/api/health) confirms its revision and configured independent cloud backend, not physical sensing or owner-data acceptance. [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) is live at [`9191ca9`](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/commit/9191ca9522199be04b88bed533c4ff163b9bc314). At that checkpoint four Vercel updates were quota-restricted (VELYQUA Website, THE PORTAL, Living Worlds and Sky Tablet); all four now have 9 December READY production-target records. [VELYQUA Website GitHub Pages edition](https://andrewlamsingapore.github.io/velyqua-website/) has a [successful main-branch deployment workflow](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561), distinct from Vercel production. [ORQEVIA governed DeepSeek evaluation](https://github.com/AndrewLamSingapore/orqevia/pull/534) passed one bounded synthetic call and two fail-closed checks, at computed cost US$0.0000072; billing reconciliation, production activation, other providers and mainland deployment are not established.
+The [5 December browser audit](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140) recorded 108/108 renders, 16/16 selected synthetic interactions and 60/64 accessibility observations; the overall accessibility gate failed. These dated observations do not establish current deployment acceptance or commercial outcomes.
 
-**[108/108 public rendering observations · 16/16 selected synthetic interactions](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** — 27 destinations, Chromium and WebKit, two emulated viewports, 5 December 2026, 07:48–07:52 SGT. Automated product accessibility: **60/64** (four Flask homepage contrast failures); the overall workflow failed its accessibility gate. Full visual and manual accessibility acceptance remain open. **[70/70 synthetic receipt tests](docs/ecosystem/VERIFICATION-REGISTER.md)** — source-level demonstrations, not commercial outcomes.
-
-[Latest public diagnostic](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47496635504): 108/108 renders, 60/64 accessibility observations; Flask serves a stylesheet different from its reviewed source. [UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [Independent installation and recovery](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/ECOSYSTEM-INDEPENDENT-INSTALL.md) · [Historical qualification checkpoint](docs/ecosystem/CONSOLIDATION-QUALIFICATION-20261205.md).
-
-[Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Current deployment revision](https://authority-engine-app.vercel.app/api/health) · [Dated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md)
-
-<details>
-<summary>Detailed engineering receipts and earlier verification history</summary>
-
-**[Open the Ecosystem Intelligence & Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html)** · [Public browser audit](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [All source repositories](https://github.com/AndrewLamSingapore?tab=repositories)
-
-| Dated engineering evidence — 4 December 2026 | Result and scope |
-| --- | --- |
-| [Five synthetic receipt demonstrations](docs/ecosystem/VERIFICATION-REGISTER.md) | 70/70 original cross-language verification tests; not commercial outcomes |
-| [Observed production browser audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47309559176) | 76/76 at revision `fce8cba` (17:47–17:49 SGT); not continuous availability |
-| [Ten-repository evidence baseline](docs/ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md) | 23/23 recorded main-branch workflows, linked by exact source revision |
-| [Common synthetic Trust Fabric protocol](https://github.com/AndrewLamSingapore/orqevia/pull/511) | Merged reference; no production signing or live authority |
-| [Operational maturity qualification](docs/ecosystem/QUALIFICATION-REFRESH-20261204.md) | 52/52 bounded-wire cross-language checks; 576/576 Maxwell arithmetic comparisons; 3,200/3,200 Portal retrieval comparisons. Qualified source evidence, not production outcomes. |
-| [Coordinated release checklist](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md) | Archived candidates and rollback gates; production updates subject to hosting quota and release verification. |
-
-Production signing and live trust-root provisioning are parked. Source, tests, deployment, independent third-party review and measurable outcomes are distinct. [Inspect limitations and retirement decisions](docs/ecosystem/RATIONALISATION-20261204.md).
-
-
-## Five-domain verification evidence
-
-**70/70 independent synthetic receipt checks across five merged domain integrations.** [Inspect the dated evidence register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Earlier observed production audit: 76/76](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47303270213). [Open the consolidated public Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) (historical revision `a893649`, 76/76 dated production browser checks). No production execution authority is claimed.
-
-
-</details>
-
-</details>
+[Full historical verification narrative and original links](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/81e6bab9bfe08defb2a3ee308362bc859280a7d3/README.md#public-proof--inspect-and-verify).
 
 ## Evidence
 

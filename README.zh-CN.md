@@ -97,42 +97,15 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 
 ## 公开证明 —— 检视与验证
 
-[当前生产健康](https://authority-engine-app.vercel.app/api/health) · [验证中心](https://authority-engine-app.vercel.app/verification-centre.html) · [DeepSeek 受控评估](https://github.com/AndrewLamSingapore/orqevia/blob/321349224e6c1bdb2e548241d98a6ea0cd3cafa9/docs/evidence/deepseek-governed-evaluation-20261205.md)
+[验证中心](https://authority-engine-app.vercel.app/verification-centre.html) · [部署健康状态](https://authority-engine-app.vercel.app/api/health) · [2026 年 12 月 9 日发布登记册](docs/ecosystem/RELEASE-REGISTER-20261209.md)
 
-<details>
-<summary>发布状态、带日期验证与技术限制</summary>
+<a name="五域验证证据"></a>
 
-**历史检查点：2026 年 12 月 5 日（托管状态已由 12 月 9 日记录更新）：** Authority Engine 上线于 [`9fbbbad`](https://github.com/AndrewLamSingapore/authority-engine/commit/9fbbbad871067545563acbfcda74ed7da4076fa6)，[76/76 公开浏览器观察与 4/4 选定电影级播放检查](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47496429942)。[VELYQUA 应用](https://velyqua.vercel.app/) 上线于 [`e608672`](https://github.com/AndrewLamSingapore/velyqua/commit/e60867229727e18f72c0f11bdcea22b924c0a3eb)；其[健康端点](https://velyqua.vercel.app/api/health) 确认其修订与已配置的独立云后端，而非物理传感或所有者数据验收。[Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) 上线于 [`9191ca9`](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/commit/9191ca9522199be04b88bed533c4ff163b9bc314)。在该检查点，四个 Vercel 更新仍受配额限制：VELYQUA 网站、THE PORTAL、Living Worlds 与 Sky Tablet；现有发布仍可用。[VELYQUA 网站 GitHub Pages 版](https://andrewlamsingapore.github.io/velyqua-website/) 有[成功的 main 分支部署工作流](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/47470015561)，与 Vercel 生产不同。[ORQEVIA 受控 DeepSeek 评估](https://github.com/AndrewLamSingapore/orqevia/pull/534) 通过一次有界合成调用与两次失败关闭检查，计算成本 US$0.0000072；账单对账、生产激活、其他模型商与大陆部署尚未确立。
+[五域合成回执证据](docs/ecosystem/VERIFICATION-REGISTER.md) · [公开 UI 验收标准](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [独立安装与恢复](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/ECOSYSTEM-INDEPENDENT-INSTALL.md)。
 
-**[108/108 公开渲染观察 · 16/16 选定合成交互](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140)** —— 27 个目标、Chromium 与 WebKit、两个模拟视口、2026 年 12 月 5 日 07:48–07:52 SGT。自动化产品无障碍：**60/64**（四项 Flask 首页对比度失败）；整体工作流未通过无障碍门槛。完整视觉与手动无障碍验收仍未完成。**[70/70 合成回执测试](docs/ecosystem/VERIFICATION-REGISTER.md)** —— 源码级演示，非商业成果。
+[12 月 5 日浏览器审计](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140) 记录了 108/108 渲染、16/16 选定合成交互及 60/64 无障碍观察；整体无障碍门槛未通过。这些带日期的观察不代表当前部署验收或商业成果。
 
-[最新公开诊断](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47496635504)：108/108 渲染，60/64 无障碍观察；Flask 提供的样式表与其已审查源码不同。[UI 验收标准](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [独立安装与恢复](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/ECOSYSTEM-INDEPENDENT-INSTALL.md) · [历史资质检查点](docs/ecosystem/CONSOLIDATION-QUALIFICATION-20261205.md)。
-
-[验证中心](https://authority-engine-app.vercel.app/verification-centre.html) · [当前部署修订](https://authority-engine-app.vercel.app/api/health) · [带日期发布清单](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md)
-
-<details>
-<summary>详细工程回执与更早验证历史</summary>
-
-**[打开生态智能与验证中心](https://authority-engine-app.vercel.app/verification-centre.html)** · [公开浏览器审计](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [全部源码仓库](https://github.com/AndrewLamSingapore?tab=repositories)
-
-| 带日期工程证据 —— 2026 年 12 月 4 日 | 结果与范围 |
-| --- | --- |
-| [五项合成回执演示](docs/ecosystem/VERIFICATION-REGISTER.md) | 70/70 原始跨语言验证测试；非商业成果 |
-| [观测到的生产浏览器审计](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47309559176) | 76/76，修订 `fce8cba`（17:47–17:49 SGT）；非持续可用性 |
-| [十仓库证据基线](docs/ecosystem/PUBLIC-EVIDENCE-BASELINE-20261204.md) | 23/23 已记录 main 分支工作流，按精确源码修订链接 |
-| [通用合成 Trust Fabric 协议](https://github.com/AndrewLamSingapore/orqevia/pull/511) | 已合并参考；无生产签名或在线权限 |
-| [运营成熟度资质](docs/ecosystem/QUALIFICATION-REFRESH-20261204.md) | 52/52 有界线路跨语言检查；576/576 Maxwell 算术比较；3,200/3,200 Portal 检索比较。已资质化的源码证据，非生产成果。 |
-| [协调发布清单](docs/ecosystem/HELD-RELEASE-CHECKLIST-20261204.md) | 归档候选与回滚门槛；生产更新受托管配额与发布验证约束。 |
-
-生产签名与在线信任根供应被暂缓。源码、测试、部署、独立第三方评审与可测量结果是不同的事物。[查看限制与退役决策](docs/ecosystem/RATIONALISATION-20261204.md)。
-
-## 五域验证证据
-
-**70/70 独立合成回执检查，跨五个已合并域集成。** [查看带日期证据登记册](docs/ecosystem/VERIFICATION-REGISTER.md) · [更早观测到的生产审计：76/76](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47303270213)。[打开合并公开验证中心](https://authority-engine-app.vercel.app/verification-centre.html)（历史修订 `a893649`，76/76 带日期生产浏览器检查）。不声称任何生产执行权限。
-
-</details>
-
-</details>
+[完整历史验证记录及原始链接](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/81e6bab9bfe08defb2a3ee308362bc859280a7d3/README.zh-CN.md)。
 
 ## 证据
 
