@@ -47,7 +47,7 @@ for rel in tracked:
         skips["symlink"]+=1;continue
     if any(x in {"node_modules",".venv","vendor","dist","build",".next","coverage","__pycache__"} for x in parts):
         skips["generated-or-vendor-directory"]+=1;continue
-    if p.suffix.lower() not in {".py",".js",".mjs",".cjs",".jsx",".ts",".tsx",".html",".json",".yaml",".yml",".toml",".env",".sh",".ps1",".sql"} and not p.name.startswith(".env"):
+    if p.suffix.lower() not in {".py",".js",".mjs",".cjs",".jsx",".ts",".tsx",".html",".json",".yaml",".yml",".toml",".env",".sh",".ps1",".sql",".md",".txt",".csv",".ini",".cfg",".xml",".cmd",".bat",".lock"} and not p.name.startswith(".env") and p.name not in {"Dockerfile","Makefile"}:
         skips["outside-selected-text-types"]+=1;continue
     if p.name in {"package-lock.json","pnpm-lock.yaml","yarn.lock"}:
         skips["dependency-lock-separately-audited"]+=1;continue
@@ -86,7 +86,7 @@ for rel in tracked:
             emit(rel,node.lineno,"python-tls-validation-review",scope)
 findings.sort(key=lambda x:(x["path"],x["line"],x["rule"]))
 counts=collections.Counter((f["scope"],f["rule"]) for f in findings)
-report={"repository":repo,"revision":revision,"scope":"Static regex/AST indicators in selected tracked text files; not taint analysis, secret verification, reachability, history scan, private config, or vulnerability certification. No product execution. Test/tool/demo labels are heuristic. Values omitted.",
+report={"repository":repo,"revision":revision,"scope":"Static regex/AST indicators in selected tracked code, config and documentation; not taint analysis, secret verification, reachability, history scan, private config, or vulnerability certification. No product execution. Test/tool/demo labels are heuristic. Values omitted.",
 "screened_files":dict(files),"excluded_paths":dict(skips),"python_parse_failures":parse_failures,
 "indicator_counts":[{"scope":s,"rule":r,"count":n} for (s,r),n in sorted(counts.items())],"findings":findings}
 out.parent.mkdir(parents=True,exist_ok=True)
