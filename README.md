@@ -87,15 +87,15 @@ Open any public experience or its owning source directly. No additional director
 
 | Project | Purpose | Source |
 | --- | --- | --- |
-| [VELYQUA app](https://velyqua.vercel.app/) | Aquarium records and care; sensing research | [Source](https://github.com/AndrewLamSingapore/velyqua) |
-| [VELYQUA website](https://velyqua-website.vercel.app/) | Product introduction and pilot research | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
+| [VELYQUA app](https://velyqua.vercel.app/) | **Intelligence for living water.** Aquarium records and care; sensing research | [Source](https://github.com/AndrewLamSingapore/velyqua) |
+| [VELYQUA website](https://velyqua-website.vercel.app/) | **Intelligence for living water.** Product introduction and pilot research | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
 | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI orchestration, execution receipts and illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
-| [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
-| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
-| [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; current deployment record READY; specific lab functionality awaits independent verification | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| [THE PORTAL](https://the-portal-ten.vercel.app/) | **Turn ideas into questions. Turn questions into experiments.** Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
+| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | **Your choices shape the world.** Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
+| [Project Genesis](https://sky-tablet.vercel.app/) | **Explore civilisation. Test ideas against evidence.** Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; current deployment record READY; specific lab functionality awaits independent verification | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
 | [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
-| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
-| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
+| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | **Make container workloads measurable. Make estimates explainable.** Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | **Build. Authenticate. Persist. Verify.** Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
 | GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
 [Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
