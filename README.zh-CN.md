@@ -56,7 +56,7 @@
 
 | 旗舰 | 为何重要 | 检视 |
 | --- | --- | --- |
-| **ORQEVIA · 智能** | 受控 AI 编排与可验证执行。拟议的成果即服务（RaaS）模式按验收成果付费。一次有界合成 DeepSeek 评估通过；独立云端执行与商业运营尚未确立。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **ORQEVIA · 智能** | **智能付诸行动，成果经得起验证。** 受控 AI 编排与可验证执行。拟议的成果即服务（RaaS）模式按验收成果付费。一次有界合成 DeepSeek 评估通过；独立云端执行与商业运营尚未确立。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
 | **VELYQUA · 创新** | 水族记录与可解释照护决策。物理传感与商业验证仍是研究目标。 | [产品介绍](https://velyqua-website.vercel.app/) · [打开应用](https://velyqua.vercel.app/) · [源码](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · 运营** | 真实集装箱运营记录与独立可复现的 Python 学习工具包。不声称节省、利润或生产估算器。 | [运营案例](https://authority-engine-app.vercel.app/maxwell-excel) · [工具包](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
