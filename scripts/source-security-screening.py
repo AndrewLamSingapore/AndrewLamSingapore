@@ -25,10 +25,15 @@ rules={
  "js-shell-process":re.compile(r"\b(?:execSync|execFileSync|spawnSync|child_process)\b"),
  "js-cross-origin-messaging":re.compile(r"\bpostMessage\s*\("),
  "js-tls-validation-disabled":re.compile(r"\brejectUnauthorized\s*:\s*false\b|NODE_TLS_REJECT_UNAUTHORIZED\s*[:=]\s*['\"]?0"),
- "credential-shaped-literal":re.compile(r"(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{35,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|sk-(?:proj-)?[A-Za-z0-9_-]{32,})"),
+ "credential-shaped-literal":re.compile(r"(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{35,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|(?<![A-Za-z0-9])sk-(?:proj-)?[A-Za-z0-9_-]{32,})"),
  "configuration-review":re.compile(r"\b(?:DEBUG\s*[:=]\s*(?:True|true)|allow_origins\s*=\s*\[\s*['\"]\*['\"]|Access-Control-Allow-Origin['\"]?\s*:\s*['\"]\*['\"])"),
 }
 secret_rule=rules["credential-shaped-literal"]
+# Do not mistake a suffix of a URL slug or task UUID for an API key.
+assert not secret_rule.search("cold-chain-risk-" + "a" * 40)
+assert not secret_rule.search("task-" + "b" * 40)
+assert secret_rule.search('api_key="sk-' + "c" * 40 + '"')
+assert secret_rule.search('api_key="sk-proj-' + "d" * 40 + '"')
 def emit(path,line,rule,scope):
     findings.append({"path":path,"line":line,"rule":rule,"scope":scope})
 def scope_for(parts):
