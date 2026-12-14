@@ -34,7 +34,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 | Flagship | Why it matters | Inspect |
 | --- | --- | --- |
-| **ORQEVIA · Intelligence** | Governed intelligence and execution, with independently checkable synthetic receipts. A bounded DeepSeek evaluation passed; independent cloud execution is not yet accepted. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **ORQEVIA · Intelligence** | Governed AI orchestration and verifiable execution. Proposed Results as a Service (RaaS): payment for accepted outcomes. A bounded DeepSeek evaluation passed; independent cloud execution and commercial operation are not established. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
 | **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product introduction](https://velyqua-website.vercel.app/) · [Open app](https://velyqua.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
@@ -89,7 +89,7 @@ Open any public experience or its owning source directly. No additional director
 | --- | --- | --- |
 | [VELYQUA app](https://velyqua.vercel.app/) | Aquarium records and care; sensing research | [Source](https://github.com/AndrewLamSingapore/velyqua) |
 | [VELYQUA website](https://velyqua-website.vercel.app/) | Product introduction and pilot research | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
-| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Governed AI; illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
+| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI orchestration, execution receipts and illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
 | [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
 | [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
 | [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; current deployment record READY; specific lab functionality awaits independent verification | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
@@ -104,7 +104,7 @@ Open any public experience or its owning source directly. No additional director
 
 Six consecutive PWA improvements (v51–v56) merged on 13 December 2026, with browser assurance, quality and governance checks passing. They improve mission review and draft recovery, evidence scope, keyboard navigation, responsive task records and efficient resource cleanup. Authenticated production acceptance, physical-device testing and measured performance remain open.
 
-[Public ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Six-release evidence and acceptance register](https://github.com/AndrewLamSingapore/orqevia/issues/773#issuecomment-7672579639) · [Latest passed CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/49112009452) · [Authority Engine showcase update](https://github.com/AndrewLamSingapore/authority-engine/pull/286)
+[Public ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Six-release evidence and acceptance register](https://github.com/AndrewLamSingapore/orqevia/issues/773#issuecomment-7672579639) · [13 December CI evidence](https://github.com/AndrewLamSingapore/orqevia/actions/runs/49112009452) · [Authority Engine showcase update](https://github.com/AndrewLamSingapore/authority-engine/pull/286)
 
 ## Neural Fabric — public research evidence
 
