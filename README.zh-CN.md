@@ -56,8 +56,8 @@
 
 | 旗舰 | 为何重要 | 检视 |
 | --- | --- | --- |
-| **ORQEVIA · 智能** | **智能付诸行动，成果经得起验证。** 受控 AI 编排与可验证执行。拟议的成果即服务（RaaS）模式按验收成果付费。一次有界合成 DeepSeek 评估通过；独立云端执行与商业运营尚未确立。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
-| **VELYQUA · 创新** | 水族记录与可解释照护决策。物理传感与商业验证仍是研究目标。 | [产品介绍](https://velyqua-website.vercel.app/) · [打开应用](https://velyqua.vercel.app/) · [源码](https://github.com/AndrewLamSingapore/velyqua) |
+| <img src="assets/identity-candidates/orqevia.svg" width="40" height="40" alt="" /> **ORQEVIA · 智能** | **智能付诸行动，成果经得起验证。** 受控 AI 编排与可验证执行。拟议的成果即服务（RaaS）模式按验收成果付费。一次有界合成 DeepSeek 评估通过；独立云端执行与商业运营尚未确立。 | [公开演示](https://authority-engine-app.vercel.app/orqevia) · [Python 验证证据](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| <img src="assets/identity-candidates/velyqua.svg" width="40" height="40" alt="" /> **VELYQUA · 创新** | 水族记录与可解释照护决策。物理传感与商业验证仍是研究目标。 | [产品介绍](https://velyqua-website.vercel.app/) · [打开应用](https://velyqua.vercel.app/) · [源码](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · 运营** | 真实集装箱运营记录与独立可复现的 Python 学习工具包。不声称节省、利润或生产估算器。 | [运营案例](https://authority-engine-app.vercel.app/maxwell-excel) · [工具包](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
 [**Authority Engine —— 我的公开专业与证据中心**](https://authority-engine-app.vercel.app/) · [专业简报](https://authority-engine-app.vercel.app/professional-brief.html) · [电影级故事](https://authority-engine-app.vercel.app/cinematic)。
@@ -82,16 +82,16 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 
 | 项目 | 用途 | 源码 |
 | --- | --- | --- |
-| [VELYQUA 应用](https://velyqua.vercel.app/) | **活水智能。** 水族记录与照护；传感研究 | [源码](https://github.com/AndrewLamSingapore/velyqua) |
-| [VELYQUA 网站](https://velyqua-website.vercel.app/) | **活水智能。** 产品介绍与试点研究 | [源码](https://github.com/AndrewLamSingapore/velyqua-website) |
-| [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI 编排、执行回执与示例性公开演示 | [源码](https://github.com/AndrewLamSingapore/orqevia) |
-| [THE PORTAL](https://the-portal-ten.vercel.app/) | **让想法成为问题，让问题成为实验。** 引导式发现与证据感知研究 | [源码](https://github.com/AndrewLamSingapore/the-portal) |
-| [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | **你的选择，塑造世界。** 叙事访客预览与桌游练习 | [源码](https://github.com/AndrewLamSingapore/living-worlds) |
-| [Project Genesis](https://sky-tablet.vercel.app/) | **探索文明，以证据检验假设。** 研究与电影级教育；宇宙地址实验室：合成贝叶斯研究已合并源码；网站发布待定 | [源码](https://github.com/AndrewLamSingapore/sky-tablet) · [研究 PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
-| [Authority Engine](https://authority-engine-app.vercel.app/) | 作品集与证据中心 | [源码](https://github.com/AndrewLamSingapore/authority-engine) |
-| [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | **让集装箱作业量可衡量，让估算有据可循。** Python 作业量学习原型；非报价 | [源码](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
-| [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | **构建、认证、持久化、验证。** 认证与 SQLite 课程作业 | [源码](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
-| GitHub 主页 | 专业介绍与项目目录 | [源码](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
+| <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA 应用](https://velyqua.vercel.app/) | **活水智能。** 水族记录与照护；传感研究 | [源码](https://github.com/AndrewLamSingapore/velyqua) |
+| <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA 网站](https://velyqua-website.vercel.app/) | **活水智能。** 产品介绍与试点研究 | [源码](https://github.com/AndrewLamSingapore/velyqua-website) |
+| <img src="assets/identity-candidates/orqevia.svg" width="28" height="28" alt="" /> [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI 编排、执行回执与示例性公开演示 | [源码](https://github.com/AndrewLamSingapore/orqevia) |
+| <img src="assets/identity-candidates/the-portal.svg" width="28" height="28" alt="" /> [THE PORTAL](https://the-portal-ten.vercel.app/) | **让想法成为问题，让问题成为实验。** 引导式发现与证据感知研究 | [源码](https://github.com/AndrewLamSingapore/the-portal) |
+| <img src="assets/identity-candidates/living-worlds.svg" width="28" height="28" alt="" /> [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | **你的选择，塑造世界。** 叙事访客预览与桌游练习 | [源码](https://github.com/AndrewLamSingapore/living-worlds) |
+| <img src="assets/identity-candidates/sky-tablet.svg" width="28" height="28" alt="" /> [Project Genesis](https://sky-tablet.vercel.app/) | **探索文明，以证据检验假设。** 研究与电影级教育；宇宙地址实验室：合成贝叶斯研究已合并源码；网站发布待定 | [源码](https://github.com/AndrewLamSingapore/sky-tablet) · [研究 PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> [Authority Engine](https://authority-engine-app.vercel.app/) | 作品集与证据中心 | [源码](https://github.com/AndrewLamSingapore/authority-engine) |
+| <img src="assets/identity-candidates/maxwell.svg" width="28" height="28" alt="" /> [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | **让集装箱作业量可衡量，让估算有据可循。** Python 作业量学习原型；非报价 | [源码](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+| <img src="assets/identity-candidates/lam-flask-portfolio.svg" width="28" height="28" alt="" /> [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | **构建、认证、持久化、验证。** 认证与 SQLite 课程作业 | [源码](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
+| <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> GitHub 主页 | 专业介绍与项目目录 | [源码](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
 [公开 UI 验收标准](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [全部十个仓库](https://github.com/AndrewLamSingapore?tab=repositories) · [项目证据与引擎目录](https://authority-engine-app.vercel.app/#repositories)
 
