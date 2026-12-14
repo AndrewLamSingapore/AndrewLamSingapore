@@ -39,3 +39,22 @@ mutate the sealed ABEX baseline to make a status record look current.
 ## Gate Zero — Owner operating doctrine (3 October 2026)
 
 Default to useful execution. Classify `BLOCKER` only with concrete current evidence that a **specific** requested operation is prevented, or would create material risk that cannot reasonably be contained or reversed; stop only that operation. A failed probe, unknown, historical incident, optional check, backlog item or unavailable auxiliary peer is not a global failure or blocker. Continue independent work. Preserve authentication, secrets, data integrity, recoverability and known-good production; do not disable functioning tools, agents, models or probes merely to make status clean. The fuller shared rule is in ORQEVIA's `AGENTS.md`; `STATUS.md` remains status authority, and a candidate/CI result is not live deployment proof.
+
+## Portfolio brand replacement — 15 December 2026
+
+Before publishing a new or replacement identity, document the owning product,
+intended goods/services and markets, dated exact-name, phonetic, translated and
+visual-similarity searches, and the artwork/font provenance and usage rights.
+A search result, independent drawing or AI-generated design is not legal
+clearance. Obtain qualified trademark review for unresolved material conflicts;
+do not imply registration, exclusive rights or third-party endorsement without
+evidence. Keep search records and legal advice out of public marketing copy.
+
+Use one reviewed identity per product; shared sites inherit that identity.
+Replace retired artwork and references in active distribution together, including
+READMEs, banners, manifests, generated assets, previews and caches. Verify the
+replacement at small sizes, in light/dark contexts and on mobile; retain readable
+English/Chinese text, meaningful alternative text and existing release checks.
+Preserve history and signed evidence; any destructive history rewrite is a
+separate explicitly scoped operation. No new branding framework is required.
+This gate applies to identity publication, not unrelated engineering work.
