@@ -34,7 +34,7 @@ Three practical demonstrations of my direction. Each has its own evidence and ma
 
 | Flagship | Why it matters | Inspect |
 | --- | --- | --- |
-| **ORQEVIA · Intelligence** | Governed AI orchestration and verifiable execution. Proposed Results as a Service (RaaS): payment for accepted outcomes. A bounded DeepSeek evaluation passed; independent cloud execution and commercial operation are not established. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
+| **ORQEVIA · Intelligence** | **Intelligence that acts. Results you can verify.** Governed AI orchestration and verifiable execution. Proposed Results as a Service (RaaS): payment for accepted outcomes. A bounded DeepSeek evaluation passed; independent cloud execution and commercial operation are not established. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
 | **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product introduction](https://velyqua-website.vercel.app/) · [Open app](https://velyqua.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
 | **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 
