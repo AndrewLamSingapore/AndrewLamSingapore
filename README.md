@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam — Experience. Intelligence. Evidence. Operations intelligence and applied AI." width="100%" /></a>
+  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam — Operations intelligence and applied AI" width="100%" /></a>
 </p>
 
 # Andrew Lam
