@@ -22,6 +22,29 @@ I help logistics and supply-chain teams turn operating records into decisions ab
 | Analytics and applied AI | [Credentials](https://authority-engine-app.vercel.app/about#credentials): RISE by BCG U, Capstone Top 2, Python Expert and Machine Learning Expert. |
 | Governed automation and software delivery | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia), [verification evidence](https://authority-engine-app.vercel.app/verification-centre.html) and [cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md). Synthetic evaluations and learning work are labelled separately from production results. |
 
+<a name="selected-work"></a>
+<a name="my-work-and-study-journey"></a>
+<a name="supporting-innovation-portfolio"></a>
+
+## Selected projects
+
+Open a demonstration or inspect its source.
+
+| Project | Purpose | Source |
+| --- | --- | --- |
+| <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
+| <img src="assets/identity-candidates/orqevia.svg" width="28" height="28" alt="" /> [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI orchestration, execution receipts and illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
+| <img src="assets/identity-candidates/maxwell.svg" width="28" height="28" alt="" /> [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+| <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA app](https://velyqua.vercel.app/) | Aquarium records and care; sensing research | [Source](https://github.com/AndrewLamSingapore/velyqua) |
+| <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA website](https://velyqua-website.vercel.app/) | Product introduction and pilot research | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
+| <img src="assets/identity-candidates/living-worlds.svg" width="28" height="28" alt="" /> [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
+| <img src="assets/identity-candidates/the-portal.svg" width="28" height="28" alt="" /> [THE PORTAL](https://the-portal-ten.vercel.app/) | Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
+| <img src="assets/identity-candidates/sky-tablet.svg" width="28" height="28" alt="" /> [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; current deployment record READY; specific lab functionality awaits independent verification | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| <img src="assets/identity-candidates/lam-flask-portfolio.svg" width="28" height="28" alt="" /> [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
+| <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
+
+[Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
+
 ## Secondary pathway — modular software technology enquiries
 
 I also welcome scoped discussions about modular software, controlled evaluations and potential licensing, subject to ownership, distribution rights, technical readiness and agreed terms. My portfolio is evidence of my work, not an integrated production runtime or an unrestricted software catalogue.
@@ -77,28 +100,6 @@ ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源�
 
 </details>
 
-<a name="selected-work"></a>
-<a name="my-work-and-study-journey"></a>
-<a name="supporting-innovation-portfolio"></a>
-
-## Selected projects
-
-Open any public experience or its owning source directly. No additional directory expansion is needed.
-
-| Project | Purpose | Source |
-| --- | --- | --- |
-| <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA app](https://velyqua.vercel.app/) | **Intelligence for living water.** Aquarium records and care; sensing research | [Source](https://github.com/AndrewLamSingapore/velyqua) |
-| <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA website](https://velyqua-website.vercel.app/) | **Intelligence for living water.** Product introduction and pilot research | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
-| <img src="assets/identity-candidates/orqevia.svg" width="28" height="28" alt="" /> [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI orchestration, execution receipts and illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
-| <img src="assets/identity-candidates/the-portal.svg" width="28" height="28" alt="" /> [THE PORTAL](https://the-portal-ten.vercel.app/) | **Turn ideas into questions. Turn questions into experiments.** Guided discovery and evidence-aware research | [Source](https://github.com/AndrewLamSingapore/the-portal) |
-| <img src="assets/identity-candidates/living-worlds.svg" width="28" height="28" alt="" /> [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/) | **Your choices shape the world.** Narrative guest preview and tabletop practice | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
-| <img src="assets/identity-candidates/sky-tablet.svg" width="28" height="28" alt="" /> [Project Genesis](https://sky-tablet.vercel.app/) | **Explore civilisation. Test ideas against evidence.** Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; current deployment record READY; specific lab functionality awaits independent verification | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
-| <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
-| <img src="assets/identity-candidates/maxwell.svg" width="28" height="28" alt="" /> [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/) | **Make container workloads measurable. Make estimates explainable.** Python workload learning prototype; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
-| <img src="assets/identity-candidates/lam-flask-portfolio.svg" width="28" height="28" alt="" /> [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | **Build. Authenticate. Persist. Verify.** Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
-| <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
-
-[Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
 
 ## Featured engineering — ORQEVIA user experience
 
