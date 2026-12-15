@@ -88,3 +88,5 @@ Offline synthetic communication experiments, not a production LLM network. The [
 [Discuss a role](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [Professional portfolio](https://authority-engine-app.vercel.app/).
 
 AI-assisted projects. Source, deployment, validation and commercial outcomes are distinct.
+
+Each product owns its source, configuration and domain records. [Portfolio status (STATUS.md)](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [Dated component reference](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json). Runtime freshness is assessed separately.
