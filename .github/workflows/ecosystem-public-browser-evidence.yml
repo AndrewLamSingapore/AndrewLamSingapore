@@ -50,6 +50,9 @@ jobs:
                       assert page.locator("h1").inner_text() == "Browser ready"
                       print("READY", name, browser.version, flush=True)
           PY
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 22
       - name: Acquire pinned accessibility tooling (audit runner only)
         timeout-minutes: 4
         run: npm install --prefix /tmp/qa-axe --ignore-scripts --no-audit --no-fund --fetch-retries=2 --fetch-timeout=30000 axe-core@4.10.3
