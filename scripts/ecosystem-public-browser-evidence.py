@@ -22,6 +22,7 @@ DESTINATIONS = {
     "authority-verification": "https://authority-engine-app.vercel.app/verification-centre.html",
     "authority-professional-brief": "https://authority-engine-app.vercel.app/professional-brief.html",
     "portal-observatory": "https://the-portal-ten.vercel.app/observatory.html",
+    "portal-local-discovery": "https://the-portal-ten.vercel.app/local-discovery",
     "living-worlds-practice": "https://living-worlds-andrew-lam-singapore.vercel.app/tabletop/practice",
     "sky-research": "https://sky-tablet.vercel.app/research/index.html",
     "maxwell-workload": "https://maxwell-operations-toolkit.vercel.app/workload.html",
@@ -55,6 +56,46 @@ AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 async def local_journey(page, name):
     """Only known synthetic browser controls; never submit live data or authenticate."""
+    if name == "velyqua-website":
+        lab = page.locator("#evidence-coverage")
+        output = lab.get_by_role("status")
+        await output.wait_for(state="visible")
+        assert "4 / 4 recent records" in await output.inner_text()
+        oxygen = lab.get_by_label("Dissolved oxygen availability")
+        temperature = lab.get_by_label("Temperature availability")
+        await oxygen.select_option("missing")
+        await temperature.select_option("stale")
+        assert "2 / 4 recent records" in await output.inner_text()
+        assert "1 stale · 1 missing" in await output.inner_text()
+        await oxygen.select_option("recent")
+        await temperature.select_option("recent")
+        assert "4 / 4 recent records" in await output.inner_text()
+        return "fictional evidence coverage, missing and stale records, recovery"
+    if name == "portal-local-discovery":
+        seed = page.locator("#seed")
+        output = page.locator("#local-status")
+        results = page.locator("#local-results")
+        submit = page.get_by_role("button", name="Build local discovery plan", exact=True)
+        export = page.locator("#local-export")
+        await submit.wait_for(state="visible")
+        assert await export.is_disabled()
+        await seed.fill("")
+        await submit.click()
+        assert not await seed.evaluate("e => e.validity.valid")
+        assert await export.is_disabled()
+        await seed.fill("How could a city reduce water waste?")
+        await submit.click()
+        await results.locator("article").first.wait_for(state="visible")
+        assert await results.locator("article").count() == 3
+        assert "Model calls: 0. Archive matches: 0" in await output.inner_text()
+        assert await export.is_enabled()
+        before = await results.inner_text()
+        await seed.fill("How could a school reduce food waste?")
+        await submit.click()
+        assert await results.locator("article").count() == 3
+        assert await results.inner_text() != before
+        assert "Model calls: 0. Archive matches: 0" in await output.inner_text()
+        return "local discovery empty-input validation, three hypotheses, changed input"
     if name == "maxwell-workload":
         result = page.locator("#workload-result")
         await result.wait_for(state="visible")
@@ -89,15 +130,27 @@ async def local_journey(page, name):
         assert await radius.inner_text() == before
         return "geometry valid change, invalid input, recovery"
     if name == "living-worlds-practice":
-        await page.get_by_role("button", name="Start practice", exact=True).click(timeout=10000)
-        await page.get_by_role("button", name="Practice underway", exact=True).wait_for()
+        start = page.get_by_role("button", name="Start practice", exact=True)
         end_turn = page.get_by_role("button", name="End turn / Nightfall", exact=True)
         restart = page.get_by_role("button", name="Restart after ending", exact=True)
+        badge = page.locator("#statusBadge")
+        assert "Ready to start" in await badge.inner_text()
+        await start.click(timeout=10000)
+        # Practice hides its start button once active; verify the playable state,
+        # not the hidden button's replacement text.
+        await start.wait_for(state="hidden", timeout=10000)
+        await end_turn.wait_for(state="visible", timeout=10000)
+        assert "The quest is underway" in await badge.inner_text()
         for _ in range(3):
             await end_turn.click(timeout=10000)
+        await restart.wait_for(state="visible", timeout=10000)
+        assert "Defeat" in await badge.inner_text()
         assert await restart.is_enabled()
         await restart.click(timeout=10000)
+        await end_turn.wait_for(state="visible", timeout=10000)
+        assert await restart.is_hidden()
         assert await end_turn.is_enabled()
+        assert "The quest is underway" in await badge.inner_text()
         return "disposable tabletop start, defeat, restart"
     return None
 
@@ -293,8 +346,16 @@ async def inspect_stateful_controls(page, name, url, controls):
                         found.append(href)
                     await detail.locator("a").first.focus()
                     await page.keyboard.press("Escape")
+                    # Escape closes the innermost disclosure first, restoring
+                    # focus to its summary while the outer navigation stays open.
+                    await page.wait_for_function("() => !document.querySelector('#site-navigation .v2-project-menu').open", timeout=3000)
+                    assert await summary.evaluate("e => document.activeElement === e")
+                    assert await nav.is_visible()
+                    assert await toggle.get_attribute("aria-expanded") == "true"
+                    await page.keyboard.press("Escape")
                     await nav.wait_for(state="hidden", timeout=3000)
                     assert await toggle.get_attribute("aria-expanded") == "false"
+                    assert await toggle.evaluate("e => document.activeElement === e")
                     assert not await detail.evaluate("e=>e.open")
                     await toggle.click(timeout=3000)
                     await summary.click(timeout=3000)
@@ -302,7 +363,7 @@ async def inspect_stateful_controls(page, name, url, controls):
                     await page.wait_for_url("**/orqevia", timeout=10000)
                     await nav.wait_for(state="hidden", timeout=3000)
                     await reset()
-                    return {"equivalent_project_links":found,"escape_closes":True,"route_activation":"/orqevia","restored":True}
+                    return {"equivalent_project_links":found,"nested_escape_focus_restored":True,"outer_escape_focus_restored":True,"route_activation":"/orqevia","restored":True}
                 await record("authority_mobile_navigation", "desktop Projects menu responsive replacement", mobile_menu)
             else:
                 evidence.append({"kind":"native_details","passed":False,"error":"summary absent or not visible; state requires review"})
@@ -659,7 +720,7 @@ async def main():
             finally:
                 await browser.close()
     report = {
-        "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports; product pages in light and dark OS preference, GitHub in light preference. Same-origin read requests only plus explicit GitHub static asset hosts. Four selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
+        "scope": "Anonymous public entry-point render only (active product and GitHub pages; historical Flask coursework explicitly excluded), two engines and two emulated viewports; product pages in light and dark OS preference, GitHub in light preference. Same-origin read requests only plus explicit GitHub static asset hosts. Six selected synthetic local journeys, no authenticated flows, live writes, exhaustive interaction, WCAG conformance, commercial outcomes, physical-device certification or uptime guarantee.",
         "passed": sum(r["passed"] for r in results), "total": len(results), "results": results,
         "excluded_coursework": EXCLUDED_COURSEWORK,
         "control_inventory_scope": "Initial rendered DOM; records controls, dimensions, fragment candidates and individually classified safe interaction results. Dynamic states, unknown handlers and third-party links require separate verification.",
@@ -670,7 +731,7 @@ async def main():
         "typography_functional_below_14_observations": sum(r.get("typography_functional_below_14", 0) for r in results),
         "github_accessibility_scope": "Informational; GitHub-hosted UI and CSP are outside product ownership",
         "journey_passed": sum(r.get("journey_passed", False) for r in results),
-        "journey_total_expected": 32,
+        "journey_total_expected": 48,
         "product_accessibility_passed": sum(r.get("accessibility_passed", False) for r in results if not r["project"].startswith("github-")),
         "product_accessibility_total": sum(not r["project"].startswith("github-") for r in results),
     }
@@ -711,9 +772,9 @@ async def main():
     print("COURSEWORK_EXCLUDED", json.dumps(EXCLUDED_COURSEWORK, ensure_ascii=True), flush=True)
     print("SYNTHETIC_JOURNEY_SUMMARY", report["journey_passed"], "/", report["journey_total_expected"], flush=True)
     # Fixed expected coverage prevents silently dropping any active destination.
-    if (report["total"] != 152 or report["passed"] != 152
-            or report["product_accessibility_total"] != 112
-            or report["product_accessibility_passed"] != 112
+    if (report["total"] != 160 or report["passed"] != 160
+            or report["product_accessibility_total"] != 120
+            or report["product_accessibility_passed"] != 120
             or report["journey_passed"] != report["journey_total_expected"]
             or not report["targeted_stateful_acceptance"]):
         raise SystemExit(1)
