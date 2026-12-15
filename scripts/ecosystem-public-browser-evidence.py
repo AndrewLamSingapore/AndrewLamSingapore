@@ -507,6 +507,47 @@ async def inventory_controls(page):
           });
         }""")
 
+async def inspect_public_profile(page):
+    """Check the rendered profile's advertised directory, not GitHub-owned UI."""
+    readme = page.locator("article.markdown-body").filter(
+        has=page.get_by_role("heading", name="Selected projects", exact=True)
+    )
+    await readme.wait_for(state="visible", timeout=15000)
+    table = readme.get_by_role("table").filter(
+        has=page.get_by_role("columnheader", name="Project", exact=True)
+    )
+    await table.wait_for(state="visible", timeout=10000)
+    expected = {
+        "authority-engine", "AndrewLamSingapore", "orqevia", "velyqua",
+        "velyqua-website", "the-portal", "living-worlds", "sky-tablet",
+        "maxwell-operations-toolkit", "lam-flask-portfolio",
+    }
+    hrefs = await table.locator("a[href]").evaluate_all("links => links.map(a => a.href)")
+    sources = set()
+    for href in hrefs:
+        u = urlsplit(href)
+        parts = u.path.strip("/").split("/")
+        if u.scheme == "https" and u.netloc == "github.com" and len(parts) == 2 and parts[0].lower() == "andrewlamsingapore":
+            sources.add(parts[1].lower())
+    expected = {slug.lower() for slug in expected}
+    row_count = await table.locator("tbody tr").count()
+    role_link = readme.get_by_role("link", name="Discuss a role", exact=True).first
+    chinese_link = readme.get_by_role("link", name="README.zh-CN.md", exact=True).first
+    result = {
+        "project_rows": row_count,
+        "repository_links": sorted(sources),
+        "missing_repository_links": sorted(expected - sources),
+        "unexpected_repository_links": sorted(sources - expected),
+        "role_link_visible": await role_link.is_visible(),
+        "chinese_readme_link_visible": await chinese_link.is_visible(),
+    }
+    result["passed"] = (
+        row_count == len(expected) and sources == expected and
+        result["role_link_visible"] and result["chinese_readme_link_visible"]
+    )
+    return result
+
+
 async def capture(browser, engine, version, name, url, width, height, axe_source, scheme):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
@@ -638,6 +679,11 @@ async def capture(browser, engine, version, name, url, width, height, axe_source
         )
         result["passed"] = bool(response and response.status == 200 and urlsplit(page.url).netloc == host
                                 and title.strip() and len(text.strip()) >= 50 and overflow <= 1 and not errors)
+        if name == "github-profile":
+            try:
+                result["profile_directory"] = await inspect_public_profile(page)
+            except Exception as exc:
+                result["profile_directory"] = {"passed": False, "error": str(exc)[:500]}
         # Do not infer a deployment revision from source HEAD or the URL.
         if name == "authority-engine":
             health = await context.request.get(url + "api/health", timeout=15000)
@@ -735,6 +781,10 @@ async def main():
         "product_accessibility_passed": sum(r.get("accessibility_passed", False) for r in results if not r["project"].startswith("github-")),
         "product_accessibility_total": sum(not r["project"].startswith("github-") for r in results),
     }
+    profile_results = [r.get("profile_directory", {}) for r in results if r["project"] == "github-profile"]
+    report["profile_directory_total"] = len(profile_results)
+    report["profile_directory_passed"] = sum(bool(r.get("passed")) for r in profile_results)
+    print("PROFILE_DIRECTORY_SUMMARY", report["profile_directory_passed"], "/", report["profile_directory_total"], flush=True)
     interaction_counts = {}
     for result in results:
         for key, value in result.get("interaction_evidence", {}).get("counts", {}).items():
@@ -776,6 +826,8 @@ async def main():
             or report["product_accessibility_total"] != 120
             or report["product_accessibility_passed"] != 120
             or report["journey_passed"] != report["journey_total_expected"]
+            or report["profile_directory_total"] != 4
+            or report["profile_directory_passed"] != 4
             or not report["targeted_stateful_acceptance"]):
         raise SystemExit(1)
 
