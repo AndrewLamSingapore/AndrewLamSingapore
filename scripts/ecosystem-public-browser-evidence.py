@@ -130,15 +130,27 @@ async def local_journey(page, name):
         assert await radius.inner_text() == before
         return "geometry valid change, invalid input, recovery"
     if name == "living-worlds-practice":
-        await page.get_by_role("button", name="Start practice", exact=True).click(timeout=10000)
-        await page.get_by_role("button", name="Practice underway", exact=True).wait_for()
+        start = page.get_by_role("button", name="Start practice", exact=True)
         end_turn = page.get_by_role("button", name="End turn / Nightfall", exact=True)
         restart = page.get_by_role("button", name="Restart after ending", exact=True)
+        badge = page.locator("#statusBadge")
+        assert "Ready to start" in await badge.inner_text()
+        await start.click(timeout=10000)
+        # Practice hides its start button once active; verify the playable state,
+        # not the hidden button's replacement text.
+        await start.wait_for(state="hidden", timeout=10000)
+        await end_turn.wait_for(state="visible", timeout=10000)
+        assert "The quest is underway" in await badge.inner_text()
         for _ in range(3):
             await end_turn.click(timeout=10000)
+        await restart.wait_for(state="visible", timeout=10000)
+        assert "Defeat" in await badge.inner_text()
         assert await restart.is_enabled()
         await restart.click(timeout=10000)
+        await end_turn.wait_for(state="visible", timeout=10000)
+        assert await restart.is_hidden()
         assert await end_turn.is_enabled()
+        assert "The quest is underway" in await badge.inner_text()
         return "disposable tabletop start, defeat, restart"
     return None
 
@@ -334,8 +346,16 @@ async def inspect_stateful_controls(page, name, url, controls):
                         found.append(href)
                     await detail.locator("a").first.focus()
                     await page.keyboard.press("Escape")
+                    # Escape closes the innermost disclosure first, restoring
+                    # focus to its summary while the outer navigation stays open.
+                    await page.wait_for_function("() => !document.querySelector('#site-navigation .v2-project-menu').open", timeout=3000)
+                    assert await summary.evaluate("e => document.activeElement === e")
+                    assert await nav.is_visible()
+                    assert await toggle.get_attribute("aria-expanded") == "true"
+                    await page.keyboard.press("Escape")
                     await nav.wait_for(state="hidden", timeout=3000)
                     assert await toggle.get_attribute("aria-expanded") == "false"
+                    assert await toggle.evaluate("e => document.activeElement === e")
                     assert not await detail.evaluate("e=>e.open")
                     await toggle.click(timeout=3000)
                     await summary.click(timeout=3000)
@@ -343,7 +363,7 @@ async def inspect_stateful_controls(page, name, url, controls):
                     await page.wait_for_url("**/orqevia", timeout=10000)
                     await nav.wait_for(state="hidden", timeout=3000)
                     await reset()
-                    return {"equivalent_project_links":found,"escape_closes":True,"route_activation":"/orqevia","restored":True}
+                    return {"equivalent_project_links":found,"nested_escape_focus_restored":True,"outer_escape_focus_restored":True,"route_activation":"/orqevia","restored":True}
                 await record("authority_mobile_navigation", "desktop Projects menu responsive replacement", mobile_menu)
             else:
                 evidence.append({"kind":"native_details","passed":False,"error":"summary absent or not visible; state requires review"})
