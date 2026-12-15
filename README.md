@@ -8,7 +8,7 @@
 
 ## Open to employment — Operations Intelligence | Supply Chain Analytics | Applied AI
 
-I help logistics and supply-chain teams understand workload, performance and resource decisions using operating records. I bring **20+ years of operations experience**, with Python, SQL, Power BI and Excel; cloud and DevOps training is in progress. Start with the Maxwell operating case below to see how I approach real business problems.
+I help logistics and supply-chain teams use operating records to understand workload, performance and resource needs. **20+ years of operations experience**, with Python, SQL, Power BI and Excel. Cloud Support & DevOps training is in progress.
 
 **My first priority is employment.** I am seeking Singapore-based operations intelligence, supply-chain analytics, operations excellence, AI-enabled operations and cloud support opportunities. Industrial AI is my developing specialisation.
 
@@ -33,209 +33,60 @@ Open a demonstration or inspect its source.
 | Project | Purpose | Source |
 | --- | --- | --- |
 | <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> [Authority Engine](https://authority-engine-app.vercel.app/) | Portfolio and evidence hub | [Source](https://github.com/AndrewLamSingapore/authority-engine) |
-| <img src="assets/identity-candidates/orqevia.svg" width="28" height="28" alt="" /> [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | AI orchestration, execution receipts and illustrative public walkthrough | [Source](https://github.com/AndrewLamSingapore/orqevia) |
+| <img src="assets/identity-candidates/orqevia.svg" width="28" height="28" alt="" /> [ORQEVIA](https://authority-engine-app.vercel.app/orqevia) | Try task planning and inspect illustrative execution evidence | [Source](https://github.com/AndrewLamSingapore/orqevia) |
 | <img src="assets/identity-candidates/maxwell.svg" width="28" height="28" alt="" /> [Maxwell Toolkit](https://maxwell-operations-toolkit.vercel.app/workload.html) | Enter container workload inputs and inspect illustrative worker-hours; not quotations | [Source](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
 | <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA app](https://velyqua.vercel.app/) | Record aquarium conditions and explore fictional evidence-led care decisions | [Source](https://github.com/AndrewLamSingapore/velyqua) |
 | <img src="assets/identity-candidates/velyqua.svg" width="28" height="28" alt="" /> [VELYQUA website](https://velyqua-website.vercel.app/) | Explore the product and test fictional record completeness and freshness | [Source](https://github.com/AndrewLamSingapore/velyqua-website) |
 | <img src="assets/identity-candidates/living-worlds.svg" width="28" height="28" alt="" /> [Living Worlds](https://living-worlds-andrew-lam-singapore.vercel.app/tabletop/practice) | Play tabletop practice and see choices change the game state | [Source](https://github.com/AndrewLamSingapore/living-worlds) |
 | <img src="assets/identity-candidates/the-portal.svg" width="28" height="28" alt="" /> [THE PORTAL](https://the-portal-ten.vercel.app/local-discovery) | Enter a question and generate hypotheses and proposed experiments | [Source](https://github.com/AndrewLamSingapore/the-portal) |
-| <img src="assets/identity-candidates/sky-tablet.svg" width="28" height="28" alt="" /> [Project Genesis](https://sky-tablet.vercel.app/) | Research and cinematic education; Cosmic Address Laboratory: synthetic Bayesian research merged in source; current deployment record READY; specific lab functionality awaits independent verification | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
+| <img src="assets/identity-candidates/sky-tablet.svg" width="28" height="28" alt="" /> [Project Genesis](https://sky-tablet.vercel.app/) | Explore historical sources, astronomy and numerical experiments; hypotheses are unverified | [Source](https://github.com/AndrewLamSingapore/sky-tablet) · [Research PR #49](https://github.com/AndrewLamSingapore/sky-tablet/pull/49) |
 | <img src="assets/identity-candidates/lam-flask-portfolio.svg" width="28" height="28" alt="" /> [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
 | <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
 [Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
 
-## Secondary pathway — modular software technology enquiries
+## Collaboration
 
-I also welcome scoped discussions about modular software, controlled evaluations and potential licensing, subject to ownership, distribution rights, technical readiness and agreed terms. My portfolio is evidence of my work, not an integrated production runtime or an unrestricted software catalogue.
+I also welcome scoped software evaluations, integrations and research collaboration, including Chinese-language projects. Licensing depends on rights, readiness and agreed terms. No production service or commercial outcome is guaranteed.
 
-[Explore software modules and projects](#selected-projects) · [Discuss modular technology](https://authority-engine-app.vercel.app/contact?source=github&intent=technology) · [Public portfolio and evidence](https://authority-engine-app.vercel.app/)
+[Discuss an operations problem](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [Discuss modular technology](https://authority-engine-app.vercel.app/contact?source=github&intent=technology) · [VELYQUA pilot](https://authority-engine-app.vercel.app/contact?source=velyqua&intent=collaboration)
 
-## Flagship work — intelligence, innovation and operations
+<a name="secondary-pathway--modular-software-technology-enquiries"></a>
+<a name="flagship-work--intelligence-innovation-and-operations"></a>
+<a name="how-i-can-help"></a>
+<a name="credentials--direction"></a>
+<a name="中文概览--chinese-ai-positioning"></a>
 
-Three practical demonstrations of my direction. Each has its own evidence and maturity boundary.
+## Credentials and technical references
 
-| Flagship | Why it matters | Inspect |
-| --- | --- | --- |
-| <img src="assets/identity-candidates/orqevia.svg" width="40" height="40" alt="" /> **ORQEVIA · Intelligence** | **Intelligence that acts. Results you can verify.** Governed AI orchestration and verifiable execution. Proposed Results as a Service (RaaS): payment for accepted outcomes. A bounded DeepSeek evaluation passed; independent cloud execution and commercial operation are not established. | [Public walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Python verification evidence](https://github.com/AndrewLamSingapore/orqevia/pull/504) |
-| <img src="assets/identity-candidates/velyqua.svg" width="40" height="40" alt="" /> **VELYQUA · Innovation** | Aquarium records and explainable care decisions. Physical sensing and commercial validation remain research goals. | [Product introduction](https://velyqua-website.vercel.app/) · [Open app](https://velyqua.vercel.app/) · [Source](https://github.com/AndrewLamSingapore/velyqua) |
-| **Maxwell · Operations** | Real container operations records and a separate reproducible Python learning toolkit. No claimed savings, profit or production estimator. | [Operating case](https://authority-engine-app.vercel.app/maxwell-excel) · [Toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit) |
+Applied AI and Data Analytics, RISE by BCG U (October 2026): Capstone Top 2, Python Expert and Machine Learning Expert. Cloud Support & DevOps — in progress, Generation Singapore and Temasek Polytechnic.
 
-[**Authority Engine — my public professional and evidence hub**](https://authority-engine-app.vercel.app/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html) · [Cinematic story](https://authority-engine-app.vercel.app/cinematic).
+[Verify credentials](https://authority-engine-app.vercel.app/about#credentials) · [Cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md) · [Technical interview and independent reproduction](TECHNICAL_ASSESSMENT.md).
 
-## How I can help
+[中文网站](https://authority-engine-app.vercel.app/zh-CN.html) · [Gitee](https://gitee.com/AndrewLamSingapore) · [AtomGit](https://atomgit.com/AndrewLamSingapore) · [Chinese technical direction](docs/ecosystem/CHINESE-AI-POSITIONING.md). GitHub remains authoritative; mirror parity is revision-specific.
 
-| Your need | A practical starting point | Explore or enquire |
-| --- | --- | --- |
-| Better visibility of logistics performance, workload or resourcing | Review operating records, define useful KPIs and scope a dashboard or reproducible analysis | [Maxwell case study](https://authority-engine-app.vercel.app/maxwell-excel) · [Discuss an operations problem](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) |
-| AI-assisted workflows with explicit controls | Scope a bounded prototype, evaluation criteria, offline precedence and cost limits | [ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Discuss AI collaboration](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) |
-| Better aquatic care records and decision support | Explore user needs and a measurable VELYQUA pilot using manual observations and water-test records | [VELYQUA](https://velyqua.vercel.app/) · [Discuss a pilot](https://authority-engine-app.vercel.app/contact?source=velyqua&intent=collaboration) |
+<a name="five-domain-verification-evidence"></a>
+<a name="featured-engineering--orqevia-user-experience"></a>
+<a name="public-proof--inspect-and-verify"></a>
+<a name="evidence"></a>
+<a name="human-directed-ai-powered-evidence-driven"></a>
+<a name="audit-archive--inspect-the-evidence"></a>
+<a name="engineering-direction--verifiable-agentic-intelligence"></a>
 
-Employment is my primary professional focus; scoped software technology discussions and research are secondary. Singapore remains my career focus, with Chinese-language collaboration also welcomed. Start with a problem, available data and a measurable acceptance criterion. These are enquiry and prototype-scoping opportunities, not guaranteed commercial outcomes or production-service commitments.
+## Evidence and engineering records
 
-## Credentials & direction
+The [15 December 2026 ecosystem audit](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/49477253568) passed 160/160 rendering observations, 48/48 selected interactive journeys and 120/120 scoped automated accessibility checks. Flask was excluded; manual accessibility and complete task coverage remain separate.
 
-- Applied AI and Data Analytics, RISE by BCG U (October 2026); Capstone Top 2, Python Expert, Machine Learning Expert.
-- Cloud Support & DevOps — in progress, Generation Singapore and Temasek Polytechnic.
-- Industrial AI and operations intelligence — developing focus.
-
-[Verify credentials](https://authority-engine-app.vercel.app/about#credentials) · [Cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md)
-
-## 中文概览 · Chinese AI positioning
-
-[简体中文完整简介](README.zh-CN.md) · [中文网站](https://authority-engine-app.vercel.app/zh-CN.html)
-
-<details>
-<summary>中文技术方向、镜像与验证记录 / Chinese technical direction and dated verification</summary>
-
-**Chinese source distribution / 中国源码分发：** [Gitee](https://gitee.com/AndrewLamSingapore) · [AtomGit](https://atomgit.com/AndrewLamSingapore) · [ORQEVIA on Gitee](https://gitee.com/AndrewLamSingapore/orqevia). [Anonymous audit, 5 December 2026](https://github.com/AndrewLamSingapore/orqevia/actions/runs/47490565399): all 20 mirrors accessible; 20/20 tag parity and 16/20 main revision parity at the audited revisions. Later GitHub commits require fresh synchronization; current full parity is not established. This is dated evidence, not a continuous guarantee or proof of mainland hosting. GitHub remains authoritative.
-
-**经验 · 智能 · 实证 | 自主智能 · 工业人工智能 · 企业应用研发**
-
-以新加坡为专业发展基地，结合二十余年供应链与物流运营经验、数据分析及应用人工智能，探索可解释、可验证的独立技术系统。欢迎探讨中文场景的运营分析、企业人工智能集成、模型评测及私有化部署研发合作。
-
-ORQEVIA 已实现 DeepSeek、Qwen、Kimi 与 GLM 四种文本模型接口的源码适配，严格离线模式优先。2026 年 12 月 5 日，DeepSeek 完成一次受控合成任务的端到端验证：离线与预算不足时均拒绝调用，成功调用零重试、无回退；计算费用为 0.0000072 美元，账单尚未对账。其他模型、生产启用、数据处理、商业许可及中国大陆部署仍待验证。暂不提供公开商业模型 API、计费服务或生产级服务承诺。[查阅已发布验证证据](https://github.com/AndrewLamSingapore/orqevia/blob/321349224e6c1bdb2e548241d98a6ea0cd3cafa9/docs/evidence/deepseek-governed-evaluation-20261205.md)。
-
-[中文技术生态与合作方向](docs/ecosystem/CHINESE-AI-POSITIONING.md) · [Authority Engine 中文页面（已发布）](https://authority-engine-app.vercel.app/zh-CN.html) · [生产浏览器验证](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47474912532)
-
-</details>
-
-
-## Featured engineering — ORQEVIA user experience
-
-Six consecutive PWA improvements (v51–v56) merged on 13 December 2026, with browser assurance, quality and governance checks passing. They improve mission review and draft recovery, evidence scope, keyboard navigation, responsive task records and efficient resource cleanup. Authenticated production acceptance, physical-device testing and measured performance remain open.
-
-[Public ORQEVIA walkthrough](https://authority-engine-app.vercel.app/orqevia) · [Six-release evidence and acceptance register](https://github.com/AndrewLamSingapore/orqevia/issues/773#issuecomment-7672579639) · [13 December CI evidence](https://github.com/AndrewLamSingapore/orqevia/actions/runs/49112009452) · [Authority Engine showcase update](https://github.com/AndrewLamSingapore/authority-engine/pull/286)
+[Verification centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Verification register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Architecture](docs/ecosystem/README.md) · [Dated release register](docs/ecosystem/RELEASE-REGISTER-20261209.md) · [Historical profile and engineering receipts](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/c0d9dca49b89427e4d19674262e8811bec12a045/README.md).
 
 ## Neural Fabric — public research evidence
 
-Offline synthetic communication experiments, not a production LLM network. The original dated methods, results, baselines and repository links are retained below.
-
-<details>
-<summary>Research results, methodology and compatibility evidence (11 December 2026)</summary>
-
-**11 December 2026 — expanded verification:** [Full-mesh CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48803768638) passed all 90 ordered repository pairs: 22,770/23,040 correct (98.83%), repeating the same 256 synthetic cases across pairs in one process with separately checked-out modules. [Current-base PR #669](https://github.com/AndrewLamSingapore/orqevia/pull/669) supersedes #667; merge and all regression gates remain separately verifiable. [Domain integration #668](https://github.com/AndrewLamSingapore/orqevia/pull/668) merged after four workflows passed; [domain CI](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48802599470) produced 40/40 correct on five selected product-derived feature values and eight thresholds each. Exact deterministic results remain authoritative. Neither experiment establishes native LLM interoperability, live distributed communication or operational benefit. [ORQEVIA mirror push](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48803334246) succeeded to both Gitee and AtomGit at the audited revision; current anonymous parity remains separate.
-
-A portfolio-wide, offline learned-activation communication experiment, **not a production LLM network**. On 11 December 2026, ten dedicated GitHub Actions workflows passed; 20 directed handoffs between separately checked-out repository processes produced 480/500 correct synthetic predictions (96%). The same 25 fictional cases per direction were repeated, not 500 independent cases. The original lab achieved 253/256 (98.83%); deterministic text and binary baselines remain exact. The raw latent vector uses eight bytes versus one byte for an unsigned binary integer; full envelope and transport costs are additional. No superiority, business benefit, native LLM interoperability or live deployment is established.
-
-[Original laboratory and full qualification](https://github.com/AndrewLamSingapore/orqevia/pull/666). The table links to dated compatibility evidence and live PR status; a successful research check does not imply all repository gates or deployment checks passed.
-
-| Repository | Research source / merge status | Dated compatibility CI |
-| --- | --- | --- |
-| ORQEVIA | [PR #667](https://github.com/AndrewLamSingapore/orqevia/pull/667) | [Passed run](https://github.com/AndrewLamSingapore/orqevia/actions/runs/48799698599) |
-| The Portal | [PR #181](https://github.com/AndrewLamSingapore/the-portal/pull/181) | [Passed run](https://github.com/AndrewLamSingapore/the-portal/actions/runs/48799705185) |
-| VELYQUA | [PR #178](https://github.com/AndrewLamSingapore/velyqua/pull/178) | [Passed run](https://github.com/AndrewLamSingapore/velyqua/actions/runs/48799717085) |
-| Living Worlds | [PR #136](https://github.com/AndrewLamSingapore/living-worlds/pull/136) | [Passed run](https://github.com/AndrewLamSingapore/living-worlds/actions/runs/48799719759) |
-| Sky Tablet | [PR #72](https://github.com/AndrewLamSingapore/sky-tablet/pull/72) | [Passed run](https://github.com/AndrewLamSingapore/sky-tablet/actions/runs/48799727284) |
-| Maxwell Operations Toolkit | [PR #33](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/pull/33) | [Passed run](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/actions/runs/48799736292) |
-| Authority Engine | [PR #276](https://github.com/AndrewLamSingapore/authority-engine/pull/276) | [Passed run](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/48799743795) |
-| VELYQUA Website | [PR #53](https://github.com/AndrewLamSingapore/velyqua-website/pull/53) | [Passed run](https://github.com/AndrewLamSingapore/velyqua-website/actions/runs/48799751755) |
-| GitHub Profile | [PR #162](https://github.com/AndrewLamSingapore/AndrewLamSingapore/pull/162) | [Passed run](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/48799757267) |
-| Flask Portfolio | [PR #25](https://github.com/AndrewLamSingapore/lam-flask-portfolio/pull/25) | [Passed run](https://github.com/AndrewLamSingapore/lam-flask-portfolio/actions/runs/48799765753) |
-
-Reproduce from the linked research commit with `python3 research/neural_fabric_peer.py`; inspect the workflow for pinned peer revisions and bidirectional tests. Protocol and model metadata are public; peer names are labels, not authentication. Only fictional inputs are permitted. Private data, credentials, physical machines, commercial rights and product execution remain outside the experiment. Employment and practical analytics evidence remain the primary portfolio pathway.
-
-</details>
-
-## Public proof — inspect and verify
-
-[Verification Centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Deployment health](https://authority-engine-app.vercel.app/api/health) · [Dated release register, 9 December 2026](docs/ecosystem/RELEASE-REGISTER-20261209.md)
-
-<a name="five-domain-verification-evidence"></a>
-
-[Five-domain synthetic receipt evidence](docs/ecosystem/VERIFICATION-REGISTER.md) · [Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [Independent installation and recovery](https://github.com/AndrewLamSingapore/authority-engine/blob/main/docs/ECOSYSTEM-INDEPENDENT-INSTALL.md).
-
-The [5 December browser audit](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47449311140) recorded 108/108 renders, 16/16 selected synthetic interactions and 60/64 accessibility observations; the overall accessibility gate failed. These dated observations do not establish current deployment acceptance or commercial outcomes.
-
-[Full historical verification narrative and original links](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/81e6bab9bfe08defb2a3ee308362bc859280a7d3/README.md#public-proof--inspect-and-verify).
-
-## Evidence
-
-**391 anonymised container jobs · 7 reporting periods · S$75,720 recorded revenue**
-
-[Container operations case](https://authority-engine-app.vercel.app/maxwell-excel) · [Case study PDF](https://authority-engine-app.vercel.app/live-container-operations-case-study.pdf) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust)
-
-Recorded figures, not verified savings or profit. Synthetic demonstrations and concepts are separately labelled.
-
-<details>
-<summary>Architecture diagrams and executive presentation</summary>
-
-## Human-directed. AI-powered. Evidence-driven.
-
-[![Public positioning — Andrew Lam, Authority Engine and the three flagships](docs/ecosystem/public-positioning.svg)](docs/ecosystem/README.md)
-
-[**Explore all three ecosystem architecture views**](docs/ecosystem/README.md) · [**Download the unified 10-slide executive PowerPoint**](presentations/Andrew_Lam_Unified_Ecosystem_Strategy.pptx) · [Live architecture](https://authority-engine-app.vercel.app/ecosystem-architecture.html) · [Authority Engine public evidence](https://authority-engine-app.vercel.app/public-browser-evidence.html).
-
-The diagrams describe public positioning and proposed interoperability, not an already integrated runtime.
-
-</details>
-
-<details>
-<summary>Earlier browser observations and reproduction details</summary>
-
-## Audit archive — inspect the evidence
-
-[**Open the permanent Public Browser Evidence Centre**](https://authority-engine-app.vercel.app/public-browser-evidence.html) · [Trust Centre](https://authority-engine-app.vercel.app/about#trust) · [Durable evidence archive](evidence/2026-12-04/README.md).
-
-| Dated observation (4 December 2026) | Result |
-| --- | --- |
-| [Authority Engine live production](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47236642947) | 40/40, including 4/4 cinematic playback checks; deployed revision `9d3a26f` |
-| [Eight public ecosystem homepages](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/47247933791) | 32/32 mobile/desktop Chromium and WebKit |
-| [Trust Fabric release candidate](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47247347156) | 80/80 local-build browser checks; not production publication |
-
-[Download original 10-slide PowerPoint](presentations/ORQEVIA_Verifiable_Agentic_Intelligence.pptx) · [Presentation provenance](presentations/README.md).
-
-<details>
-<summary>Audit history, limitations and reproducibility</summary>
-
-The initial 32/36 production observation encountered four test-harness CSP failures. The corrected workflow [#181](https://github.com/AndrewLamSingapore/authority-engine/pull/181) merged and its successor production run passed 40/40. Historical failures remain inspectable in the [initial audit](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/47235071955). [Authority Engine daily workflow](https://github.com/AndrewLamSingapore/authority-engine/actions/workflows/live-public-browser-evidence.yml) · [Ecosystem daily workflow](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/workflows/ecosystem-public-browser-evidence.yml) · [Reproduction guide](docs/ECOSYSTEM-PUBLIC-BROWSER-EVIDENCE.md). Schedules: 10:17 and 11:17 SGT respectively, subject to runner availability. Actions artifacts expire after 14 days; the compact historical archive preserves original reports, screenshot digests and scaled contact sheets, not all original PNG bytes.
-
-[Independent Python synthetic receipt verification — merged ORQEVIA #504](https://github.com/AndrewLamSingapore/orqevia/pull/504) · [Original fixed-vector browser release #180](https://github.com/AndrewLamSingapore/authority-engine/pull/180). Source, tests, deployment observations and real-world outcomes remain distinct. No production signing or blockchain authority is claimed.
-
-</details>
-
-[Ten-repository rationalisation register](docs/ecosystem/RATIONALISATION-20261204.md). Production signing is parked; historical evidence and active safeguards are retained.
-
-</details>
-
-## Engineering direction — verifiable agentic intelligence
-
-<details>
-<summary>Explore the architecture, source components and Trust Fabric proposal</summary>
-
-**AI that reasons. Agents that act. Evidence that can be independently verified.**
-
-[ORQEVIA](https://github.com/AndrewLamSingapore/orqevia) replaces retired JARVIS PRIME. [Trust Fabric proposal and evidence register](https://github.com/AndrewLamSingapore/orqevia/pull/503) connects the ten-repository portfolio through portable evidence, cryptographic verification and governed execution, with [Authority Engine](https://authority-engine-app.vercel.app/) as the public evidence surface. [Inspect existing Ethereum verification source](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js).
-
-| Inspect the engineering | Evidence status |
-| --- | --- |
-| [Portable action envelopes and evidence ledger](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/evidence_product.py) | Source-inspectable |
-| [Ed25519 certification verification](https://github.com/AndrewLamSingapore/orqevia/blob/main/app/agent_cert_ed25519.py) | Source-inspectable; live key use unverified |
-| [Ethereum Sepolia verification](https://github.com/AndrewLamSingapore/the-portal/blob/main/lib/ethereum-evidence.js) | Read-only source-inspectable |
-| [Operational Trust Fabric roadmap (historical proposal)](https://github.com/AndrewLamSingapore/orqevia/pull/503) | Operational integration proposed |
-
-Five synthetic domain receipts are independently tested and published. Live shared runtime, production trust roots, blockchain anchoring and autonomous financial settlement are not established.
-
-[Authority Engine engineering direction](https://authority-engine-app.vercel.app/#verifiable-intelligence) · [About me and engineering philosophy](https://authority-engine-app.vercel.app/about#verifiable-intelligence) · [Public Trust Centre](https://authority-engine-app.vercel.app/about#trust). Inspect the dated [verification register](docs/ecosystem/VERIFICATION-REGISTER.md) for individual publication status.
-
-</details>
+Offline synthetic communication experiments, not a production LLM network. The [original dated research methods, baselines and compatibility results](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/c0d9dca49b89427e4d19674262e8811bec12a045/README.md#neural-fabric--public-research-evidence) remain available. No native LLM interoperability or operational benefit is established.
 
 ## Connect
 
-[Professional positioning and featured portfolio guide](docs/PROFESSIONAL-POSITIONING.md).
-
-[Discuss a role](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [Collaborate](https://authority-engine-app.vercel.app/contact?source=github&intent=collaboration) · [VELYQUA pilot](https://authority-engine-app.vercel.app/contact?source=velyqua) · [Maxwell services](https://authority-engine-app.vercel.app/maxwell-excel)
+[Discuss a role](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [Professional portfolio](https://authority-engine-app.vercel.app/).
 
 AI-assisted projects. Source, deployment, validation and commercial outcomes are distinct.
 
-<details>
-<summary>Engineering references</summary>
-
-Each product owns its source, configuration and domain records. [Portfolio status reference](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [Historical component manifest](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json) · [Previous detailed profile and receipts](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/2dc8d195dd79b3fc974178871e7f50457cc026a4/README.md).
-
-</details>
-
-
-## Technical interview and independent reproduction
-
-[Technical assessment, reproduction exercise and reviewer criteria](TECHNICAL_ASSESSMENT.md). Independent execution and interview results are not yet certified.
+Each product owns its source, configuration and domain records. [Portfolio status (STATUS.md)](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [Dated component reference](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json). Runtime freshness is assessed separately.
