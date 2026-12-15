@@ -8,7 +8,7 @@
 
 ## Open to employment — Operations Intelligence | Supply Chain Analytics | Applied AI
 
-I bring **20+ years of logistics and supply-chain operations experience** to practical business analytics and applied AI. I use Python, SQL, Power BI and Excel to turn operational records into clearer decisions. My cloud and DevOps training is in progress.
+I help logistics and supply-chain teams turn operating records into decisions about workload, performance and resources. I bring **20+ years of operations experience**, with Python, SQL, Power BI and Excel. Cloud and DevOps training is in progress.
 
 **My first priority is employment.** I am seeking Singapore-based operations intelligence, supply-chain analytics, operations excellence, AI-enabled operations and cloud support opportunities. Industrial AI is my developing specialisation.
 
