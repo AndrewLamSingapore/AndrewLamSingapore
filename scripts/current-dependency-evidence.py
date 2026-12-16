@@ -33,7 +33,7 @@ ORQEVIA_REQUIREMENTS = [
 ]
 rows = []
 def get(repo, path, row):
-    sha = PINS[repo][0]
+    sha = row['revision']
     with urllib.request.urlopen(f"https://raw.githubusercontent.com/AndrewLamSingapore/{repo}/{sha}/{path}", timeout=30) as response:
         data = response.read(8_000_001)
     if len(data) > 8_000_000:
@@ -41,8 +41,8 @@ def get(repo, path, row):
     row.setdefault("manifest_sha256", {})[path] = hashlib.sha256(data).hexdigest()
     return data
 
-def observe(repo, target, fn):
-    row = {"repository":repo, "revision":PINS[repo][0], "target":target, "status":"incomplete"}
+def observe(repo, target, fn, revision=None):
+    row = {"repository":repo, "revision":revision or PINS[repo][0], "target":target, "status":"incomplete"}
     try:
         fn(row)
         row["status"] = "observed"
@@ -205,6 +205,13 @@ observe("orqevia","clients/pwa/pnpm-lock.yaml",pwa_lock)
 observe("AndrewLamSingapore","active contract and Python foundation manifests",dependency_free_tools)
 observe("maxwell-operations-toolkit","pyproject.toml",maxwell)
 observe("lam-flask-portfolio","requirements manifests",flask_coursework)
+# Recheck the actual proposed product lockfiles, separately from the main snapshots.
+for repo,revision,root in (
+    ("authority-engine","395b31a8c5d51951a586cdd53dfc400166ff3442",""),
+    ("authority-engine","395b31a8c5d51951a586cdd53dfc400166ff3442","studio"),
+    ("velyqua","7cb56f56b6b334fea69e2690b62acfb3806c95e4",""),
+):
+    observe(repo,"candidate:"+root+"/package-lock.json",lambda row,repo=repo,root=root:npm(repo,root,row),revision=revision)
 report = {
     "observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Coursework ranges are explicitly unresolved.",
@@ -216,5 +223,10 @@ report = {
 Path("current-dependency-evidence.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print("DEPENDENCY_EVIDENCE_SUMMARY",json.dumps({k:report[k] for k in ("targets","observed")}),flush=True)
 # A successful workflow means the advisory observation completed, not zero findings.
-if report["targets"] != 12 or report["observed"] != 12:
+if report["targets"] != 15 or report["observed"] != 15:
     raise SystemExit("Incomplete dependency evidence")
+
+# The main-snapshot audit is observational; proposed fixes must also clear the advisory gate.
+candidates = [row for row in rows if row["target"].startswith("candidate:")]
+if len(candidates) != 3 or any(row["scopes"][scope]["counts"]["total"] != 0 for row in candidates for scope in ("all","runtime")):
+    raise SystemExit("Candidate advisory gate not cleared")
