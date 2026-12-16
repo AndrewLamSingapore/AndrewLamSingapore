@@ -18,25 +18,25 @@ jobs:
       matrix:
         include:
           - repository: AndrewLamSingapore
-            revision: 0e962dcbb0c639597d8f651bbe88c6b9713b20cd
+            revision: cd8a3ceabea2cce97209834fffc7cdbeefa8cbc0
           - repository: authority-engine
-            revision: 00d9e9a666ec615beb2b2b2b045475d553f9b3ad
+            revision: b089885e3929b149bc1bdeb1261223fb5c5919d7
           - repository: orqevia
-            revision: a1771437840d7df881d33be3104ebfaa0b975c1f
+            revision: 8ba5f47a8f4634c59fa9d42d3c6e64a6b0ae59bf
           - repository: velyqua
-            revision: b018f066af9fc12c9357348d74a1531cdd55b66a
+            revision: cf30761a7885c87f119bb7cfdaed0102b81109be
           - repository: the-portal
-            revision: 798d7a5e391a73c4889ba582a63e747a321c76c5
+            revision: ee875303171a7dfb1392d24a797216ee20e1b898
           - repository: living-worlds
-            revision: bdf22bc1a32be12dd05237a076e7cfde0dcc3baa
+            revision: 5395fc5503b34e642685ef8781b12eee276b23a5
           - repository: sky-tablet
-            revision: fdff9b3b5fd6562a940b3aa8ab8f0773882275cf
+            revision: dc5fcf60b8d82423ae95d3b79356e8d2e340e7c6
           - repository: velyqua-website
-            revision: be78f4d2fc0662c3471e13c17baaac9a6a2ecfed
+            revision: d10e6d574e47ca231421e977a465a32395fc1332
           - repository: maxwell-operations-toolkit
-            revision: 7dd2c76f23bca42319462e32928e867fac58fdf6
+            revision: aec2a86aa6c9db33577fec3274e8c8751fdbe3c0
           - repository: lam-flask-portfolio
-            revision: 443cd4f6b2fca52315434d8486415ba8e181a39e
+            revision: c1a4ec7629f7f4913a5257373834b3c09af712aa
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
