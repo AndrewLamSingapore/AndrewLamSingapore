@@ -11,15 +11,16 @@ from pathlib import Path
 
 # Current source snapshot, not a claim that every revision is live.
 PINS = {
-    "authority-engine": ("00d9e9a666ec615beb2b2b2b045475d553f9b3ad", ["", "studio"]),
-    "velyqua": ("b018f066af9fc12c9357348d74a1531cdd55b66a", [""]),
-    "velyqua-website": ("be78f4d2fc0662c3471e13c17baaac9a6a2ecfed", [""]),
-    "the-portal": ("798d7a5e391a73c4889ba582a63e747a321c76c5", [""]),
-    "living-worlds": ("bdf22bc1a32be12dd05237a076e7cfde0dcc3baa", [""]),
-    "sky-tablet": ("fdff9b3b5fd6562a940b3aa8ab8f0773882275cf", [""]),
-    "maxwell-operations-toolkit": ("7dd2c76f23bca42319462e32928e867fac58fdf6", []),
-    "orqevia": ("a1771437840d7df881d33be3104ebfaa0b975c1f", []),
-    "lam-flask-portfolio": ("443cd4f6b2fca52315434d8486415ba8e181a39e", []),
+    "AndrewLamSingapore": ("cd8a3ceabea2cce97209834fffc7cdbeefa8cbc0", []),
+    "authority-engine": ("b089885e3929b149bc1bdeb1261223fb5c5919d7", ["", "studio"]),
+    "velyqua": ("cf30761a7885c87f119bb7cfdaed0102b81109be", [""]),
+    "velyqua-website": ("d10e6d574e47ca231421e977a465a32395fc1332", [""]),
+    "the-portal": ("ee875303171a7dfb1392d24a797216ee20e1b898", [""]),
+    "living-worlds": ("5395fc5503b34e642685ef8781b12eee276b23a5", [""]),
+    "sky-tablet": ("dc5fcf60b8d82423ae95d3b79356e8d2e340e7c6", [""]),
+    "maxwell-operations-toolkit": ("aec2a86aa6c9db33577fec3274e8c8751fdbe3c0", []),
+    "orqevia": ("8ba5f47a8f4634c59fa9d42d3c6e64a6b0ae59bf", []),
+    "lam-flask-portfolio": ("c1a4ec7629f7f4913a5257373834b3c09af712aa", []),
 }
 ORQEVIA_REQUIREMENTS = [
     "requirements-local-intelligence-onnx-export.txt",
@@ -77,12 +78,12 @@ def npm(repo, root, row):
             ]
             row["scopes"][scope] = {"counts":counts,"findings":findings}
 
-def osv(pairs):
+def osv(pairs, ecosystem="PyPI"):
     pairs = sorted(set(pairs))
     findings = []
     for i in range(0,len(pairs),50):
         batch = pairs[i:i+50]
-        body = {"queries":[{"package":{"name":n,"ecosystem":"PyPI"},"version":v} for n,v in batch]}
+        body = {"queries":[{"package":{"name":n,"ecosystem":ecosystem},"version":v} for n,v in batch]}
         req = urllib.request.Request("https://api.osv.dev/v1/querybatch",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
         with urllib.request.urlopen(req,timeout=45) as response:
             results = json.load(response)["results"]
@@ -125,6 +126,52 @@ def orqevia(row):
     row["requirements_unresolved"] = unresolved
     row["qualification"] = "Partial for independent pip deployments: exact direct pins only; ranges and transitive resolution not inferred."
 
+def pwa_lock(row):
+    # The tracked pnpm v9 stream contains a package-manager document and an
+    # application document. Enumerate both packages sections without installing.
+    manifest = json.loads(get("orqevia","clients/pwa/package.json",row))
+    source = get("orqevia","clients/pwa/pnpm-lock.yaml",row).decode()
+    pairs = set()
+    sections = 0
+    inside = False
+    for line in source.splitlines():
+        if line == "packages:":
+            sections += 1
+            inside = True
+            continue
+        if line and not line[0].isspace():
+            inside = False
+        if not inside or not re.match(r"^  \S",line):
+            continue
+        match = re.fullmatch(r"  (?:'([^']+)'|([^'\s]+)):\s*(?:\{\})?",line)
+        if not match:
+            raise ValueError("unsupported pnpm package key format")
+        key = match.group(1) or match.group(2)
+        name, sep, version = key.rpartition("@")
+        if not sep or not re.fullmatch(r"(?:@[a-zA-Z0-9_.-]+/)?[a-zA-Z0-9_.-]+",name) or not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.+-]+)?",version):
+            raise ValueError("unsupported pnpm package identity")
+        pairs.add((name,version))
+    if sections != 2 or not pairs:
+        raise ValueError("unexpected pnpm package document inventory")
+    declared = {**manifest.get("dependencies",{}),**manifest.get("devDependencies",{})}
+    manager,version = manifest["packageManager"].split("@",1)
+    declared[manager] = version
+    if not set(declared.items()) <= pairs:
+        raise ValueError("declared dependency absent from exact lock inventory")
+    row["pnpm_exact_pairs"] = osv(pairs,"npm")
+    row["qualification"] = "Exact registry package/version identities from both tracked package sections; not installed or resolved-platform verification."
+
+def dependency_free_tools(row):
+    repo = "AndrewLamSingapore"
+    manifest = json.loads(get(repo,"portfolio-contracts/package.json",row))
+    lock = json.loads(get(repo,"portfolio-contracts/package-lock.json",row))
+    project = tomllib.loads(get(repo,"engineering/python/lam-core/pyproject.toml",row).decode())
+    if any(manifest.get(k) for k in ("dependencies","devDependencies","optionalDependencies","peerDependencies")) or set(lock["packages"]) != {""} or project["project"]["dependencies"] != [] or project["project"].get("optional-dependencies"):
+        raise ValueError("foundation dependency inventory changed")
+    row["declared_runtime_dependencies"] = 0
+    row["manifest_lock_version_match"] = manifest["version"] == lock["version"] == lock["packages"][""]["version"]
+    row["qualification"] = "Dependency-free active contract and Python foundation tools; archived release candidates and Python build tooling excluded."
+
 def maxwell(row):
     data = tomllib.loads(get("maxwell-operations-toolkit","pyproject.toml",row).decode())
     if data["project"]["dependencies"] != [] or data["project"].get("optional-dependencies"):
@@ -154,17 +201,20 @@ for repo,(_,roots) in PINS.items():
     for root in roots:
         observe(repo, (root+"/" if root else "")+"package-lock.json", lambda row,repo=repo,root=root:npm(repo,root,row))
 observe("orqevia","uv.lock and requirements manifests",orqevia)
+observe("orqevia","clients/pwa/pnpm-lock.yaml",pwa_lock)
+observe("AndrewLamSingapore","active contract and Python foundation manifests",dependency_free_tools)
 observe("maxwell-operations-toolkit","pyproject.toml",maxwell)
 observe("lam-flask-portfolio","requirements manifests",flask_coursework)
 report = {
     "observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Coursework ranges are explicitly unresolved.",
     "targets":len(rows),
+    "explicit_exclusions":["Archived profile release-candidate manifests","Python build tooling and unresolved ranges/transitives","Sky Tablet locally qualified lam-core wheel (not a PyPI release claim)","Remote browser/Edge imports and vendored assets","Container OS packages and CI action supply chain","ORQEVIA Dell dependency-free client manifest not independently qualified here"],
     "observed":sum(row["status"]=="observed" for row in rows),
     "rows":rows,
 }
 Path("current-dependency-evidence.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print("DEPENDENCY_EVIDENCE_SUMMARY",json.dumps({k:report[k] for k in ("targets","observed")}),flush=True)
 # A successful workflow means the advisory observation completed, not zero findings.
-if report["targets"] != 10 or report["observed"] != 10:
+if report["targets"] != 12 or report["observed"] != 12:
     raise SystemExit("Incomplete dependency evidence")
