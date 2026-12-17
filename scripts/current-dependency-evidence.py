@@ -77,12 +77,12 @@ def npm(repo, root, row):
             ]
             row["scopes"][scope] = {"counts":counts,"findings":findings}
 
-def osv(pairs):
+def osv(pairs, ecosystem="PyPI"):
     pairs = sorted(set(pairs))
     findings = []
     for i in range(0,len(pairs),50):
         batch = pairs[i:i+50]
-        body = {"queries":[{"package":{"name":n,"ecosystem":"PyPI"},"version":v} for n,v in batch]}
+        body = {"queries":[{"package":{"name":n,"ecosystem":ecosystem},"version":v} for n,v in batch]}
         req = urllib.request.Request("https://api.osv.dev/v1/querybatch",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
         with urllib.request.urlopen(req,timeout=45) as response:
             results = json.load(response)["results"]
@@ -125,6 +125,59 @@ def orqevia(row):
     row["requirements_unresolved"] = unresolved
     row["qualification"] = "Partial for independent pip deployments: exact direct pins only; ranges and transitive resolution not inferred."
 
+def python_lock(path, row):
+    pairs = set()
+    for line in get("orqevia", path, row).decode().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9_.+!-]+)(?: --hash=sha256:[a-f0-9]{64})*", line)
+        if not match:
+            raise ValueError("unsupported Python lock entry")
+        pairs.add(match.groups())
+    if not pairs:
+        raise ValueError("empty Python lock inventory")
+    row["locked_pairs"] = osv(pairs)
+    row["qualification"] = "Exact recorded package/version pairs; artifact authenticity and actual installed environment not inferred."
+
+def pwa_lock(row):
+    # This pinned pnpm v9 multi-document format has flat exact package keys.
+    # Refuse schema drift rather than silently omitting entries.
+    content = get("orqevia", "clients/pwa/pnpm-lock.yaml", row).decode()
+    docs = [doc for doc in re.split(r"^---[ \t]*$", content, flags=re.M) if doc.strip()]
+    if len(docs) != 2:
+        raise ValueError("unexpected pnpm document count")
+    pairs = set()
+    for doc in docs:
+        if not re.search(r"^lockfileVersion: '9\.0'$", doc, re.M):
+            raise ValueError("unsupported pnpm lock version")
+        section = re.search(r"^packages:\s*\n(.*?)^snapshots:", doc, re.M | re.S)
+        if not section:
+            raise ValueError("missing pnpm package inventory")
+        keys = set()
+        entries = re.split(r"^  (?=\S)", section.group(1), flags=re.M)
+        if entries[0].strip():
+            raise ValueError("unexpected pnpm package preamble")
+        for entry in entries[1:]:
+            header, _, details = entry.partition("\n")
+            match = re.fullmatch(r"'?(@?[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?)@([0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?)'?:", header)
+            if not match or not re.search(r"^    resolution: \{integrity: sha512-[A-Za-z0-9+/=]+\}$", details, re.M):
+                raise ValueError("unsupported pnpm package entry")
+            pair = match.groups()
+            if pair in keys:
+                raise ValueError("duplicate pnpm package entry")
+            keys.add(pair)
+        if not keys:
+            raise ValueError("empty pnpm package document")
+        pairs.update(keys)
+    manifest = json.loads(get("orqevia", "clients/pwa/package.json", row))
+    direct = {(name, version) for section in ("dependencies", "devDependencies", "optionalDependencies") for name, version in manifest.get(section, {}).items()}
+    manager = tuple(manifest["packageManager"].rsplit("@", 1))
+    if not (direct | {manager}) <= pairs:
+        raise ValueError("pnpm manifest exact pins missing from lock")
+    row["locked_pairs"] = osv(pairs, "npm")
+    row["qualification"] = "All exact package entries across both committed pnpm documents, including package-manager packages; no install or runtime reachability inference."
+
 def maxwell(row):
     data = tomllib.loads(get("maxwell-operations-toolkit","pyproject.toml",row).decode())
     if data["project"]["dependencies"] != [] or data["project"].get("optional-dependencies"):
@@ -154,11 +207,14 @@ for repo,(_,roots) in PINS.items():
     for root in roots:
         observe(repo, (root+"/" if root else "")+"package-lock.json", lambda row,repo=repo,root=root:npm(repo,root,row))
 observe("orqevia","uv.lock and requirements manifests",orqevia)
+for path in ("requirements-local-intelligence.lock", "requirements.runtime-overlay-linux.lock"):
+    observe("orqevia", path, lambda row,path=path:python_lock(path,row))
+observe("orqevia","clients/pwa/pnpm-lock.yaml",pwa_lock)
 observe("maxwell-operations-toolkit","pyproject.toml",maxwell)
 observe("lam-flask-portfolio","requirements manifests",flask_coursework)
 report = {
     "observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-    "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Coursework remains at its historical pin; ranges are explicitly unresolved. ORQEVIA PWA pnpm lock and independent pip overlay lockfiles, Sky Tablet local wheel pilot, shared contracts package, build toolchains and historical release candidates are outside this advisory observation.",
+    "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Coursework remains at its historical pin; ranges are explicitly unresolved. ORQEVIA PWA and both Python lock inventories are now included; Sky Tablet local wheel pilot, shared contracts package (separately checked dependency-free), unlisted build toolchains and historical release candidates remain outside this advisory observation.",
     "targets":len(rows),
     "observed":sum(row["status"]=="observed" for row in rows),
     "rows":rows,
@@ -166,5 +222,5 @@ report = {
 Path("current-dependency-evidence.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print("DEPENDENCY_EVIDENCE_SUMMARY",json.dumps({k:report[k] for k in ("targets","observed")}),flush=True)
 # A successful workflow means the advisory observation completed, not zero findings.
-if report["targets"] != 10 or report["observed"] != 10:
+if report["targets"] != 13 or report["observed"] != 13:
     raise SystemExit("Incomplete dependency evidence")
