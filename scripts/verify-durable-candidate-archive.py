@@ -16,6 +16,8 @@ EXPECTED = (
     ("release/portal-combined.patch", "b3466b4c6b3b91511c59730e1ffe4e96220c9c3466cfc8c59ae0cc3a29aa17ea", 48218985783, 16244586944),
     ("release/studio-combined.patch", "10677a91b21ad66e240926f5fcffd6c16f5b489318c74a5ad26584e8e1cd40dd", 48235866099, 16251613086),
     ("release/living-homepage.patch", "614c886602141e94ab170f9198dd99a3e6afef6bc90084fb0f03b6ed3ae03476", 48235789158, 16252408546),
+    ("the-portal/portal-final-rendering.patch", "c8fb122cb0a5296fe592be7f15587c2d5fb2ba362c0bb59863209804566bfb1d", 48237646244, 16252546716),
+    ("the-portal/candidate-tree.txt", "46a1d7a8f5bb15092ee61dae4e7128e19ca9e01832212cdacb00b7006ec75e00", 48237646244, 16252546716),
 )
 
 def verify():
@@ -37,7 +39,8 @@ def verify():
         entries.append({"path": name, "sha256": expected, "bytes": len(data),
                         "run": run, "artifact": artifact,
                         "checksum_basis": "recovered bytes" if name in (
-                            "the-portal/rendering.patch", "the-portal/living-rendering.patch"
+                            "the-portal/rendering.patch", "the-portal/living-rendering.patch",
+                            "the-portal/candidate-tree.txt"
                         ) else "original qualification checksum"})
     index = (json.dumps({
         "scope": "Historical isolated qualification evidence only; not deployed source or release authorization.",

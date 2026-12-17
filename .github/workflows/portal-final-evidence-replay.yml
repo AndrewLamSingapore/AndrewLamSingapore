@@ -4,10 +4,11 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/portal-final-evidence-replay.yml'
+      - 'docs/qualification/candidates/20261209/the-portal/portal-final-rendering.patch'
+      - 'docs/qualification/candidates/20261209/the-portal/candidate-tree.txt'
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   replay:
     runs-on: ubuntu-24.04
@@ -19,10 +20,21 @@ jobs:
           ref: b526b929da5aea01abf7ba9f2603d9f6c31f0fd8
           path: candidate
           persist-credentials: false
-      - name: Retrieve only pinned qualification evidence
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download 48237646244 --repo AndrewLamSingapore/AndrewLamSingapore --name portal-final-rendering-evidence --dir "$RUNNER_TEMP/original"
+      - name: Check out permanent final rendering evidence
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: archive
+          sparse-checkout: docs/qualification/candidates/20261209/the-portal
+          persist-credentials: false
+      - name: Stage verified historical patch and tree receipt
+        run: |
+          set -euo pipefail
+          source="$GITHUB_WORKSPACE/archive/docs/qualification/candidates/20261209/the-portal"
+          mkdir -p "$RUNNER_TEMP/original"
+          printf '%s\n' "c8fb122cb0a5296fe592be7f15587c2d5fb2ba362c0bb59863209804566bfb1d  $source/portal-final-rendering.patch" "46a1d7a8f5bb15092ee61dae4e7128e19ca9e01832212cdacb00b7006ec75e00  $source/candidate-tree.txt" | sha256sum -c -
+          test "$(cat "$source/candidate-tree.txt")" = 19098547de5b5837339fb3126361ff9639233ee1
+          cp "$source"/{portal-final-rendering.patch,candidate-tree.txt} "$RUNNER_TEMP/original/"
+          printf '%s\n' "c8fb122cb0a5296fe592be7f15587c2d5fb2ba362c0bb59863209804566bfb1d  portal-final-rendering.patch" > "$RUNNER_TEMP/original/SHA256SUMS"
       - name: Verify checksum, changed paths and original candidate tree, then reverse
         run: |
           set -euo pipefail
