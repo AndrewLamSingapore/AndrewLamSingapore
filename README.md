@@ -28,7 +28,7 @@ I draw on **20+ years in logistics and supply chain** to spot patterns and risks
 
 ## ORQEVIA and the intelligence ecosystem
 
-**Beyond agentic AI: building an interconnected intelligence ecosystem.**
+**Towards interconnected, accountable intelligence.** [The greater vision](https://github.com/AndrewLamSingapore/orqevia#the-greater-vision)
 
 Intelligence that acts. Results you can verify.
 
