@@ -1,20 +1,16 @@
-<p align="center">
-  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam —— 运营智能与应用 AI" width="100%" /></a>
-</p>
-
 # Andrew Lam
 
 > English: [README.md](README.md)
 
 <a name="初次访问"></a>
 
-## 求职优先 — 运营智能｜供应链分析｜应用 AI
+## 运营智能与应用 AI
 
 凭借 **20 余年物流与供应链运营经验**，识别运营规律与风险，运用数据和 AI 辅助人员配置、作业量规划及绩效分析。使用 Python、SQL、Power BI 和 Excel，正在学习云支持与 DevOps。可通过下方 Maxwell 真实运营案例了解我的分析方法。
 
 **我的首要目标是就业。** 以新加坡为职业发展重点，寻求运营智能、供应链分析、卓越运营、AI 赋能运营及云支持相关职位，并逐步向工业 AI 方向发展。
 
-[**讨论职位**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**专业简报**](https://authority-engine-app.vercel.app/professional-brief.html) · [领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [技术评估](https://github.com/AndrewLamSingapore/authority-engine/blob/main/TECHNICAL_ASSESSMENT.md)
+[**Authority Engine — 我的作品集与证据**](https://authority-engine-app.vercel.app/?lang=zh-CN) · [讨论职位](https://authority-engine-app.vercel.app/contact?source=github&intent=role&lang=zh-CN)
 
 **391 条匿名集装箱作业 · 7 个报告期 · S$75,720 记录收入。** 这是数据集覆盖，并非经验证的利润或节省。[查看运营证据](https://authority-engine-app.vercel.app/evidence?grade=real) · [验证资质](https://authority-engine-app.vercel.app/about#credentials)。
 
@@ -24,7 +20,19 @@
 
 ## ORQEVIA 奥启维亚与智能生态
 
-**迈向互联、可问责的智能。** [未来愿景](https://github.com/AndrewLamSingapore/orqevia/blob/main/README.zh-CN.md#未来愿景) ORQEVIA 的设计目标是将人的需求转化为可核验的成果。模型上下文协议（MCP）为 AI 连接工具与资源提供标准接口，命令行接口（CLI）支持明确的工程任务；连接本身并不授予执行权限。架构包括 ORQEVIA Core、21 个已登记智能体身份、36 个 Fabric 契约、Academy、Library、God’s Eye、Trust Fabric、DOT 和 ORQEVIA Studio。拟议的成果即服务（RaaS）模式以约定并验收的成果为计费依据，而非模型调用次数；商业运营尚未建立，完整生产 MCP 互操作仍需验证。
+超越智能体 AI：构建互联智能生态。
+
+### 未来愿景
+
+ORQEVIA 的愿景是让人工智能突破孤立应用的局限，形成能够推理、行动、记忆、协作并验证成果的互联智能生态。
+
+**超越对话。**  
+**超越孤立的智能体。**  
+**迈向互联、可问责的智能。**
+
+[未来愿景](https://github.com/AndrewLamSingapore/orqevia/blob/main/README.zh-CN.md#未来愿景)
+
+ORQEVIA 的设计目标是将人的需求转化为可核验的成果。模型上下文协议（MCP）为 AI 连接工具与资源提供标准接口，命令行接口（CLI）支持明确的工程任务；连接本身并不授予执行权限。架构包括 ORQEVIA Core、21 个已登记智能体身份、36 个 Fabric 契约、Academy、Library、God’s Eye、Trust Fabric、DOT 和 ORQEVIA Studio。拟议的成果即服务（RaaS）模式以约定并验收的成果为计费依据，而非模型调用次数；商业运营尚未建立，完整生产 MCP 互操作仍需验证。
 
 [战略方向](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md) · [MCP 与 CLI 验证范围](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/audits/2026-12-10/CLI-MCP-QUALIFICATION.md)。
 
@@ -32,9 +40,17 @@
 
 ORQEVIA 协调授权任务、模型与工具。Maxwell 聚焦运营分析，VELYQUA 聚焦水族照护，The Portal 探索研究问题，Living Worlds 模拟决策，Sky Tablet 探索科学与历史。各应用保留自身数据、规则与发布权限；Authority Engine 是公开作品集与证据中心。
 
-下一阶段将检验协作能否优于独立运行。实时跨系统互操作、集体学习与自主改进尚需验证。
+下一阶段将验证互操作、任务恢复、独立核验及成果交付。实时跨系统互操作、集体学习与自主改进尚需验证。
 
-[**了解生态架构**](https://authority-engine-app.vercel.app/ecosystem-architecture.html#chinese) · [体验 ORQEVIA](https://authority-engine-app.vercel.app/orqevia?lang=zh-CN) · [查看合成验证证据（英文）](https://authority-engine-app.vercel.app/verification-centre.html)
+[**了解生态架构**](https://authority-engine-app.vercel.app/ecosystem-architecture.html#chinese)
+
+## SilverCare SG — 团队结业项目
+
+我的个人贡献聚焦 HTTP 安全响应头、语言及文字大小和高对比度偏好保存、键盘与屏幕阅读器无障碍支持，以及求助界面。这是独立课程团队项目，并非 ORQEVIA 组成部分。
+
+2026 年 12 月 13 日项目记录显示 23/23 项 Python 测试通过、PR 12 合并、流水线 20261213.2 检查与计划通过。独立公开端点观察返回 HTTP 200，并确认五项安全响应头存在。实际部署版本及无障碍效果仍需独立验证。
+
+[结业项目介绍与证据](https://authority-engine-app.vercel.app/?lang=zh-CN#capstone) · [公开端点观察](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/50149859218)
 
 ## 精选项目
 
@@ -51,7 +67,7 @@ ORQEVIA 协调授权任务、模型与工具。Maxwell 聚焦运营分析，VELY
 | <img src="assets/identity-candidates/lam-flask-portfolio.svg" width="28" height="28" alt="" /> [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | 认证与 SQLite 课程作业 | [源码](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
 | <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> GitHub 主页 | 专业介绍与项目目录 | [源码](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
-[公开 UI 验收标准](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [全部十个仓库](https://github.com/AndrewLamSingapore?tab=repositories) · [项目证据与引擎目录](https://authority-engine-app.vercel.app/#repositories)
+[公开 UI 验收标准](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md)
 
 ## 合作
 
@@ -92,6 +108,6 @@ ORQEVIA 协调授权任务、模型与工具。Maxwell 聚焦运营分析，VELY
 
 ## 联系
 
-[讨论职位](https://authority-engine-app.vercel.app/contact?source=github&intent=role&lang=zh-CN) · [领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [中文作品集](https://authority-engine-app.vercel.app/zh-CN.html)。
+[领英](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [专业简报（英文）](https://authority-engine-app.vercel.app/professional-brief.html)。
 
 AI 辅助开发。源码、部署、验证及商业成果须分别确认。

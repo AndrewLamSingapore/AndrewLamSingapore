@@ -1,26 +1,16 @@
-<p align="center">
-  <a href="https://authority-engine-app.vercel.app/"><img src="assets/profile-banner.svg" alt="Andrew Lam — Operations intelligence and applied AI" width="100%" /></a>
-</p>
-
 # Andrew Lam
 
 > 简体中文：[README.zh-CN.md](README.zh-CN.md)
 
-## Open to employment — Operations Intelligence | Supply Chain Analytics | Applied AI
+## Operations intelligence and applied AI
 
 I draw on **20+ years in logistics and supply chain** to spot patterns and risks, using data and AI to inform staffing, workload and performance decisions. I work with Python, SQL, Power BI and Excel, and am training in Cloud Support & DevOps.
 
 **My first priority is employment.** I am seeking Singapore-based operations intelligence, supply-chain analytics, operations excellence, AI-enabled operations and cloud support opportunities. Industrial AI is my developing specialisation.
 
-[**Discuss a role**](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [**Professional brief**](https://authority-engine-app.vercel.app/professional-brief.html) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [Technical assessment](https://github.com/AndrewLamSingapore/authority-engine/blob/main/TECHNICAL_ASSESSMENT.md)
+[**Authority Engine — my portfolio and evidence**](https://authority-engine-app.vercel.app/) · [Discuss a role](https://authority-engine-app.vercel.app/contact?source=github&intent=role)
 
-### What I can bring to an employer
-
-| Business capability | Evidence |
-| --- | --- |
-| Operational judgment and performance visibility | [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-excel): 391 anonymised container jobs, 7 reporting periods, S$75,720 recorded revenue (dataset coverage, not verified savings or profit). |
-| Analytics and applied AI | [Credentials](https://authority-engine-app.vercel.app/about#credentials): RISE by BCG U, Capstone Top 2, Python Expert and Machine Learning Expert. |
-| Governed automation and software delivery | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia), [verification evidence](https://authority-engine-app.vercel.app/verification-centre.html) and [cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md). Synthetic evaluations and learning work are labelled separately from production results. |
+Good decisions start with evidence. My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-excel) covers 391 anonymised container jobs, 7 reporting periods and S$75,720 recorded revenue. This is dataset coverage, not verified savings or profit.
 
 <a name="selected-work"></a>
 <a name="my-work-and-study-journey"></a>
@@ -28,9 +18,17 @@ I draw on **20+ years in logistics and supply chain** to spot patterns and risks
 
 ## ORQEVIA and the intelligence ecosystem
 
-**Towards interconnected, accountable intelligence.** [The greater vision](https://github.com/AndrewLamSingapore/orqevia#the-greater-vision)
+Beyond agentic AI: building an interconnected intelligence ecosystem.
 
-Intelligence that acts. Results you can verify.
+### The Greater Vision
+
+ORQEVIA's ambition is to move artificial intelligence beyond isolated applications into an interconnected ecosystem capable of reasoning, acting, remembering, collaborating and verifying outcomes.
+
+**Beyond conversation.**  
+**Beyond isolated agents.**  
+**Towards interconnected, accountable intelligence.**
+
+[The greater vision](https://github.com/AndrewLamSingapore/orqevia#the-greater-vision)
 
 I am developing ORQEVIA to help turn human objectives into accountable outcomes. It coordinates authorised work across AI models and tools. Model Context Protocol (MCP) connects AI to tools and resources through a standard interface; command-line interfaces (CLI) support explicit engineering tasks. These capabilities are governed and undergo qualification.
 
@@ -38,9 +36,17 @@ The architecture identifies ORQEVIA Core, 21 registered agent identities, 36 Fab
 
 Across the independent ecosystem, Maxwell applies operational analytics; VELYQUA explores aquatic care; The Portal structures discovery; Living Worlds tests decisions in simulation; Sky Tablet investigates scientific and historical questions. Each application retains its own data, rules and release authority. Authority Engine presents the work and its evidence publicly.
 
-The next milestone is to demonstrate that cooperation improves accepted outcomes over isolated operation. Live interoperability, collective learning and autonomous improvement remain unverified.
+The next milestones are to qualify interoperability, task recovery, independent verification and results-based delivery. Live interoperability, collective learning and autonomous improvement remain unverified.
 
-[**Explore the ecosystem**](https://authority-engine-app.vercel.app/ecosystem-architecture.html) · [Try ORQEVIA](https://authority-engine-app.vercel.app/orqevia) · [Inspect synthetic receipts](https://authority-engine-app.vercel.app/verification-centre.html)
+[**Explore the ecosystem**](https://authority-engine-app.vercel.app/ecosystem-architecture.html)
+
+## SilverCare SG — team capstone
+
+My individual work focuses on HTTP security headers, persistent language, text-size and high-contrast preferences, keyboard and screen-reader accessibility, and the Get Help interface. This is a separate course team project, not an ORQEVIA component.
+
+The 13 December 2026 project record reported 23/23 Python tests passing, PR 12 merged, and pipeline 20261213.2 checks and plan passing. An independent public observation returned HTTP 200 with five security headers present. The exact deployed revision and accessibility effectiveness remain unverified.
+
+[Capstone presentation and evidence](https://authority-engine-app.vercel.app/#capstone) · [Public endpoint observation](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/50149859218)
 
 ## Selected projects
 
@@ -59,7 +65,7 @@ Choose a problem, try a demonstration or inspect its source.
 | <img src="assets/identity-candidates/lam-flask-portfolio.svg" width="28" height="28" alt="" /> [Flask Portfolio](https://lamportfolio.pythonanywhere.com/) | Authentication and SQLite coursework | [Source](https://github.com/AndrewLamSingapore/lam-flask-portfolio) |
 | <img src="assets/identity-candidates/andrew-lam.svg" width="28" height="28" alt="" /> GitHub profile | Professional introduction and project directory | [Source](https://github.com/AndrewLamSingapore/AndrewLamSingapore) |
 
-[Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md) · [All ten repositories](https://github.com/AndrewLamSingapore?tab=repositories) · [Project evidence and engine directory](https://authority-engine-app.vercel.app/#repositories)
+[Public UI acceptance criteria](docs/ecosystem/PUBLIC-UI-ACCEPTANCE-20261205.md)
 
 ## Collaboration
 
@@ -101,7 +107,7 @@ Offline synthetic communication experiments, not a production LLM network. The [
 
 ## Connect
 
-[Discuss a role](https://authority-engine-app.vercel.app/contact?source=github&intent=role) · [LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [Professional portfolio](https://authority-engine-app.vercel.app/).
+[LinkedIn](https://www.linkedin.com/in/lam-teck-sing-andrew-79886719/) · [Professional brief](https://authority-engine-app.vercel.app/professional-brief.html).
 
 AI-assisted projects. Source, deployment, validation and commercial outcomes are distinct.
 
