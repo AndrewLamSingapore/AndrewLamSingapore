@@ -64,7 +64,7 @@ jobs:
           printf '%s\n' "PASS: $REPOSITORY $REVISION (bounded source checks)" | tee ../evidence/result.txt
       - name: Preserve receipts even when a check fails
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: reproduction-${{ matrix.repository }}
           path: evidence/
@@ -127,7 +127,7 @@ jobs:
               raise SystemExit("Historical Flask browser gate failed")
           PY
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: historical-flask-browser
           path: evidence/

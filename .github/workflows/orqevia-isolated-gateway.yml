@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/oq-home" "$RUNNER_TEMP/oq-data"
           sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" CI=true PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$RUNNER_TEMP/oq-qualification/bin/python" -m pytest -q --junitxml=orqevia-gateway-results.xml tests/test_gateway_qualification.py tests/test_gateway_receipts.py tests/test_integration_identity.py tests/test_integration_credential_lifecycle.py tests/test_integration_tenant_records.py tests/test_portal_api.py tests/test_velyqua_api.py tests/test_portfolio_relay.py tests/test_trust_fabric_v1.py tests/test_observability_health.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: orqevia-gateway-results

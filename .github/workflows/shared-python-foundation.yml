@@ -80,7 +80,7 @@ jobs:
           cp "$RUNNER_TEMP/lam-release-requirements.txt" "$RUNNER_TEMP/lam-wheel-a/requirements.txt"
           (cd "$RUNNER_TEMP/lam-wheel-a" && sha256sum *.whl > SHA256SUMS)
           python -m pip freeze > "$RUNNER_TEMP/lam-wheel-a/build-tools.txt"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: lam-core-0.1.0-candidate-${{ matrix.replica }}
           path: ${{ runner.temp }}/lam-wheel-a/

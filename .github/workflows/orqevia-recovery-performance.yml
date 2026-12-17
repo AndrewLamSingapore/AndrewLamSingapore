@@ -35,7 +35,7 @@ jobs:
         working-directory: candidate
         run: |
           sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" PYTHONPATH="$PWD" CI=true "$RUNNER_TEMP/oq-benchmark/bin/python" ../scripts/orqevia-recovery-performance.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: orqevia-recovery-performance

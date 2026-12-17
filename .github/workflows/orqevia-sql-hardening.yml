@@ -38,7 +38,7 @@ jobs:
         working-directory: candidate
         run: |
           sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i HOME="$RUNNER_TEMP/oq-home" TMPDIR="$RUNNER_TEMP/oq-data" PATH="$PATH" CI=true PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$RUNNER_TEMP/oq-tests/bin/python" -m pytest -q --junitxml=sql-results.xml tests/test_agent_coaching.py tests/test_background_admission.py tests/test_job_queue.py tests/test_offline_survival.py tests/test_coaching_execution_budgets.py tests/test_coaching_observation.py tests/test_coaching_output_contract.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: orqevia-sql-candidate-evidence
