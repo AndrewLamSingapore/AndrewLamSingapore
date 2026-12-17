@@ -324,49 +324,7 @@ async def inspect_stateful_controls(page, name, url, controls):
             return
         summary = detail.locator(":scope > summary").first
         if not await summary.count() or not await summary.is_visible():
-            if name == "authority-engine" and await detail.evaluate("e => e.matches('#site-navigation .v2-project-menu') && !e.getClientRects().length"):
-                # The V2 header keeps the same Projects disclosure inside a
-                # responsive navigation panel. Exercise both nested states.
-                async def mobile_menu():
-                    expected = await detail.locator("a[href]").evaluate_all("nodes => nodes.map(a=>a.getAttribute('href'))")
-                    assert set(expected) == {"/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"}, expected
-                    toggle = page.locator("button.v2-menu-toggle[aria-controls='site-navigation']")
-                    nav = page.locator("#site-navigation")
-                    await toggle.click(timeout=3000)
-                    await nav.wait_for(state="visible", timeout=3000)
-                    assert await toggle.get_attribute("aria-expanded") == "true"
-                    await summary.click(timeout=3000)
-                    assert await detail.evaluate("e=>e.open")
-                    found = []
-                    for href in expected:
-                        link = detail.locator("a[href='"+href+"']")
-                        assert await link.count() == 1 and await link.is_visible(), href
-                        assert (await link.inner_text()).strip(), href
-                        await link.click(trial=True, timeout=3000)
-                        found.append(href)
-                    await detail.locator("a").first.focus()
-                    await page.keyboard.press("Escape")
-                    # Escape closes the innermost disclosure first, restoring
-                    # focus to its summary while the outer navigation stays open.
-                    await page.wait_for_function("() => !document.querySelector('#site-navigation .v2-project-menu').open", timeout=3000)
-                    assert await summary.evaluate("e => document.activeElement === e")
-                    assert await nav.is_visible()
-                    assert await toggle.get_attribute("aria-expanded") == "true"
-                    await page.keyboard.press("Escape")
-                    await nav.wait_for(state="hidden", timeout=3000)
-                    assert await toggle.get_attribute("aria-expanded") == "false"
-                    assert await toggle.evaluate("e => document.activeElement === e")
-                    assert not await detail.evaluate("e=>e.open")
-                    await toggle.click(timeout=3000)
-                    await summary.click(timeout=3000)
-                    await detail.locator("a[href='/orqevia']").click(timeout=3000)
-                    await page.wait_for_url("**/orqevia", timeout=10000)
-                    await nav.wait_for(state="hidden", timeout=3000)
-                    await reset()
-                    return {"equivalent_project_links":found,"nested_escape_focus_restored":True,"outer_escape_focus_restored":True,"route_activation":"/orqevia","restored":True}
-                await record("authority_mobile_navigation", "desktop Projects menu responsive replacement", mobile_menu)
-            else:
-                evidence.append({"kind":"native_details","passed":False,"error":"summary absent or not visible; state requires review"})
+            evidence.append({"kind":"native_details","passed":False,"error":"summary absent or not visible; state requires review"})
             return
         label = (await summary.inner_text())[:160]
         before = await detail.evaluate("e => e.open")
@@ -456,6 +414,51 @@ async def inspect_stateful_controls(page, name, url, controls):
                 assert await opener.evaluate("e=>e===document.activeElement"), "drawer focus not restored"
             return {"close_button":True,"escape":True,"focus_restored":True}
         await record("portal_drawer", "public archive card", drawer)
+    # Keep disclosure diagnostics above. Unexpected disclosures fail explicitly.
+    await reset()
+    async def public_content_visibility():
+        count = await page.locator("details").count()
+        assert count == 0, f"{name}: {count} native disclosures require visibility review"
+        return {"native_disclosures":count,"scope":"initial public content, not private or unavailable interactive states"}
+    await record("public_content_visibility", name, public_content_visibility)
+    expected_navigation = {
+        "authority-engine": (".v2-visible-header nav", ["/","/cinematic","/evidence","/about","/public-browser-evidence.html","/contact","/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"]),
+        "the-portal": (".public-more-links", ["/local-discovery","/#howToRead","/living","/inhabitants","https://github.com/AndrewLamSingapore/the-portal"]),
+        "portal-observatory": (".public-more-links", ["/ai-biology","/living","https://github.com/AndrewLamSingapore/the-portal"]),
+    }
+    if name in expected_navigation:
+        async def visible_navigation():
+            selector, expected = expected_navigation[name]
+            for href in expected:
+                link = page.locator(selector).locator("a[href='"+href+"']")
+                assert await link.count() == 1, href
+                assert await link.is_visible() and (await link.inner_text()).strip(), href
+                assert await link.evaluate("e => {const r=e.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1}"), href
+                await link.click(trial=True, timeout=3000)
+                await link.focus()
+                assert await link.evaluate("e=>e===document.activeElement"), href
+            if name == "authority-engine":
+                assert await page.locator(".v2-visible-header .v2-menu-toggle").count() == 0
+                ecosystem = page.locator(".v2-visible-header nav a[href$='#builds']")
+                assert await ecosystem.count() == 1 and await ecosystem.is_visible()
+                link = page.locator(".v2-project-navigation a[href='/orqevia']")
+                await link.focus()
+                await page.keyboard.press("Enter")
+                await page.wait_for_url("**/orqevia", timeout=10000)
+                await reset()
+            return {"visible_destinations":expected,"keyboard_focus":True,"pointer_trial":True}
+        await record("visible_public_navigation", name, visible_navigation)
+    if name == "living-worlds-practice":
+        async def visible_practice_guide():
+            guide = page.locator("#practice-guide")
+            heading = guide.get_by_role("heading", name="Learn to play")
+            assert await heading.is_visible() and await guide.locator("p").is_visible()
+            assert await page.locator(".chapter-nav").is_visible()
+            action = guide.get_by_role("button", name="Begin at the Gatehouse")
+            assert await action.is_visible()
+            await action.click(trial=True, timeout=3000)
+            return {"guide_visible":True,"independent_commands_visible":True}
+        await record("visible_practice_guide", name, visible_practice_guide)
     return evidence
 
 
@@ -792,7 +795,7 @@ async def main():
     stateful = [x for r in results for x in r.get("stateful_interactions", [])]
     children = [c for x in stateful if isinstance(x.get("details"), list) for c in x["details"]]
     targeted = {}
-    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("native_details_open", 144), ("native_details_restore", 144), ("authority_mobile_navigation", 4)):
+    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("public_content_visibility", 120), ("visible_public_navigation", 24), ("visible_practice_guide", 8)):
         tests = [x for x in stateful if x["kind"] == kind]
         targeted[kind] = {"passed":sum(x["passed"] for x in tests), "total":len(tests), "minimum":minimum}
     report["stateful_summary"] = {
@@ -803,7 +806,23 @@ async def main():
         "incomplete_product_captures":sum("stateful_interactions" not in r for r in results if not r["project"].startswith("github-")),
         "targeted":targeted,
     }
+    # Exact route/configuration coverage prevents missing routes or duplicates.
+    visibility_expected = {
+        "public_content_visibility": {k for k in DESTINATIONS if not k.startswith("github-")},
+        "visible_public_navigation": {"authority-engine", "the-portal", "portal-observatory"},
+        "visible_practice_guide": {"living-worlds-practice"},
+    }
+    visibility_coverage = {}
+    for kind, projects in visibility_expected.items():
+        expected = {(project, engine, width, scheme) for project in projects
+                    for engine in ("chromium", "webkit") for width in (390, 1440)
+                    for scheme in ("light", "dark")}
+        observations = [(r["project"], r["engine"], r["viewport"][0], r["requested_color_scheme"])
+                        for r in results for x in r.get("stateful_interactions", []) if x["kind"] == kind]
+        visibility_coverage[kind] = len(observations) == len(expected) and set(observations) == expected
+    report["visibility_coverage"] = visibility_coverage
     report["targeted_stateful_acceptance"] = (
+        all(visibility_coverage.values()) and
         report["stateful_summary"]["incomplete_product_captures"] == 0 and
         report["stateful_summary"]["exposed_child_actionability_failed"] == 0 and
         report["stateful_summary"]["passed"] == report["stateful_summary"]["total"] and
@@ -812,6 +831,7 @@ async def main():
         all(t["total"] >= t["minimum"] and t["passed"] == t["total"] for t in targeted.values())
     )
     print("STATEFUL_INTERACTION_SUMMARY", json.dumps(report["stateful_summary"], sort_keys=True), flush=True)
+    print("VISIBILITY_COVERAGE", json.dumps(visibility_coverage, sort_keys=True), flush=True)
     print("TARGETED_STATEFUL_ACCEPTANCE", report["targeted_stateful_acceptance"], flush=True)
     report["interaction_counts"] = interaction_counts
     report["interaction_scope"] = "Diagnostic stage; distinguish actual native interactions from trial-only actionability, link HTTP status and outstanding behavior. Existing render/accessibility/journey gates unchanged."
