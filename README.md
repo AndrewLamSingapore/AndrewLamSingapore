@@ -8,7 +8,7 @@
 
 ## Open to employment — Operations Intelligence | Supply Chain Analytics | Applied AI
 
-I help logistics and supply-chain teams use operating records to understand workload, performance and resource needs. **20+ years of operations experience**, with Python, SQL, Power BI and Excel. Cloud Support & DevOps training is in progress.
+I draw on **20+ years in logistics and supply chain** to spot patterns and risks, using data and AI to inform staffing, workload and performance decisions. I work with Python, SQL, Power BI and Excel, and am training in Cloud Support & DevOps.
 
 **My first priority is employment.** I am seeking Singapore-based operations intelligence, supply-chain analytics, operations excellence, AI-enabled operations and cloud support opportunities. Industrial AI is my developing specialisation.
 
@@ -18,7 +18,7 @@ I help logistics and supply-chain teams use operating records to understand work
 
 | Business capability | Evidence |
 | --- | --- |
-| Logistics operations and performance visibility | [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-excel): 391 anonymised container jobs, 7 reporting periods, S$75,720 recorded revenue (dataset coverage, not verified savings or profit). |
+| Operational judgment and performance visibility | [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-excel): 391 anonymised container jobs, 7 reporting periods, S$75,720 recorded revenue (dataset coverage, not verified savings or profit). |
 | Analytics and applied AI | [Credentials](https://authority-engine-app.vercel.app/about#credentials): RISE by BCG U, Capstone Top 2, Python Expert and Machine Learning Expert. |
 | Governed automation and software delivery | [ORQEVIA](https://authority-engine-app.vercel.app/orqevia), [verification evidence](https://authority-engine-app.vercel.app/verification-centre.html) and [cloud engineering lab](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/docs/CLOUD-ENGINEERING-LAB.md). Synthetic evaluations and learning work are labelled separately from production results. |
 
@@ -28,7 +28,7 @@ I help logistics and supply-chain teams use operating records to understand work
 
 ## Selected projects
 
-Open a demonstration or inspect its source.
+Start with a business problem, try a demonstration or inspect its source.
 
 | Project | Purpose | Source |
 | --- | --- | --- |
