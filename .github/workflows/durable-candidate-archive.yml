@@ -4,78 +4,24 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/durable-candidate-archive.yml'
-      - 'scripts/durable-candidate-archive.py'
       - 'scripts/verify-durable-candidate-archive.py'
+      - 'docs/qualification/candidates/20261209/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/durable-candidate-archive.yml'
       - 'scripts/verify-durable-candidate-archive.py'
+      - 'docs/qualification/candidates/20261209/**'
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
-  prepare:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - name: Retrieve only pinned evidence artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh run download 48215576827 --name orqevia-integrated-candidate --dir candidate-inputs/orqevia
-          gh run download 48214079815 --name portal-rendering-candidate --dir candidate-inputs/portal
-          gh run download 48214851678 --name portal-living-rendering-candidate --dir candidate-inputs/living
-          gh run download 48208929491 --name clean-dependency-evidence --dir candidate-inputs/dependencies
-      - name: Select and independently verify retained evidence
-        run: python scripts/durable-candidate-archive.py
-      - name: Retrieve pinned consolidated release patches
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh run download 48218571520 --name velyqua-consolidated-release-evidence --dir release-inputs/velyqua
-          gh run download 48218985783 --name portal-consolidated-release-evidence --dir release-inputs/portal
-          gh run download 48235866099 --name studio-browser-evidence --dir release-inputs/studio
-          gh run download 48235789158 --name living-homepage-csp-evidence --dir release-inputs/living
-      - name: Verify and assemble all eleven selected files
-        run: |
-          python3 scripts/consolidated-release-evidence.py
-          python3 scripts/verify-durable-candidate-archive.py --assemble
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: selected-durable-candidate-archive
-          path: docs/qualification/candidates/20261209/
-          retention-days: 14
-          if-no-files-found: error
-  stage:
-    needs: prepare
-    if: github.repository == 'AndrewLamSingapore/AndrewLamSingapore' && github.ref == 'refs/heads/main' && github.ref_protected && github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: selected-durable-candidate-archive
-          path: docs/qualification/candidates/20261209/
-      - name: Verify exact bytes and stage for review only
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 scripts/verify-durable-candidate-archive.py
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- docs/qualification/candidates/20261209/
-          git diff --cached --quiet && exit 1
-          git commit -m 'Preserve verified historical qualification evidence'
-          git push origin HEAD:refs/heads/archive/qualified-evidence-20261209
+      - name: Verify committed historical evidence offline
+        run: python3 scripts/verify-durable-candidate-archive.py
