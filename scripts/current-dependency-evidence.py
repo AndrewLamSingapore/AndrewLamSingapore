@@ -161,7 +161,7 @@ def pwa_lock(row):
         for entry in entries[1:]:
             header, _, details = entry.partition("\n")
             match = re.fullmatch(r"'?(@?[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?)@([0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?)'?:", header)
-            if not match or not re.search(r"^    resolution: \{integrity: sha512:[A-Za-z0-9+/=]+\}$", details, re.M):
+            if not match or not re.search(r"^    resolution: \{integrity: sha512-[A-Za-z0-9+/=]+\}$", details, re.M):
                 raise ValueError("unsupported pnpm package entry")
             pair = match.groups()
             if pair in keys:
