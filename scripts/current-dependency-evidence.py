@@ -11,6 +11,7 @@ from pathlib import Path
 
 # Current source snapshot, not a claim that every revision is live.
 PINS = {
+    "AndrewLamSingapore": ("eac285100e11d61adeac58aef4040b4ab1339b10", []),
     "authority-engine": ("3b37122d62a81c6f580f1bcb7cd8689ca5bbd87b", ["", "studio"]),
     "velyqua": ("1aee4d6e614464c96b54fdfc6f8b568718682399", [""]),
     "velyqua-website": ("e133f94f51f8aff21a6d5f1f65f7f01bbdde896a", [""]),
@@ -178,9 +179,10 @@ def pwa_lock(row):
     row["locked_pairs"] = osv(pairs, "npm")
     row["qualification"] = "All exact package entries across both committed pnpm documents, including package-manager packages; no install or runtime reachability inference."
 
-def maxwell(row):
-    data = tomllib.loads(get("maxwell-operations-toolkit","pyproject.toml",row).decode())
-    if data["project"]["dependencies"] != [] or data["project"].get("optional-dependencies"):
+def dependency_free_python(row):
+    data = tomllib.loads(get(row["repository"],row["target"],row).decode())
+    project = data["project"]
+    if project["dependencies"] != [] or project.get("optional-dependencies") or {"dependencies", "optional-dependencies"} & set(project.get("dynamic", [])):
         raise ValueError("new runtime dependency inventory requires audit")
     row["declared_runtime_dependencies"] = 0
     row["qualification"] = "No declared Python runtime dependencies; unpinned build tooling, Python standard library and environment outside this check."
@@ -210,7 +212,8 @@ observe("orqevia","uv.lock and requirements manifests",orqevia)
 for path in ("requirements-local-intelligence.lock", "requirements.runtime-overlay-linux.lock"):
     observe("orqevia", path, lambda row,path=path:python_lock(path,row))
 observe("orqevia","clients/pwa/pnpm-lock.yaml",pwa_lock)
-observe("maxwell-operations-toolkit","pyproject.toml",maxwell)
+observe("maxwell-operations-toolkit","pyproject.toml",dependency_free_python)
+observe("AndrewLamSingapore","engineering/python/lam-core/pyproject.toml",dependency_free_python)
 observe("lam-flask-portfolio","requirements manifests",flask_coursework)
 report = {
     "observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -222,5 +225,5 @@ report = {
 Path("current-dependency-evidence.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print("DEPENDENCY_EVIDENCE_SUMMARY",json.dumps({k:report[k] for k in ("targets","observed")}),flush=True)
 # A successful workflow means the advisory observation completed, not zero findings.
-if report["targets"] != 13 or report["observed"] != 13:
+if report["targets"] != 14 or report["observed"] != 14:
     raise SystemExit("Incomplete dependency evidence")
