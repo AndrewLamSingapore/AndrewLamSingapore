@@ -88,6 +88,22 @@
       "run": 48235789158,
       "artifact": 16252408546,
       "checksum_basis": "original qualification checksum"
+    },
+    {
+      "path": "the-portal/portal-final-rendering.patch",
+      "sha256": "c8fb122cb0a5296fe592be7f15587c2d5fb2ba362c0bb59863209804566bfb1d",
+      "bytes": 15710,
+      "run": 48237646244,
+      "artifact": 16252546716,
+      "checksum_basis": "original qualification checksum"
+    },
+    {
+      "path": "the-portal/candidate-tree.txt",
+      "sha256": "46a1d7a8f5bb15092ee61dae4e7128e19ca9e01832212cdacb00b7006ec75e00",
+      "bytes": 41,
+      "run": 48237646244,
+      "artifact": 16252546716,
+      "checksum_basis": "recovered bytes"
     }
   ]
 }
