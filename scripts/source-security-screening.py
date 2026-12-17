@@ -18,6 +18,11 @@ findings=[]
 skips=collections.Counter()
 files=collections.Counter()
 parse_failures=[]
+coverage=[]
+
+def exclude(path,reason):
+    skips[reason]+=1
+    coverage.append({"path":path,"status":"excluded","reason":reason})
 # Match locations only. These patterns are review indicators, not proof of exploitability.
 rules={
  "js-dynamic-evaluation":re.compile(r"\b(?:eval|Function)\s*\("),
@@ -49,20 +54,21 @@ for rel in tracked:
     p=root/rel
     parts=Path(rel).parts
     if p.is_symlink():
-        skips["symlink"]+=1;continue
+        exclude(rel,"symlink");continue
     if any(x in {"node_modules",".venv","vendor","dist","build",".next","coverage","__pycache__"} for x in parts):
-        skips["generated-or-vendor-directory"]+=1;continue
-    if p.suffix.lower() not in {".py",".js",".mjs",".cjs",".jsx",".ts",".tsx",".html",".json",".yaml",".yml",".toml",".env",".sh",".ps1",".sql",".md",".txt",".csv",".ini",".cfg",".xml",".cmd",".bat",".lock"} and not p.name.startswith(".env") and p.name not in {"Dockerfile","Makefile"}:
-        skips["outside-selected-text-types"]+=1;continue
+        exclude(rel,"generated-or-vendor-directory");continue
+    if p.suffix.lower() not in {".py",".js",".mjs",".cjs",".jsx",".ts",".tsx",".html",".css",".scss",".svg",".json",".yaml",".yml",".toml",".env",".sh",".ps1",".sql",".md",".txt",".csv",".ini",".cfg",".xml",".cmd",".bat",".lock"} and not p.name.startswith(".env") and p.name not in {"Dockerfile","Makefile"}:
+        exclude(rel,"outside-selected-text-types");continue
     if p.name in {"package-lock.json","pnpm-lock.yaml","yarn.lock"}:
-        skips["dependency-lock-separately-audited"]+=1;continue
+        exclude(rel,"dependency-lock-separately-audited");continue
     if not p.is_file() or p.stat().st_size>2_000_000:
-        skips["non-file-or-size-limit"]+=1;continue
+        exclude(rel,"non-file-or-size-limit");continue
     try: source=p.read_text(encoding="utf-8")
     except UnicodeError:
-        skips["non-utf8"]+=1;continue
+        exclude(rel,"non-utf8");continue
     scope=scope_for(parts)
     files[scope]+=1
+    coverage.append({"path":rel,"status":"screened","scope":scope,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
     suffix=p.suffix.lower()
     for number,line in enumerate(source.splitlines(),1):
         if secret_rule.search(line):emit(rel,number,"credential-shaped-literal",scope)
@@ -89,13 +95,16 @@ for rel in tracked:
             emit(rel,node.lineno,"python-tls-validation-review",scope)
         if name=="ssl._create_unverified_context":
             emit(rel,node.lineno,"python-tls-validation-review",scope)
+coverage.sort(key=lambda x:x["path"])
+if len(coverage)!=sum(bool(path) for path in tracked) or len({item["path"] for item in coverage})!=len(coverage):
+    raise SystemExit("Incomplete tracked-path coverage")
 findings.sort(key=lambda x:(x["path"],x["line"],x["rule"]))
 counts=collections.Counter((f["scope"],f["rule"]) for f in findings)
 report={"repository":repo,"revision":revision,"scope":"Static regex/AST indicators in selected tracked code, config and documentation; not taint analysis, secret verification, reachability, history scan, private config, or vulnerability certification. No product execution. Test/tool/demo labels are heuristic. Values omitted.",
-"screened_files":dict(files),"excluded_paths":dict(skips),"python_parse_failures":parse_failures,
+"tracked_paths":len(coverage),"path_coverage":coverage,"screened_files":dict(files),"excluded_paths":dict(skips),"python_parse_failures":parse_failures,
 "indicator_counts":[{"scope":s,"rule":r,"count":n} for (s,r),n in sorted(counts.items())],"findings":findings}
 out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps(report,indent=2),encoding="utf-8")
-print("SOURCE_SCREEN_SUMMARY",json.dumps({k:v for k,v in report.items() if k!="findings"}),flush=True)
+print("SOURCE_SCREEN_SUMMARY",json.dumps({k:v for k,v in report.items() if k not in {"findings","path_coverage"}}),flush=True)
 if not files or parse_failures:
     raise SystemExit("Incomplete syntax coverage; inspect report")
