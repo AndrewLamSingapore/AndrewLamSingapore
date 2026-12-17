@@ -26,9 +26,19 @@ I draw on **20+ years in logistics and supply chain** to spot patterns and risks
 <a name="my-work-and-study-journey"></a>
 <a name="supporting-innovation-portfolio"></a>
 
+## ORQEVIA and the intelligence ecosystem
+
+**One coordinator. Independent systems. Evidence you can inspect.**
+
+ORQEVIA coordinates authorised work across AI models and tools. Maxwell applies operational analytics; VELYQUA explores aquatic care; The Portal structures discovery; Living Worlds tests decisions in simulation; Sky Tablet investigates scientific and historical questions. Each application retains its own data, rules and release authority. Authority Engine presents the work and its evidence publicly.
+
+The next milestone is to demonstrate that cooperation improves accepted outcomes over isolated operation. Live interoperability, collective learning and autonomous improvement remain unverified.
+
+[**Explore the ecosystem**](https://authority-engine-app.vercel.app/ecosystem-architecture.html) · [Try ORQEVIA](https://authority-engine-app.vercel.app/orqevia) · [Inspect synthetic receipts](https://authority-engine-app.vercel.app/verification-centre.html)
+
 ## Selected projects
 
-Start with a business problem, try a demonstration or inspect its source.
+Choose a problem, try a demonstration or inspect its source.
 
 | Project | Purpose | Source |
 | --- | --- | --- |
