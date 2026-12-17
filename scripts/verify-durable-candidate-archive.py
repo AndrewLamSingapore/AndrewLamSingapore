@@ -1,5 +1,4 @@
-"""Verify the exact selected historical evidence before staging; never apply patches."""
-import argparse
+"""Read-only integrity verification of permanently archived historical evidence."""
 import hashlib
 import json
 from pathlib import Path
@@ -19,15 +18,7 @@ EXPECTED = (
     ("release/living-homepage.patch", "614c886602141e94ab170f9198dd99a3e6afef6bc90084fb0f03b6ed3ae03476", 48235789158, 16252408546),
 )
 
-def verify(assemble=False):
-    if assemble:
-        (ROOT / "release").mkdir(exist_ok=True)
-        for name, _, _, _ in EXPECTED:
-            if name.startswith("release/"):
-                src = Path("release-evidence") / Path(name).name
-                if not src.is_file() or src.is_symlink():
-                    raise ValueError(f"Invalid release evidence: {name}")
-                (ROOT / name).write_bytes(src.read_bytes())
+def verify():
     entries = []
     allowed = {"index.json", *(row[0] for row in EXPECTED)}
     actual = set()
@@ -52,13 +43,9 @@ def verify(assemble=False):
         "scope": "Historical isolated qualification evidence only; not deployed source or release authorization.",
         "entries": entries,
     }, indent=2) + "\n").encode("utf-8")
-    if assemble:
-        (ROOT / "index.json").write_bytes(index)
     if (ROOT / "index.json").read_bytes() != index:
         raise ValueError("Evidence index mismatch")
     print(f"Verified {len(entries)} selected evidence files")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--assemble", action="store_true")
-    verify(parser.parse_args().assemble)
+    verify()
