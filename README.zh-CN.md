@@ -22,6 +22,16 @@
 <a name="my-work-and-study-journey"></a>
 <a name="supporting-innovation-portfolio"></a>
 
+## ORQEVIA 奥启维亚与智能生态
+
+**统一协调，应用独立，证据可查。**
+
+ORQEVIA 协调授权任务、模型与工具。Maxwell 聚焦运营分析，VELYQUA 聚焦水族照护，The Portal 探索研究问题，Living Worlds 模拟决策，Sky Tablet 探索科学与历史。各应用保留自身数据、规则与发布权限；Authority Engine 是公开作品集与证据中心。
+
+下一阶段将检验协作能否优于独立运行。实时跨系统互操作、集体学习与自主改进尚需验证。
+
+[**了解生态架构**](https://authority-engine-app.vercel.app/ecosystem-architecture.html#chinese) · [体验 ORQEVIA](https://authority-engine-app.vercel.app/orqevia?lang=zh-CN) · [查看合成验证证据（英文）](https://authority-engine-app.vercel.app/verification-centre.html)
+
 ## 精选项目
 
 | 项目 | 用途 | 源码 |
