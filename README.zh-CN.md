@@ -24,6 +24,10 @@
 
 ## ORQEVIA 奥启维亚与智能生态
 
+**超越 AI 智能体：构建互联智能生态。** ORQEVIA 的设计目标是将人的需求转化为可核验的成果。模型上下文协议（MCP）为 AI 连接工具与资源提供标准接口，命令行接口（CLI）支持明确的工程任务；连接本身并不授予执行权限。架构包括 ORQEVIA Core、21 个已登记智能体身份、36 个 Fabric 契约、Academy、Library、God’s Eye、Trust Fabric、DOT 和 ORQEVIA Studio。拟议的成果即服务（RaaS）模式以约定并验收的成果为计费依据，而非模型调用次数；商业运营尚未建立，完整生产 MCP 互操作仍需验证。
+
+[战略方向](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md) · [MCP 与 CLI 验证范围](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/audits/2026-12-10/CLI-MCP-QUALIFICATION.md)。
+
 **统一协调，应用独立，证据可查。**
 
 ORQEVIA 协调授权任务、模型与工具。Maxwell 聚焦运营分析，VELYQUA 聚焦水族照护，The Portal 探索研究问题，Living Worlds 模拟决策，Sky Tablet 探索科学与历史。各应用保留自身数据、规则与发布权限；Authority Engine 是公开作品集与证据中心。

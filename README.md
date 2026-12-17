@@ -28,9 +28,15 @@ I draw on **20+ years in logistics and supply chain** to spot patterns and risks
 
 ## ORQEVIA and the intelligence ecosystem
 
-**One coordinator. Independent systems. Evidence you can inspect.**
+**Beyond agentic AI: building an interconnected intelligence ecosystem.**
 
-ORQEVIA coordinates authorised work across AI models and tools. Maxwell applies operational analytics; VELYQUA explores aquatic care; The Portal structures discovery; Living Worlds tests decisions in simulation; Sky Tablet investigates scientific and historical questions. Each application retains its own data, rules and release authority. Authority Engine presents the work and its evidence publicly.
+Intelligence that acts. Results you can verify.
+
+I am developing ORQEVIA to help turn human objectives into accountable outcomes. It coordinates authorised work across AI models and tools. Model Context Protocol (MCP) connects AI to tools and resources through a standard interface; command-line interfaces (CLI) support explicit engineering tasks. These capabilities are governed and undergo qualification.
+
+The architecture identifies ORQEVIA Core, 21 registered agent identities, 36 Fabric contracts, Academy, Library, God’s Eye, Trust Fabric, DOT and ORQEVIA Studio. The proposed Results as a Service (RaaS) model focuses on agreed, accepted outcomes instead of model calls; commercial operation is not established. [Strategic mission](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md) · [MCP and CLI qualification](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/audits/2026-12-10/CLI-MCP-QUALIFICATION.md).
+
+Across the independent ecosystem, Maxwell applies operational analytics; VELYQUA explores aquatic care; The Portal structures discovery; Living Worlds tests decisions in simulation; Sky Tablet investigates scientific and historical questions. Each application retains its own data, rules and release authority. Authority Engine presents the work and its evidence publicly.
 
 The next milestone is to demonstrate that cooperation improves accepted outcomes over isolated operation. Live interoperability, collective learning and autonomous improvement remain unverified.
 
