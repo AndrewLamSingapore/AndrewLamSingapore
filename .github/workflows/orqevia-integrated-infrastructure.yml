@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   infrastructure:
     runs-on: ubuntu-24.04
@@ -44,16 +43,24 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = 88ac6388a82a93efa8c4129098c3c1175bd27664
           python -m pip install --only-binary=:all: -r requirements.txt 'psycopg[binary]==3.3.9'
-      - name: Retrieve and apply exact previously qualified integrated patch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check out durable historical candidate
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: AndrewLamSingapore/AndrewLamSingapore
+          ref: 1dbca204f50a56010ee34d9be256d40d0925c092
+          path: archive
+          sparse-checkout: docs/qualification/candidates/20261209/orqevia
+          persist-credentials: false
+      - name: Verify and stage the archived exact integrated patch
         run: |
           set -euo pipefail
+          patch="$GITHUB_WORKSPACE/archive/docs/qualification/candidates/20261209/orqevia/integrated.patch"
+          printf '%s\n' "b4faa705877f0ef646185595b3f53db6ac8a3683d4f3865dfe42f538d5a3c7b9  $patch" | sha256sum -c -
+          test "$(wc -c < "$patch")" = 8184
           mkdir -p "$RUNNER_TEMP/integrated/evidence"
-          gh run download 48215576827 --repo AndrewLamSingapore/AndrewLamSingapore --name orqevia-integrated-candidate --dir "$RUNNER_TEMP/integrated/evidence"
-          cd "$RUNNER_TEMP/integrated"
-          sha256sum -c evidence/integrated.patch.sha256
-        # Patch check below runs separately with no GitHub token environment.
+          cp "$patch" "$RUNNER_TEMP/integrated/evidence/integrated.patch"
+          # Remove the nested archive checkout before diff and qualification.
+          rm -rf "$GITHUB_WORKSPACE/archive"
       - name: Verify and apply integrated candidate
         run: |
           set -euo pipefail
