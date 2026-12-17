@@ -1,0 +1,63 @@
+{
+  "name": "velyqua",
+  "version": "0.4.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "web": "expo start --web",
+    "build": "expo export --platform web --output-dir dist && node scripts/prepare-pwa.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run && node --test scripts/prime-relay-contract.cjs scripts/telemetry-contract.cjs prototype/analysis/telemetry-preflight-contract.cjs && node scripts/spine-policy-contract.cjs",
+    "verify": "node scripts/portfolio-contract-integrity.mjs && npm run typecheck && npm run check:server && npm test",
+    "export:ios": "expo export --platform ios --output-dir dist",
+    "release:check": "npm run verify && npm run export:ios",
+    "smoke:production": "node scripts/production-smoke.cjs",
+    "check:server": "node --check api/health.js && node --check api/prime.js && node --check api/_spine.js && node --check api/_telemetry.js && node --check api/spine.js && node --check api/device.js && node --check api/generated/portfolio-contracts.cjs && node --check scripts/prepare-pwa.cjs && node --check scripts/spine-policy-contract.cjs && node --check scripts/telemetry-contract.cjs && node --check scripts/production-smoke.cjs"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/netinfo": "^12.0.1",
+    "@supabase/supabase-js": "2.120.0",
+    "expo": "~57.0.23",
+    "expo-auth-session": "~57.0.12",
+    "expo-crypto": "~57.0.3",
+    "expo-file-system": "~57.0.2",
+    "expo-linking": "~57.0.12",
+    "expo-secure-store": "~57.0.4",
+    "expo-sharing": "~57.0.19",
+    "expo-sqlite": "~57.0.4",
+    "expo-status-bar": "~57.0.1",
+    "expo-web-browser": "~57.0.3",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-url-polyfill": "^4.0.0",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "~19.2.2",
+    "typescript": "~5.9.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "image-size": "2.0.2",
+    "@xmldom/xmldom": "0.8.15",
+    "plist": {
+      "@xmldom/xmldom": "0.9.12"
+    },
+    "uuid": "11.1.1",
+    "@expo/fingerprint": {
+      "minimatch": "11.0.12"
+    },
+    "glob": {
+      "minimatch": "11.0.12"
+    }
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
