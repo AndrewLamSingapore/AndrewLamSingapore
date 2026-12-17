@@ -11,15 +11,15 @@ from pathlib import Path
 
 # Current source snapshot, not a claim that every revision is live.
 PINS = {
-    "AndrewLamSingapore": ("eac285100e11d61adeac58aef4040b4ab1339b10", []),
-    "authority-engine": ("3b37122d62a81c6f580f1bcb7cd8689ca5bbd87b", ["", "studio"]),
-    "velyqua": ("1aee4d6e614464c96b54fdfc6f8b568718682399", [""]),
-    "velyqua-website": ("e133f94f51f8aff21a6d5f1f65f7f01bbdde896a", [""]),
-    "the-portal": ("260814f1a58ab9b53e62b50581a183cb902652bc", [""]),
-    "living-worlds": ("29e0741d179f5fd2b4ad51cfe89a9e70f651981c", [""]),
-    "sky-tablet": ("c5b4ae56cfc50c556254c0fc23cf05caf0f0cafc", [""]),
-    "maxwell-operations-toolkit": ("4a58324b21aa14fe5efa2327c4ad82cb7d1f7a6d", []),
-    "orqevia": ("eb91007af9fe2f2e15098368ffe6e76e4a95b8c2", []),
+    "AndrewLamSingapore": ("ac868a3daabd6ac0528bf593c4ce34771a69245a", []),
+    "authority-engine": ("81eea4c003cb6f0410f1061a050fa6b9cb446070", ["", "studio"]),
+    "velyqua": ("118148b421b620a84e4ba4134080032c1fd64108", [""]),
+    "velyqua-website": ("c61d13e95b670f832e83ceabae81f0f76fac987a", [""]),
+    "the-portal": ("0201637101c667aba395fdfc3ca68f01e967aac8", [""]),
+    "living-worlds": ("62d9594305d4f1e650af7e766522043bca6d613e", [""]),
+    "sky-tablet": ("f7b66979890d776afd6ad321b363b02a7ac2ea9a", [""]),
+    "maxwell-operations-toolkit": ("fb70268162dc19f43770022a85321bcf440e14a9", []),
+    "orqevia": ("8815705b4cd2882c8d1d1f0c5bb943d07480c145", []),
     "lam-flask-portfolio": ("22174ed628807626cc5d249b38406ae8a3ffa3c2", []),
 }
 ORQEVIA_REQUIREMENTS = [
