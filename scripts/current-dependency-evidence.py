@@ -11,15 +11,15 @@ from pathlib import Path
 
 # Current source snapshot, not a claim that every revision is live.
 PINS = {
-    "authority-engine": ("ab115875ab1f2409aacd444d7e2714c86f375b27", ["", "studio"]),
+    "authority-engine": ("3b37122d62a81c6f580f1bcb7cd8689ca5bbd87b", ["", "studio"]),
     "velyqua": ("1aee4d6e614464c96b54fdfc6f8b568718682399", [""]),
-    "velyqua-website": ("e6b4cfb251e6fed190bcba96aba2cdcc0deb8f86", [""]),
-    "the-portal": ("5c05705c1e5e4400c3d41e94522281cd02b84be7", [""]),
-    "living-worlds": ("2b405a8bf4a67cc004edb5ec5f0c794229c1f90b", [""]),
-    "sky-tablet": ("811051343489f069dfee2056add69e17711bd073", [""]),
-    "maxwell-operations-toolkit": ("9fc0df50696b826290d558bda6e00ec1487bf100", []),
-    "orqevia": ("0fa198294161af880843ae8712b33c1558b58fc9", []),
-    "lam-flask-portfolio": ("443cd4f6b2fca52315434d8486415ba8e181a39e", []),
+    "velyqua-website": ("e133f94f51f8aff21a6d5f1f65f7f01bbdde896a", [""]),
+    "the-portal": ("260814f1a58ab9b53e62b50581a183cb902652bc", [""]),
+    "living-worlds": ("29e0741d179f5fd2b4ad51cfe89a9e70f651981c", [""]),
+    "sky-tablet": ("c5b4ae56cfc50c556254c0fc23cf05caf0f0cafc", [""]),
+    "maxwell-operations-toolkit": ("4a58324b21aa14fe5efa2327c4ad82cb7d1f7a6d", []),
+    "orqevia": ("eb91007af9fe2f2e15098368ffe6e76e4a95b8c2", []),
+    "lam-flask-portfolio": ("22174ed628807626cc5d249b38406ae8a3ffa3c2", []),
 }
 ORQEVIA_REQUIREMENTS = [
     "requirements-local-intelligence-onnx-export.txt",
@@ -214,7 +214,7 @@ observe("maxwell-operations-toolkit","pyproject.toml",maxwell)
 observe("lam-flask-portfolio","requirements manifests",flask_coursework)
 report = {
     "observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-    "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Coursework remains at its historical pin; ranges are explicitly unresolved. ORQEVIA PWA and both Python lock inventories are now included; Sky Tablet local wheel pilot, shared contracts package (separately checked dependency-free), unlisted build toolchains and historical release candidates remain outside this advisory observation.",
+    "scope":"Exact public source pins; npm registry and OSV known advisories. No target code execution, installation, private data, production calls, Vercel operations, source vulnerability scan or comprehensive certification. Coursework is pinned to the observed main revision; ranges are explicitly unresolved. ORQEVIA PWA and both Python lock inventories are now included; Sky Tablet local wheel pilot, shared contracts package (separately checked dependency-free), unlisted build toolchains and historical release candidates remain outside this advisory observation.",
     "targets":len(rows),
     "observed":sum(row["status"]=="observed" for row in rows),
     "rows":rows,
