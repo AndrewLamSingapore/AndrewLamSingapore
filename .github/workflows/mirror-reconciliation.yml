@@ -1,0 +1,20 @@
+name: Read-only mirror reconciliation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mirror-reconciliation.yml'
+      - 'scripts/mirror-reconciliation.sh'
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: bash scripts/mirror-reconciliation.sh
