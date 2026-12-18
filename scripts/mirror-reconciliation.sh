@@ -9,7 +9,7 @@ source=${1:-https://github.com/AndrewLamSingapore/AndrewLamSingapore.git}
 gitee=${2:-https://gitee.com/AndrewLamSingapore/AndrewLamSingapore.git}
 atomgit=${3:-https://atomgit.com/AndrewLamSingapore/AndrewLamSingapore.git}
 fetch_main() {
-  timeout 45s git -c credential.helper= fetch --quiet --no-tags "$1" refs/heads/main
+  timeout 45s git -c credential.helper= fetch --quiet --no-tags --filter=blob:none "$1" refs/heads/main
 }
 fetch_main "$source"
 canonical=$(git rev-parse FETCH_HEAD)

@@ -29,3 +29,27 @@ check divergent 'atomgit divergent' 1
 check unrelated 'atomgit divergent' 1
 check absent 'atomgit unavailable' 1
 check missing 'atomgit unavailable' 1
+
+# Intercept only the final canonical fetch, using disposable local repositories.
+mkdir "$root/bin"
+real_git=$(command -v git)
+export FIXTURE_REAL_GIT="$real_git" FIXTURE_SOURCE="$root/source" FIXTURE_COUNT="$root/count"
+cat > "$root/bin/git" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ " $* " == *" fetch "* && " $* " == *" $FIXTURE_SOURCE "* ]]; then
+  n=0
+  if [[ -f "$FIXTURE_COUNT" ]]; then read -r n < "$FIXTURE_COUNT"; fi
+  n=$((n+1))
+  echo "$n" > "$FIXTURE_COUNT"
+  if [[ "$n" == 2 ]]; then
+    "$FIXTURE_REAL_GIT" -C "$FIXTURE_SOURCE" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm concurrent --allow-empty
+  fi
+fi
+exec "$FIXTURE_REAL_GIT" "$@"
+EOF
+chmod +x "$root/bin/git"
+actual=0
+output=$(PATH="$root/bin:$PATH" bash "$script" "$root/source" "$root/equal" "$root/equal" 2>&1) || actual=$?
+[[ "$actual" == 1 ]] && grep -Fq 'Canonical changed during observation' <<<"$output" || { echo "$output"; exit 1; }
+echo 'PASS concurrent canonical advance'
