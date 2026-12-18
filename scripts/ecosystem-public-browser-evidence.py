@@ -421,8 +421,33 @@ async def inspect_stateful_controls(page, name, url, controls):
         assert count == 0, f"{name}: {count} native disclosures require visibility review"
         return {"native_disclosures":count,"scope":"initial public content, not private or unavailable interactive states"}
     await record("public_content_visibility", name, public_content_visibility)
+    # Consolidate the seven-site anonymous production acceptance contract
+    # from authority-engine #350 into this canonical browser matrix.
+    hubs = ("authority-engine", "the-portal", "living-worlds", "velyqua-website",
+            "velyqua", "maxwell-operations-toolkit", "sky-tablet")
+    if name in hubs:
+        async def ecosystem_contract():
+            if name == "authority-engine":
+                for selector in ("#builds", "#repositories"):
+                    await page.locator(selector).wait_for(state="visible", timeout=20000)
+                assert await page.locator("#builds .v2-flagship-grid > article").count() == 6, "Expected six project cards"
+                assert await page.locator("#repositories .v2-repository-entry").count() == 10, "Expected ten repository profiles"
+                for target in hubs[1:]:
+                    href = DESTINATIONS[target]
+                    links = page.locator('#builds a[href="'+href+'"]:visible')
+                    assert await links.count() >= 1, "Missing visible ecosystem destination: "+href
+                return {"project_cards": 6, "repository_profiles": 10, "direct_destinations": list(hubs[1:])}
+            if name == "velyqua":
+                links = page.get_by_role("link", name=re.compile(r"^Ecosystem\s*(↗)?$", re.I))
+            else:
+                links = page.locator('a[href="'+DESTINATIONS["authority-engine"]+'#builds"]').filter(has_text=re.compile("ecosystem", re.I))
+            visible = links.and_(page.locator(":visible"))
+            await visible.first.wait_for(state="visible", timeout=15000)
+            await visible.first.click(trial=True, timeout=3000)
+            return {"ecosystem_return_visible": True, "pointer_trial": True}
+        await record("ecosystem_contract", name, ecosystem_contract)
     expected_navigation = {
-        "authority-engine": (".v2-visible-header nav", ["/","/cinematic","/evidence","/about","/public-browser-evidence.html","/contact","/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"]),
+        "authority-engine": (".v2-visible-header nav", ["/","/#capstone","/#builds","/evidence","/about","/contact"]),
         "the-portal": (".public-more-links", ["/local-discovery","/#howToRead","/living","/inhabitants","https://github.com/AndrewLamSingapore/the-portal"]),
         "portal-observatory": (".public-more-links", ["/ai-biology","/living","https://github.com/AndrewLamSingapore/the-portal"]),
     }
@@ -439,13 +464,30 @@ async def inspect_stateful_controls(page, name, url, controls):
                 assert await link.evaluate("e=>e===document.activeElement"), href
             if name == "authority-engine":
                 assert await page.locator(".v2-visible-header .v2-menu-toggle").count() == 0
-                ecosystem = page.locator(".v2-visible-header nav a[href$='#builds']")
-                assert await ecosystem.count() == 1 and await ecosystem.is_visible()
-                link = page.locator(".v2-project-navigation a[href='/orqevia']")
+                assert await page.locator(selector).locator("a").count() == 6, "compact primary navigation must contain six destinations"
+                secondary = ["/cinematic","/public-browser-evidence.html","/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"]
+                # The compact header moves secondary destinations into the visible footer.
+                # Retain coverage of each retired header destination and its keyboard/pointer actionability.
+                for href in secondary:
+                    link = page.locator(".v2-footer").locator("a[href='"+href+"']")
+                    assert await link.count() == 1, href
+                    assert await link.is_visible() and (await link.inner_text()).strip(), href
+                    assert await link.evaluate("e => {const r=e.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1}"), href
+                    await link.click(trial=True, timeout=3000)
+                    await link.focus()
+                    assert await link.evaluate("e=>e===document.activeElement"), href
+                for fragment in ("capstone", "builds"):
+                    link = page.locator(selector).locator("a[href='/#"+fragment+"']")
+                    await link.click()
+                    assert await page.locator("#"+fragment).is_visible()
+                    assert await page.evaluate("location.hash") == "#"+fragment
+                    await reset()
+                link = page.locator(".v2-footer a[href='/orqevia']")
                 await link.focus()
                 await page.keyboard.press("Enter")
                 await page.wait_for_url("**/orqevia", timeout=10000)
                 await reset()
+                return {"visible_destinations":expected,"visible_secondary_destinations":secondary,"fragment_navigation":True,"keyboard_focus":True,"pointer_trial":True}
             return {"visible_destinations":expected,"keyboard_focus":True,"pointer_trial":True}
         await record("visible_public_navigation", name, visible_navigation)
     if name == "living-worlds-practice":
@@ -795,7 +837,7 @@ async def main():
     stateful = [x for r in results for x in r.get("stateful_interactions", [])]
     children = [c for x in stateful if isinstance(x.get("details"), list) for c in x["details"]]
     targeted = {}
-    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("public_content_visibility", 120), ("visible_public_navigation", 24), ("visible_practice_guide", 8)):
+    for kind, minimum in (("keyboard_skip", 40), ("portal_drawer", 8), ("portal_primary_navigation", 24), ("public_content_visibility", 120), ("visible_public_navigation", 24), ("visible_practice_guide", 8), ("ecosystem_contract", 56)):
         tests = [x for x in stateful if x["kind"] == kind]
         targeted[kind] = {"passed":sum(x["passed"] for x in tests), "total":len(tests), "minimum":minimum}
     report["stateful_summary"] = {
@@ -811,6 +853,7 @@ async def main():
         "public_content_visibility": {k for k in DESTINATIONS if not k.startswith("github-")},
         "visible_public_navigation": {"authority-engine", "the-portal", "portal-observatory"},
         "visible_practice_guide": {"living-worlds-practice"},
+        "ecosystem_contract": {"authority-engine", "the-portal", "living-worlds", "velyqua-website", "velyqua", "maxwell-operations-toolkit", "sky-tablet"},
     }
     visibility_coverage = {}
     for kind, projects in visibility_expected.items():
