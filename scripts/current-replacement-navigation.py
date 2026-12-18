@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from playwright.async_api import async_playwright
 
 CASES=[
- {"source":"https://the-portal-ten.vercel.app/observatory.html","target":"https://github.com/AndrewLamSingapore/the-portal","historical_label":"Repository ↗","current_label":"GitHub source ↗","disclosure":"details.public-more"},
+ {"source":"https://the-portal-ten.vercel.app/observatory.html","target":"https://github.com/AndrewLamSingapore/the-portal","historical_label":"Repository ↗","current_label":"GitHub source ↗","disclosure":None,"visible_navigation":"nav.public-more-links"},
  {"source":"https://velyqua-website.vercel.app/","target":"https://github.com/AndrewLamSingapore/velyqua","historical_label":"Follow the build","current_label":"GitHub repository","disclosure":None},
 ]
 async def check(browser,engine,case):
@@ -36,7 +36,13 @@ async def check(browser,engine,case):
                 await details.locator("summary").click(timeout=5000)
             assert await details.evaluate("e=>e.open")
             result["disclosure_opened"]=True
-        links=page.locator("a[href]")
+        if case.get("visible_navigation"):
+            navigation=page.locator(case["visible_navigation"])
+            assert await navigation.count()==1 and await navigation.is_visible(),"Expected always-visible replacement navigation"
+            assert await navigation.locator("details, summary").count()==0,"Replacement navigation must not be collapsed"
+            links=navigation.locator("a[href]")
+        else:
+            links=page.locator("a[href]")
         match=None
         for link in await links.all():
             if await link.get_attribute("href")!=case["target"] or not await link.is_visible():continue
