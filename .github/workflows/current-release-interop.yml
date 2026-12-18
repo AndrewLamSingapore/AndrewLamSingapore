@@ -101,7 +101,7 @@ jobs:
           SH
           mkdir -p "$RUNNER_TEMP/interop-home"
           sudo unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH="$PATH" HOME="$RUNNER_TEMP/interop-home" RUNNER_TEMP="$RUNNER_TEMP" bash "$RUNNER_TEMP/run-interop.sh"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: success()
         with:
           name: current-release-interop-evidence
