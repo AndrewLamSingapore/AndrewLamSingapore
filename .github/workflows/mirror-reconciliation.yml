@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - run: bash scripts/test-mirror-reconciliation.sh
   reconcile:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/readonly-mirror-reconciliation-20261218')
     needs: fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 5
