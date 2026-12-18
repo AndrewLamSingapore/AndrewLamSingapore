@@ -47,32 +47,6 @@ Profile documentation is not evidence of personal unaided authorship, independen
 
 [Public CI history](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions) is separate from this assessment. Existing CI evidence must be tied to the exact tested revision. Owner self-test, AI-assisted review, independently reproduced code and independently assessed personal competency are distinct.
 
-## Reviewer record (not yet completed)
-
-| Field | Result |
-| --- | --- |
-| Reviewer and independence | Not recorded |
-| Commit / OS / dependency versions | Not recorded |
-| Commands / actual outcomes / artifact links | Not executed in this assessment |
-| Reproduction verdict | Not assessed |
-| Interview score / live modification | Not assessed |
-| Authorship and AI assistance disclosure | Confirm with candidate and commit evidence |
-| Discrepancies and follow-up | Not assessed |
-
-## Ecosystem technical assessment registry
-
-- [authority-engine](https://github.com/AndrewLamSingapore/authority-engine/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [orqevia](https://github.com/AndrewLamSingapore/orqevia/blob/main/TECHNICAL_ASSESSMENT.md) — published via merged [PR #582](https://github.com/AndrewLamSingapore/orqevia/pull/582).
-- [velyqua — PR #166](https://github.com/AndrewLamSingapore/velyqua/pull/166) — assessment guide submitted through protected-branch review; see PR for publication status.
-- [velyqua-website](https://github.com/AndrewLamSingapore/velyqua-website/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [maxwell-operations-toolkit](https://github.com/AndrewLamSingapore/maxwell-operations-toolkit/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [the-portal](https://github.com/AndrewLamSingapore/the-portal/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [living-worlds](https://github.com/AndrewLamSingapore/living-worlds/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [sky-tablet](https://github.com/AndrewLamSingapore/sky-tablet/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [lam-flask-portfolio](https://github.com/AndrewLamSingapore/lam-flask-portfolio/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-- [AndrewLamSingapore](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/main/TECHNICAL_ASSESSMENT.md) — assessment guide; reproduction and interview not certified.
-
-
 ## Dated engineering qualification record
 
 [9 December 2026 — revision-specific validation, isolated execution and remaining gates](docs/ecosystem/ENGINEERING-QUALIFICATION-20261209.md).
