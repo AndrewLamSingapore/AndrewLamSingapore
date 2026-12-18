@@ -422,7 +422,7 @@ async def inspect_stateful_controls(page, name, url, controls):
         return {"native_disclosures":count,"scope":"initial public content, not private or unavailable interactive states"}
     await record("public_content_visibility", name, public_content_visibility)
     expected_navigation = {
-        "authority-engine": (".v2-visible-header nav", ["/","/cinematic","/evidence","/about","/public-browser-evidence.html","/contact","/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"]),
+        "authority-engine": (".v2-visible-header nav", ["/","/#capstone","/#builds","/evidence","/about","/contact"]),
         "the-portal": (".public-more-links", ["/local-discovery","/#howToRead","/living","/inhabitants","https://github.com/AndrewLamSingapore/the-portal"]),
         "portal-observatory": (".public-more-links", ["/ai-biology","/living","https://github.com/AndrewLamSingapore/the-portal"]),
     }
@@ -439,13 +439,30 @@ async def inspect_stateful_controls(page, name, url, controls):
                 assert await link.evaluate("e=>e===document.activeElement"), href
             if name == "authority-engine":
                 assert await page.locator(".v2-visible-header .v2-menu-toggle").count() == 0
-                ecosystem = page.locator(".v2-visible-header nav a[href$='#builds']")
-                assert await ecosystem.count() == 1 and await ecosystem.is_visible()
-                link = page.locator(".v2-project-navigation a[href='/orqevia']")
+                assert await page.locator(selector).locator("a").count() == 6, "compact primary navigation must contain six destinations"
+                secondary = ["/cinematic","/public-browser-evidence.html","/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"]
+                # The compact header moves secondary destinations into the visible footer.
+                # Retain coverage of each retired header destination and its keyboard/pointer actionability.
+                for href in secondary:
+                    link = page.locator(".v2-footer").locator("a[href='"+href+"']")
+                    assert await link.count() == 1, href
+                    assert await link.is_visible() and (await link.inner_text()).strip(), href
+                    assert await link.evaluate("e => {const r=e.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1}"), href
+                    await link.click(trial=True, timeout=3000)
+                    await link.focus()
+                    assert await link.evaluate("e=>e===document.activeElement"), href
+                for fragment in ("capstone", "builds"):
+                    link = page.locator(selector).locator("a[href='/#"+fragment+"']")
+                    await link.click()
+                    assert await page.locator("#"+fragment).is_visible()
+                    assert await page.evaluate("location.hash") == "#"+fragment
+                    await reset()
+                link = page.locator(".v2-footer a[href='/orqevia']")
                 await link.focus()
                 await page.keyboard.press("Enter")
                 await page.wait_for_url("**/orqevia", timeout=10000)
                 await reset()
+                return {"visible_destinations":expected,"visible_secondary_destinations":secondary,"fragment_navigation":True,"keyboard_focus":True,"pointer_trial":True}
             return {"visible_destinations":expected,"keyboard_focus":True,"pointer_trial":True}
         await record("visible_public_navigation", name, visible_navigation)
     if name == "living-worlds-practice":
