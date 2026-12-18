@@ -10,7 +10,7 @@ I draw on **20+ years in logistics and supply chain** to spot patterns and risks
 
 [**Authority Engine — my portfolio and evidence**](https://authority-engine-app.vercel.app/) · [Discuss a role](https://authority-engine-app.vercel.app/contact?source=github&intent=role)
 
-Good decisions start with evidence. My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-excel) covers 391 anonymised container jobs, 7 reporting periods and S$75,720 recorded revenue. This is dataset coverage, not verified savings or profit.
+My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-excel) covers 391 anonymised container jobs, 7 reporting periods and S$75,720 recorded revenue. This is dataset coverage, not verified savings or profit.
 
 <a name="selected-work"></a>
 <a name="my-work-and-study-journey"></a>
@@ -18,15 +18,9 @@ Good decisions start with evidence. My [Maxwell operating case](https://authorit
 
 ## ORQEVIA and the intelligence ecosystem
 
-Beyond agentic AI: building an interconnected intelligence ecosystem.
-
 ### The Greater Vision
 
 ORQEVIA's ambition is to move artificial intelligence beyond isolated applications into an interconnected ecosystem capable of reasoning, acting, remembering, collaborating and verifying outcomes.
-
-**Beyond conversation.**  
-**Beyond isolated agents.**  
-**Towards interconnected, accountable intelligence.**
 
 [The greater vision](https://github.com/AndrewLamSingapore/orqevia#the-greater-vision)
 
