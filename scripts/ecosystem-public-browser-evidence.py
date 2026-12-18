@@ -422,7 +422,7 @@ async def inspect_stateful_controls(page, name, url, controls):
         return {"native_disclosures":count,"scope":"initial public content, not private or unavailable interactive states"}
     await record("public_content_visibility", name, public_content_visibility)
     expected_navigation = {
-        "authority-engine": (".v2-visible-header nav", ["/","/cinematic","/evidence","/about","/public-browser-evidence.html","/contact","/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"]),
+        "authority-engine": (".v2-visible-header nav", ["/","/#capstone","/#builds","/evidence","/about","/contact"]),
         "the-portal": (".public-more-links", ["/local-discovery","/#howToRead","/living","/inhabitants","https://github.com/AndrewLamSingapore/the-portal"]),
         "portal-observatory": (".public-more-links", ["/ai-biology","/living","https://github.com/AndrewLamSingapore/the-portal"]),
     }
@@ -439,13 +439,37 @@ async def inspect_stateful_controls(page, name, url, controls):
                 assert await link.evaluate("e=>e===document.activeElement"), href
             if name == "authority-engine":
                 assert await page.locator(".v2-visible-header .v2-menu-toggle").count() == 0
-                ecosystem = page.locator(".v2-visible-header nav a[href$='#builds']")
-                assert await ecosystem.count() == 1 and await ecosystem.is_visible()
-                link = page.locator(".v2-project-navigation a[href='/orqevia']")
+                assert await page.locator(selector).locator("a").count() == 6, "compact primary navigation must contain exactly six links"
+                # Preserve coverage of every retired header destination in its visible contextual location.
+                contextual = [
+                    ("main", "/cinematic"), ("main", "/public-browser-evidence.html"),
+                    ("#builds", "/portal"), ("#builds", "/orqevia"),
+                    ("#builds", "/velyqua"), ("#builds", "/living-worlds"),
+                    ("#builds", "/sky-tablet"), ("#builds", "/maxwell-excel"),
+                ]
+                for scope, href in contextual:
+                    links = page.locator(scope).locator("a[href='"+href+"']:visible")
+                    assert await links.count() >= 1, "missing contextual destination "+href
+                    link = links.first
+                    assert (await link.inner_text()).strip(), href
+                    await link.click(trial=True, timeout=3000)
+                    await link.focus()
+                    assert await link.evaluate("e=>e===document.activeElement"), href
+                    assert await link.evaluate("e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1}"), href
+                for fragment in ("capstone", "builds"):
+                    await reset()
+                    link = page.locator(selector).locator("a[href='/#"+fragment+"']")
+                    await link.focus()
+                    await page.keyboard.press("Enter")
+                    await page.wait_for_function("hash=>location.hash===hash", arg="#"+fragment, timeout=10000)
+                    await page.locator("#"+fragment).wait_for(state="visible",timeout=10000)
+                link = page.locator("#builds a[href='/orqevia']:visible").first
                 await link.focus()
                 await page.keyboard.press("Enter")
                 await page.wait_for_url("**/orqevia", timeout=10000)
+                await page.locator("h1").wait_for(state="visible",timeout=10000)
                 await reset()
+                return {"visible_destinations":expected,"contextual_destinations":[href for _,href in contextual],"fragment_navigation":["capstone","builds"],"keyboard_navigation":"/orqevia","keyboard_focus":True,"pointer_trial":True}
             return {"visible_destinations":expected,"keyboard_focus":True,"pointer_trial":True}
         await record("visible_public_navigation", name, visible_navigation)
     if name == "living-worlds-practice":
