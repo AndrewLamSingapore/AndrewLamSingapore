@@ -4,13 +4,24 @@ on:
     paths:
       - '.github/workflows/mirror-reconciliation.yml'
       - 'scripts/mirror-reconciliation.sh'
+      - 'scripts/test-mirror-reconciliation.sh'
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: bash scripts/test-mirror-reconciliation.sh
   reconcile:
+    if: github.event_name != 'pull_request'
+    needs: fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
