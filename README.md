@@ -20,9 +20,11 @@ My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-exce
 
 ### The Greater Vision
 
-ORQEVIA's ambition is to move artificial intelligence beyond isolated applications into an interconnected ecosystem capable of reasoning, acting, remembering, collaborating and verifying outcomes.
+**Intelligence in Service of Humanity.**
 
-[The greater vision](https://github.com/AndrewLamSingapore/orqevia#the-greater-vision)
+Maximise human benefit. Minimise human cost.
+
+[The greater vision](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md)
 
 I am developing ORQEVIA to help turn human objectives into accountable outcomes. It coordinates authorised work across AI models and tools. Model Context Protocol (MCP) connects AI to tools and resources through a standard interface; command-line interfaces (CLI) support explicit engineering tasks. These capabilities are governed and undergo qualification.
 
