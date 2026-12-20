@@ -22,6 +22,8 @@
 
 ### 未来愿景
 
+我的志向不止于人工智能技术本身，更在于让智能成为推动人类进步的力量。
+
 ORQEVIA 的愿景是让人工智能突破孤立应用的局限，形成能够推理、行动、记忆、协作并验证成果的互联智能生态。
 
 [未来愿景](https://github.com/AndrewLamSingapore/orqevia/blob/main/README.zh-CN.md#未来愿景)
