@@ -20,6 +20,8 @@ My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-exce
 
 **Intelligence in Service of Humanity.**
 
+My ambition extends beyond artificial intelligence as a technology, towards intelligence as a force for human progress.
+
 Maximise human benefit. Minimise human cost.
 
 ORQEVIA aims to turn human intentions into useful, independently verified results.
