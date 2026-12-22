@@ -6,7 +6,8 @@ on:
       - 'scripts/mirror-reconciliation.sh'
       - 'scripts/test-mirror-reconciliation.sh'
   schedule:
-    - cron: '17 * * * *'
+    # Push-time verification already runs in mirror-sync.yml; daily drift observation is sufficient.
+    - cron: '17 1 * * *'
   workflow_dispatch:
 permissions:
   contents: read
