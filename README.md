@@ -16,15 +16,19 @@ My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-exce
 <a name="my-work-and-study-journey"></a>
 <a name="supporting-innovation-portfolio"></a>
 
-## ORQEVIA and the intelligence ecosystem
+## ORQEVIA
 
-### The Greater Vision
+**Intelligence in Service of Humanity.**
 
-ORQEVIA's ambition is to move artificial intelligence beyond isolated applications into an interconnected ecosystem capable of reasoning, acting, remembering, collaborating and verifying outcomes.
+My ambition extends beyond artificial intelligence as a technology, towards intelligence as a force for human progress.
 
-[The greater vision](https://github.com/AndrewLamSingapore/orqevia#the-greater-vision)
+Maximise human benefit. Minimise human cost.
 
-I am developing ORQEVIA to help turn human objectives into accountable outcomes. It coordinates authorised work across AI models and tools. Model Context Protocol (MCP) connects AI to tools and resources through a standard interface; command-line interfaces (CLI) support explicit engineering tasks. These capabilities are governed and undergo qualification.
+ORQEVIA aims to turn human intentions into useful, independently verified results.
+
+[The greater vision](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md)
+
+[Try the public planning preview](https://authority-engine-app.vercel.app/orqevia) or [inspect the source and qualification evidence](https://github.com/AndrewLamSingapore/orqevia).
 
 The architecture identifies ORQEVIA Core, 21 registered agent identities, 36 Fabric contracts, Academy, Library, God’s Eye, Trust Fabric, DOT and ORQEVIA Studio. The proposed Results as a Service (RaaS) model focuses on agreed, accepted outcomes instead of model calls; commercial operation is not established. [Strategic mission](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md) · [MCP and CLI qualification](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/audits/2026-12-10/CLI-MCP-QUALIFICATION.md).
 
