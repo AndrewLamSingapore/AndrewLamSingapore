@@ -48,7 +48,7 @@ jobs:
           ref: 8762da2346e1b963704dc9c321ea1b9e521d8cb1
           persist-credentials: false
           path: genesis
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
