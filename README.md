@@ -18,31 +18,17 @@ My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-exce
 
 ## ORQEVIA
 
-**Intelligence in Service of Humanity.**
+**The Human Capability Accelerator — Intelligence in Service of Humanity.**
 
-My ambition extends beyond artificial intelligence as a technology, towards intelligence as a force for human progress.
+Enable an ordinary individual to access, coordinate and apply intelligence beyond their personal limitations. Maximise human benefit. Minimise human cost.
 
-Maximise human benefit. Minimise human cost.
+[Public planning preview](https://authority-engine-app.vercel.app/orqevia) · [Open-source framework](https://github.com/AndrewLamSingapore/orqevia) · [Strategic mission](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md).
 
-ORQEVIA aims to turn human intentions into useful, independently verified results.
-
-[The greater vision](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md)
-
-[Try the public planning preview](https://authority-engine-app.vercel.app/orqevia) or [inspect the source and qualification evidence](https://github.com/AndrewLamSingapore/orqevia).
-
-The architecture identifies ORQEVIA Core, 21 registered agent identities, 36 Fabric contracts, Academy, Library, God’s Eye, Trust Fabric, DOT and ORQEVIA Studio. The proposed Results as a Service (RaaS) model focuses on agreed, accepted outcomes instead of model calls; commercial operation is not established. [Strategic mission](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md) · [MCP and CLI qualification](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/audits/2026-12-10/CLI-MCP-QUALIFICATION.md).
-
-Across the independent ecosystem, Maxwell applies operational analytics; VELYQUA explores aquatic care; The Portal structures discovery; Living Worlds tests decisions in simulation; Sky Tablet investigates scientific and historical questions. Each application retains its own data, rules and release authority. Authority Engine presents the work and its evidence publicly.
-
-The next milestones are to qualify interoperability, task recovery, independent verification and results-based delivery. Live interoperability, collective learning and autonomous improvement remain unverified.
-
-[**Explore the ecosystem**](https://authority-engine-app.vercel.app/ecosystem-architecture.html)
+Universal goal acceleration is a product direction, not an established production capability. Each project retains its own data and release authority.
 
 ## SilverCare SG — team capstone
 
 My individual work focuses on HTTP security headers, persistent language, text-size and high-contrast preferences, keyboard and screen-reader accessibility, and the Get Help interface. This is a separate course team project, not an ORQEVIA component.
-
-The 13 December 2026 project record reported 23/23 Python tests passing, PR 12 merged, and pipeline 20261213.2 checks and plan passing. An independent public observation returned HTTP 200 with five security headers present. The exact deployed revision and accessibility effectiveness remain unverified.
 
 [Capstone presentation and evidence](https://authority-engine-app.vercel.app/#capstone) · [Public endpoint observation](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/50149859218)
 
@@ -95,8 +81,6 @@ Applied AI and Data Analytics, RISE by BCG U (October 2026): Capstone Top 2, Pyt
 
 ## Evidence and engineering records
 
-The [15 December 2026 ecosystem audit](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/49477253568) passed 160/160 rendering observations, 48/48 selected interactive journeys and 120/120 scoped automated accessibility checks. Flask was excluded; manual accessibility and complete task coverage remain separate.
-
 [Verification centre](https://authority-engine-app.vercel.app/verification-centre.html) · [Verification register](docs/ecosystem/VERIFICATION-REGISTER.md) · [Architecture](docs/ecosystem/README.md) · [Dated release register](docs/ecosystem/RELEASE-REGISTER-20261209.md) · [Historical profile and engineering receipts](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/c0d9dca49b89427e4d19674262e8811bec12a045/README.md).
 
 ## Neural Fabric — public research evidence
@@ -109,4 +93,4 @@ Offline synthetic communication experiments, not a production LLM network. The [
 
 AI-assisted projects. Source, deployment, validation and commercial outcomes are distinct.
 
-Each product owns its source, configuration and domain records. [Portfolio status (STATUS.md)](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [Dated component reference](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json). Runtime freshness is assessed separately.
+Each product owns its source, configuration and domain records. [Portfolio status (STATUS.md)](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [Historical component reference](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json). Runtime freshness is assessed separately.
