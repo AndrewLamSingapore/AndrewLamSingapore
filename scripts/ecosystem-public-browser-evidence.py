@@ -430,13 +430,36 @@ async def inspect_stateful_controls(page, name, url, controls):
             if name == "authority-engine":
                 for selector in ("#builds", "#repositories"):
                     await page.locator(selector).wait_for(state="visible", timeout=20000)
-                assert await page.locator("#builds .v2-flagship-grid > article").count() == 6, "Expected six project cards"
+                # Authority Engine deliberately separates project context from
+                # product qualification. Do not require direct product links in
+                # the unqualified homepage ecosystem list.
+                contexts = ("/portal", "/orqevia", "/velyqua", "/living-worlds",
+                            "/sky-tablet", "/maxwell-excel")
+                links = page.locator("#builds .v2-ecosystem-projects a")
+                assert await links.count() == len(contexts), "Expected six project context links"
+                for href in contexts:
+                    link = links.and_(page.locator('a[href="'+href+'"]'))
+                    assert await link.count() == 1 and await link.is_visible(), href
+                    await link.click(trial=True, timeout=3000)
+                    await link.focus()
+                    assert await link.evaluate("e=>e===document.activeElement"), href
                 assert await page.locator("#repositories .v2-repository-entry").count() == 10, "Expected ten repository profiles"
+                assert "not necessarily fully qualified products or verified integrations" in await page.locator("#builds").inner_text()
                 for target in hubs[1:]:
                     href = DESTINATIONS[target]
-                    links = page.locator('#builds a[href="'+href+'"]:visible')
-                    assert await links.count() >= 1, "Missing visible ecosystem destination: "+href
-                return {"project_cards": 6, "repository_profiles": 10, "direct_destinations": list(hubs[1:])}
+                    assert await page.locator('#builds a[href="'+href+'"]').count() == 0, "Unqualified direct ecosystem link: "+href
+                    destination = page.locator('#repositories .v2-repository-entry a[href="'+href+'"]')
+                    assert await destination.count() == 1 and await destination.is_visible(), "Missing visible repository destination: "+href
+                    await destination.click(trial=True, timeout=3000)
+                    await destination.focus()
+                    assert await destination.evaluate("e=>e===document.activeElement"), href
+                directory = page.locator('#builds a[href="#repositories"]')
+                await directory.click()
+                assert await page.evaluate("location.hash") == "#repositories"
+                assert await page.locator("#repositories").is_visible()
+                await reset()
+                return {"project_context_links": list(contexts), "repository_profiles": 10,
+                        "direct_repository_destinations": list(hubs[1:]), "qualification_boundary_visible": True}
             if name == "velyqua":
                 links = page.get_by_role("link", name=re.compile(r"^Ecosystem\s*(↗)?$", re.I))
             else:
@@ -447,7 +470,7 @@ async def inspect_stateful_controls(page, name, url, controls):
             return {"ecosystem_return_visible": True, "pointer_trial": True}
         await record("ecosystem_contract", name, ecosystem_contract)
     expected_navigation = {
-        "authority-engine": (".v2-visible-header nav", ["/","/#capstone","/#builds","/evidence","/about","/contact"]),
+        "authority-engine": (".v2-visible-header nav", ["/","/capstone","/#builds","/evidence","/insights","/about","/contact"]),
         "the-portal": (".public-more-links", ["/local-discovery","/#howToRead","/living","/inhabitants","https://github.com/AndrewLamSingapore/the-portal"]),
         "portal-observatory": (".public-more-links", ["/ai-biology","/living","https://github.com/AndrewLamSingapore/the-portal"]),
     }
@@ -464,7 +487,7 @@ async def inspect_stateful_controls(page, name, url, controls):
                 assert await link.evaluate("e=>e===document.activeElement"), href
             if name == "authority-engine":
                 assert await page.locator(".v2-visible-header .v2-menu-toggle").count() == 0
-                assert await page.locator(selector).locator("a").count() == 6, "compact primary navigation must contain six destinations"
+                assert await page.locator(selector).locator("a").count() == len(expected), "compact primary navigation must contain seven destinations"
                 secondary = ["/cinematic","/public-browser-evidence.html","/portal","/orqevia","/velyqua","/living-worlds","/sky-tablet","/maxwell-excel"]
                 # The compact header moves secondary destinations into the visible footer.
                 # Retain coverage of each retired header destination and its keyboard/pointer actionability.
@@ -476,12 +499,18 @@ async def inspect_stateful_controls(page, name, url, controls):
                     await link.click(trial=True, timeout=3000)
                     await link.focus()
                     assert await link.evaluate("e=>e===document.activeElement"), href
-                for fragment in ("capstone", "builds"):
-                    link = page.locator(selector).locator("a[href='/#"+fragment+"']")
-                    await link.click()
-                    assert await page.locator("#"+fragment).is_visible()
-                    assert await page.evaluate("location.hash") == "#"+fragment
-                    await reset()
+                link = page.locator(selector).locator("a[href='/#builds']")
+                await link.click()
+                assert await page.locator("#builds").is_visible()
+                assert await page.evaluate("location.hash") == "#builds"
+                await reset()
+                # Capstone has its own page; its historical home anchor remains
+                # valid for existing inbound links.
+                await page.locator(selector).locator("a[href='/capstone']").click()
+                await page.wait_for_url("**/capstone", timeout=10000)
+                await page.locator("main").get_by_role("heading", name=re.compile("SilverCare", re.I)).first.wait_for(state="visible", timeout=15000)
+                await reset()
+                assert await page.locator("#capstone").is_visible(), "Missing compatible capstone anchor"
                 link = page.locator(".v2-footer a[href='/orqevia']")
                 await link.focus()
                 await page.keyboard.press("Enter")
