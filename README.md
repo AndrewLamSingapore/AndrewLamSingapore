@@ -93,4 +93,4 @@ Offline synthetic communication experiments, not a production LLM network. The [
 
 AI-assisted projects. Source, deployment, validation and commercial outcomes are distinct.
 
-Each product owns its source, configuration and domain records. [Portfolio status (STATUS.md)](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md). Runtime freshness is assessed separately.
+Each product owns its source, configuration and domain records. [Portfolio status (STATUS.md)](https://github.com/AndrewLamSingapore/orqevia/blob/main/STATUS.md) · [Historical component reference](https://github.com/AndrewLamSingapore/orqevia/blob/main/governance/operational-manifest.json). Runtime freshness is assessed separately.
