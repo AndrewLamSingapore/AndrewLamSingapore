@@ -20,29 +20,17 @@
 
 ## ORQEVIA 奥启维亚与智能生态
 
-### 未来愿景
+**ORQEVIA — 人类能力加速器。**
 
-我的志向不止于人工智能技术本身，更在于让智能成为推动人类进步的力量。
+让普通人能够获取、协调和运用超越自身局限的智能。让智能服务于人类，最大化人类收益，最小化人类成本。
 
-ORQEVIA 的愿景是让人工智能突破孤立应用的局限，形成能够推理、行动、记忆、协作并验证成果的互联智能生态。
+[公开规划预览](https://authority-engine-app.vercel.app/orqevia?lang=zh-CN) · [开源框架](https://github.com/AndrewLamSingapore/orqevia) · [战略使命](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md)。
 
-[未来愿景](https://github.com/AndrewLamSingapore/orqevia/blob/main/README.zh-CN.md#未来愿景)
-
-ORQEVIA 的设计目标是将人的需求转化为可核验的成果。模型上下文协议（MCP）为 AI 连接工具与资源提供标准接口，命令行接口（CLI）支持明确的工程任务；连接本身并不授予执行权限。架构包括 ORQEVIA Core、21 个已登记智能体身份、36 个 Fabric 契约、Academy、Library、God’s Eye、Trust Fabric、DOT 和 ORQEVIA Studio。拟议的成果即服务（RaaS）模式以约定并验收的成果为计费依据，而非模型调用次数；商业运营尚未建立，完整生产 MCP 互操作仍需验证。
-
-[战略方向](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md) · [MCP 与 CLI 验证范围](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/audits/2026-12-10/CLI-MCP-QUALIFICATION.md)。
-
-ORQEVIA 协调授权任务、模型与工具。Maxwell 聚焦运营分析，VELYQUA 聚焦水族照护，The Portal 探索研究问题，Living Worlds 模拟决策，Sky Tablet 探索科学与历史。各应用保留自身数据、规则与发布权限；Authority Engine 是公开作品集与证据中心。
-
-下一阶段将验证互操作、任务恢复、独立核验及成果交付。实时跨系统互操作、集体学习与自主改进尚需验证。
-
-[**了解生态架构**](https://authority-engine-app.vercel.app/ecosystem-architecture.html#chinese)
+通用目标加速是发展方向，尚非已验证的生产能力。各项目保留自身数据与发布权限，Authority Engine 展示公开证据。
 
 ## SilverCare SG — 团队结业项目
 
 我的个人贡献聚焦 HTTP 安全响应头、语言及文字大小和高对比度偏好保存、键盘与屏幕阅读器无障碍支持，以及求助界面。这是独立课程团队项目，并非 ORQEVIA 组成部分。
-
-2026 年 12 月 13 日项目记录显示 23/23 项 Python 测试通过、PR 12 合并、流水线 20261213.2 检查与计划通过。独立公开端点观察返回 HTTP 200，并确认五项安全响应头存在。实际部署版本及无障碍效果仍需独立验证。
 
 [结业项目介绍与证据](https://authority-engine-app.vercel.app/?lang=zh-CN#capstone) · [公开端点观察](https://github.com/AndrewLamSingapore/authority-engine/actions/runs/50149859218)
 
@@ -91,8 +79,6 @@ ORQEVIA 协调授权任务、模型与工具。Maxwell 聚焦运营分析，VELY
 <a name="工程方向--可验证的智能体智能"></a>
 
 ## 证据与工程记录
-
-[2026 年 12 月 15 日生态审计](https://github.com/AndrewLamSingapore/AndrewLamSingapore/actions/runs/49477253568)：160/160 页面渲染、48/48 指定交互、120/120 范围内自动无障碍检查通过。本次不包含 Flask；人工无障碍验收与全部任务覆盖仍需独立确认。
 
 [验证中心](https://authority-engine-app.vercel.app/verification-centre.html) · [验证登记册](docs/ecosystem/VERIFICATION-REGISTER.md) · [架构](docs/ecosystem/README.md) · [带日期发布登记册](docs/ecosystem/RELEASE-REGISTER-20261209.md) · [原版中文简介与历史工程记录](https://github.com/AndrewLamSingapore/AndrewLamSingapore/blob/c0d9dca49b89427e4d19674262e8811bec12a045/README.zh-CN.md)。
 
