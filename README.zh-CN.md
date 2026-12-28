@@ -22,7 +22,7 @@
 
 **ORQEVIA — 人类能力加速器。**
 
-让普通人能够获取、协调和运用超越自身局限的智能。让智能服务于人类，最大化人类收益，最小化人类成本。
+让普通人能够获取、协调和运用超越自身局限的智能。最大化人类收益，最小化人类成本。
 
 [公开规划预览](https://authority-engine-app.vercel.app/orqevia?lang=zh-CN) · [开源框架](https://github.com/AndrewLamSingapore/orqevia) · [战略使命](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md)。
 
