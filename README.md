@@ -18,7 +18,7 @@ My [Maxwell operating case](https://authority-engine-app.vercel.app/maxwell-exce
 
 ## ORQEVIA
 
-**The Human Capability Accelerator — Intelligence in Service of Humanity.**
+**Human Capability Accelerator.**
 
 Enable an ordinary individual to access, coordinate and apply intelligence beyond their personal limitations. Maximise human benefit. Minimise human cost.
 
