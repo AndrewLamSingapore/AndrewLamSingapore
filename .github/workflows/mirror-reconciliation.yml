@@ -30,3 +30,64 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/mirror-reconciliation.sh
+
+  native-mirror-api:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnose/atomgit-native-mirror-20261228'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect documented AtomGit mirror API without modification
+        env:
+          ATOMGIT_TOKEN: ${{ secrets.ATOMGIT_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get("ATOMGIT_TOKEN", "")
+          if not token:
+              print("ATOM_MIRROR_DIAGNOSTIC credential_unavailable")
+              raise SystemExit(0)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          endpoint = "https://api.atomgit.com/api/v5/repos/AndrewLamSingapore/AndrewLamSingapore/repo_remote_mirror"
+          url = endpoint + "?" + urllib.parse.urlencode({"access_token": token})
+          try:
+              opener = urllib.request.build_opener(NoRedirect)
+              req = urllib.request.Request(url, headers={"Accept": "application/json"})
+              with opener.open(req, timeout=15) as response:
+                  payload = json.loads(response.read(65536))
+              if not isinstance(payload, dict):
+                  print("ATOM_MIRROR_DIAGNOSTIC invalid_response")
+                  raise SystemExit(0)
+              def time_field(name):
+                  v = payload.get(name)
+                  return v if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?", v) else None
+              source = urllib.parse.urlsplit(str(payload.get("url", "")))
+              status = payload.get("update_status")
+              status = status if status in ("success","failed","failure","error","pending","running","updating","scheduled","none") else "unrecognized"
+              error = str(payload.get("last_error", "")).lower()
+              category = next((name for name, terms in [
+                  ("authentication", ("authentication", "unauthorized", "credential", "401", "403", "permission denied")),
+                  ("upstream-not-found", ("not found", "404", "repository does not exist")),
+                  ("timeout", ("timeout", "timed out")),
+                  ("network", ("connection", "dns", "resolve", "network")),
+                  ("divergence", ("non-fast-forward", "diverg", "conflict"))
+              ] if any(term in error for term in terms)), "other" if error else "none")
+              count = payload.get("number_of_failures")
+              result = {
+                  "http": 200, "status": status,
+                  "last_update": time_field("last_update_at"),
+                  "last_success": time_field("last_successful_update_at"),
+                  "failures": count if type(count) is int and count >= 0 else None,
+                  "enabled": payload.get("mirroring_enabled") is True,
+                  "force": payload.get("force") is True,
+                  "source_matches_github": source.hostname == "github.com" and source.path.rstrip("/").removesuffix(".git").lower() == "/andrewlamsingapore/andrewlamsingapore",
+                  "error_category": category
+              }
+              print("ATOM_MIRROR_DIAGNOSTIC", json.dumps(result, sort_keys=True))
+          except urllib.error.HTTPError as exc:
+              print("ATOM_MIRROR_DIAGNOSTIC HTTP", exc.code)
+          except Exception:
+              print("ATOM_MIRROR_DIAGNOSTIC request_or_response_unavailable")
+          PY
