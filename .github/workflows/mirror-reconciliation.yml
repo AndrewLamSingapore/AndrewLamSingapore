@@ -63,10 +63,21 @@ jobs:
               def time_field(name):
                   v = payload.get(name)
                   return v if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?", v) else None
-              source = urllib.parse.urlsplit(str(payload.get("url", "")))
+              raw_source = payload.get("url") or ""
+              source = urllib.parse.urlsplit(raw_source if isinstance(raw_source, str) else "")
+              source_host = source.hostname
+              source_path = source.path
+              if not source_host and isinstance(raw_source, str):
+                  scp = re.fullmatch(r"(?:[^@/:]+@)?(github\.com|gitee\.com|atomgit\.com|gitcode\.com):([^\s]+)", raw_source, re.I)
+                  if scp:
+                      source_host = scp.group(1).lower()
+                      source_path = "/" + scp.group(2)
+              source_host = (source_host or "").lower()
+              source_provider = source_host if source_host in ("github.com","gitee.com","atomgit.com","gitcode.com","api.atomgit.com","www.github.com") else "other_or_missing"
+              expected_path = source_path.rstrip("/").removesuffix(".git").lower() == "/andrewlamsingapore/andrewlamsingapore"
               status = payload.get("update_status")
-              status = status if status in ("success","failed","failure","error","pending","running","updating","scheduled","none") else "unrecognized"
-              error = str(payload.get("last_error", "")).lower()
+              status = status if status in ("success","failed","failure","error","pending","running","updating","scheduled","none","idle","finished","completed","started","succeeded","synced","waiting","stopped","SUCCESS","FAILED","IDLE","RUNNING","SYNCED") else "unrecognized"
+              error = str(payload.get("last_error") or "").lower()
               category = next((name for name, terms in [
                   ("authentication", ("authentication", "unauthorized", "credential", "401", "403", "permission denied")),
                   ("upstream-not-found", ("not found", "404", "repository does not exist")),
@@ -82,7 +93,8 @@ jobs:
                   "failures": count if type(count) is int and count >= 0 else None,
                   "enabled": payload.get("mirroring_enabled") is True,
                   "force": payload.get("force") is True,
-                  "source_matches_github": source.hostname == "github.com" and source.path.rstrip("/").removesuffix(".git").lower() == "/andrewlamsingapore/andrewlamsingapore",
+                  "source_provider": source_provider, "source_path_matches_expected": expected_path,
+                  "source_matches_github": source_host in ("github.com","www.github.com") and expected_path,
                   "error_category": category
               }
               print("ATOM_MIRROR_DIAGNOSTIC", json.dumps(result, sort_keys=True))
