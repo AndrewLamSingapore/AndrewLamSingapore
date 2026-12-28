@@ -30,3 +30,96 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/mirror-reconciliation.sh
+
+  atomgit-support:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'diagnose/atomgit-native-support-20261228' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify public revisions and request native scheduler assistance only if stale
+        env:
+          ATOMGIT_TOKEN: ${{ secrets.ATOMGIT_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get("ATOMGIT_TOKEN", "")
+          if not token:
+              print("ATOM_SUPPORT credential_unavailable")
+              raise SystemExit(0)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect)
+          def api(path, params=None, data=None):
+              query = urllib.parse.urlencode({"access_token": token, **(params or {})})
+              url = "https://api.atomgit.com" + path + "?" + query
+              body = None if data is None else json.dumps(data,ensure_ascii=False).encode()
+              req = urllib.request.Request(url, data=body, headers={"Accept":"application/json","Content-Type":"application/json"})
+              with opener.open(req, timeout=20) as response:
+                  return response.status, json.loads(response.read(1048576))
+          def revision(host):
+              url = "https://" + host + "/AndrewLamSingapore/AndrewLamSingapore.git"
+              env = {k:v for k,v in os.environ.items() if k != "ATOMGIT_TOKEN"}
+              env["GIT_TERMINAL_PROMPT"]="0"
+              result = subprocess.run(["git","-c","credential.helper=","ls-remote","--exit-code",url,"refs/heads/main"], env=env, capture_output=True,text=True,timeout=20)
+              match = re.fullmatch(r"([0-9a-f]{40})\s+refs/heads/main\s*",result.stdout)
+              return match.group(1) if result.returncode == 0 and match else None
+          phase = "public_revision"
+          try:
+              gh, gt, at = (revision(host) for host in ("github.com","gitee.com","atomgit.com"))
+              print("ATOM_PUBLIC_REVISIONS", json.dumps({"github":gh,"gitee":gt,"atomgit":at}))
+              if not gh or gt != gh or not at:
+                  print("ATOM_SUPPORT public_revisions_unavailable_or_upstream_not_current")
+                  raise SystemExit(0)
+              if at == gh:
+                  print("ATOM_SUPPORT exact_parity_no_request_needed")
+                  raise SystemExit(0)
+              phase = "mirror_configuration"
+              _, cfg = api("/api/v5/repos/AndrewLamSingapore/AndrewLamSingapore/repo_remote_mirror")
+              source = urllib.parse.urlsplit(cfg.get("url") or "")
+              if source.hostname != "gitee.com" or source.path.rstrip("/").removesuffix(".git").lower() != "/andrewlamsingapore/andrewlamsingapore" or cfg.get("mirroring_enabled") is not True:
+                  print("ATOM_SUPPORT mirror_configuration_changed_review_required")
+                  raise SystemExit(0)
+              stamp = cfg.get("last_successful_update_at")
+              if not isinstance(stamp,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?",stamp):
+                  stamp = "未返回可核验时间"
+              title = "[Bug]-Gitee 拉取镜像长期滞后（AndrewLamSingapore）"
+              phase = "duplicate_search"
+              _, issues = api("/api/v5/repos/GitCode/GitCode-Docs/issues",{"state":"all","search":"AndrewLamSingapore","per_page":"100"})
+              if not isinstance(issues,list):
+                  print("ATOM_SUPPORT duplicate_search_unavailable")
+                  raise SystemExit(0)
+              for item in issues:
+                  if isinstance(item,dict) and item.get("title") == title:
+                      number = str(item.get("number",""))
+                      if re.fullmatch(r"[A-Za-z0-9-]{1,24}",number):
+                          print("ATOM_SUPPORT existing",number)
+                      else:
+                          print("ATOM_SUPPORT existing_number_unavailable")
+                      raise SystemExit(0)
+              body = (
+                  "您好，烦请协助排查公开仓库的原生 Pull 镜像调度。\n\n"
+                  "源仓库：https://gitee.com/AndrewLamSingapore/AndrewLamSingapore\n"
+                  "目标镜像：https://atomgit.com/AndrewLamSingapore/AndrewLamSingapore\n"
+                  "GitHub 上游：https://github.com/AndrewLamSingapore/AndrewLamSingapore\n\n"
+                  "已在同一时间通过匿名 git ls-remote 核验 main：\n"
+                  f"- GitHub 与 Gitee 一致：`{gh}`\n"
+                  f"- AtomGit 尚为：`{at}`\n"
+                  f"- 镜像 API 最近成功更新时间：{stamp}；已启用 Gitee Pull 镜像。\n\n"
+                  "请求协助确认 Gitee → AtomGit 镜像任务的调度间隔与状态，必要时安全地重新触发正常拉取；请保留原仓库及历史，不开启强制覆盖、不删除仓库。移动端未找到镜像管理入口。\n"
+                  "公开复现证据：https://github.com/AndrewLamSingapore/AndrewLamSingapore/issues/167\n"
+                  "验收：目标 main 与 Gitee/GitHub 最新 main 完全一致。谢谢。"
+              )
+              phase = "submit_once"
+              code, result = api("/api/v5/repos/GitCode/issues",data={"repo":"GitCode-Docs","title":title,"body":body})
+              number = str(result.get("number","")) if isinstance(result,dict) else ""
+              if code in (200,201) and re.fullmatch(r"[A-Za-z0-9-]{1,24}",number):
+                  print("ATOM_SUPPORT submitted",number)
+              else:
+                  print("ATOM_SUPPORT submission_unconfirmed",code)
+          except urllib.error.HTTPError as exc:
+              print("ATOM_SUPPORT",phase,"HTTP",exc.code)
+          except Exception:
+              print("ATOM_SUPPORT",phase,"unavailable_or_unconfirmed")
+          PY
