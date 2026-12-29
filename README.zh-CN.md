@@ -26,6 +26,8 @@
 
 [公开规划预览](https://authority-engine-app.vercel.app/orqevia?lang=zh-CN) · [开源框架](https://github.com/AndrewLamSingapore/orqevia) · [战略使命](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md)。
 
+[便携式 Python 预发布版 v0.2.0](https://github.com/AndrewLamSingapore/orqevia/releases/tag/portable-v0.2.0) · [交互式浏览器实验室](https://huggingface.co/spaces/Andrew3657/ORQEVIA-Lab) · [ORCID](https://orcid.org/0009-0007-8611-3004)。便携式版本仅为有界离线批次规划实验室，须使用 Python 3.12 或更新版本；浏览器实验室是独立 JavaScript 演示。独立私有运行时及实际设备验收仍待完成。
+
 通用目标加速是发展方向，尚非已验证的生产能力。各项目保留自身数据与发布权限，Authority Engine 展示公开证据。
 
 ## SilverCare SG — 团队结业项目
