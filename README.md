@@ -24,6 +24,8 @@ Enable an ordinary individual to access, coordinate and apply intelligence beyon
 
 [Public planning preview](https://authority-engine-app.vercel.app/orqevia) · [Open-source framework](https://github.com/AndrewLamSingapore/orqevia) · [Strategic mission](https://github.com/AndrewLamSingapore/orqevia/blob/main/docs/STRATEGIC-MISSION.md).
 
+[Portable Python prerelease v0.2.0](https://github.com/AndrewLamSingapore/orqevia/releases/tag/portable-v0.2.0) · [Interactive browser laboratory](https://huggingface.co/spaces/Andrew3657/ORQEVIA-Lab) · [ORCID](https://orcid.org/0009-0007-8611-3004). The portable release is a bounded offline batch-planning lab requiring Python 3.12+; the browser lab is a separate JavaScript demonstration. Independent private-runtime and physical-device acceptance remain pending.
+
 Universal goal acceleration is a product direction, not an established production capability. Each project retains its own data and release authority.
 
 ## SilverCare SG — team capstone
