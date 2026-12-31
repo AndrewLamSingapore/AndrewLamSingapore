@@ -19,7 +19,7 @@ jobs:
           ref: 67e0930e2ec99dea3f4b72a07939aa6c58b9d00d
           path: candidate
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '22'
       - name: Retrieve exact reviewed compatible candidate

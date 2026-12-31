@@ -50,7 +50,7 @@ jobs:
                       assert page.locator("h1").inner_text() == "Browser ready"
                       print("READY", name, browser.version, flush=True)
           PY
-      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Acquire pinned accessibility tooling (audit runner only)
