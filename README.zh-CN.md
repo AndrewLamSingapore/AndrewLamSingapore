@@ -30,6 +30,8 @@
 
 通用目标加速是发展方向，尚非已验证的生产能力。各项目保留自身数据与发布权限，Authority Engine 展示公开证据。
 
+[Orqevia 工程证据](https://github.com/AndrewLamSingapore/orqevia/pull/1149)——本地优先的基准资质验证；合成结果与生产及独立模型验收明确区分。
+
 ## SilverCare SG — 团队结业项目
 
 我的个人贡献聚焦 HTTP 安全响应头、语言及文字大小和高对比度偏好保存、键盘与屏幕阅读器无障碍支持，以及求助界面。这是独立课程团队项目，并非 ORQEVIA 组成部分。
