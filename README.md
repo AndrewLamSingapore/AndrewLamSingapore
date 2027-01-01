@@ -28,6 +28,8 @@ Enable an ordinary individual to access, coordinate and apply intelligence beyon
 
 Universal goal acceleration is a product direction, not an established production capability. Each project retains its own data and release authority.
 
+[Orqevia engineering evidence](https://github.com/AndrewLamSingapore/orqevia/pull/1149) — local-first benchmark qualification, with synthetic results kept separate from production and independent model acceptance.
+
 ## SilverCare SG — team capstone
 
 My individual work focuses on HTTP security headers, persistent language, text-size and high-contrast preferences, keyboard and screen-reader accessibility, and the Get Help interface. This is a separate course team project, not an ORQEVIA component.
